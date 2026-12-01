@@ -149,15 +149,34 @@
 const {C,by,WORLD,TIERS,totalBirths,API_BASE,still,qs,$,nf,pct,cname,ctier,cnote,fh,birthsTxt,pickBirth,pageUrl,getLang,getHome,setHome,sortedOptions,renderWorldMap,mountChrome,dlBlob}=window.DL;
 
 const VERIFIED_QUOTES=[
-  {en:"\"Both my children and I won what I call the ovarian lottery. (For starters, the odds against my 1930 birth taking place in the U.S. were at least 30 to 1.)\"",
-   ar:"«فزتُ أنا وأبنائي بما أسمّيه يانصيب الولادة. (فبدايةً، كانت احتمالات أن تحدث ولادتي عام 1930 في الولايات المتحدة 1 إلى 30 على الأقل.)»",
-   whoEn:"Warren Buffett",whoAr:"وارن بافيت",srcEn:"My Philanthropic Pledge, Giving Pledge letter (2010)",srcAr:"رسالة تعهّد العطاء (Giving Pledge)، 2010",url:"https://givingpledge.org/pledge/warren-buffett/"},
-  {en:"\"Life's outcomes, while not entirely random, have a huge amount of luck baked into them.\"",
-   ar:"«نتائج الحياة، وإن لم تكن عشوائية تماماً، فيها قدر هائل من الحظ.»",
-   whoEn:"Michael Lewis",whoAr:"مايكل لويس",srcEn:"Author of Moneyball & The Big Short · Princeton Baccalaureate (2012)",srcAr:"مؤلف Moneyball وThe Big Short · خطاب جامعة برينستون (2012)",url:"https://www.princeton.edu/news/2012/06/03/princeton-universitys-2012-baccalaureate-remarks"},
+  {en:"\"My wealth has come from a combination of living in America, some lucky genes, and compound interest. Both my children and I won what I call the ovarian lottery. (For starters, the odds against my 1930 birth taking place in the U.S. were at least 30 to 1.)\"",
+   ar:"«جاءت ثروتي من مزيجٍ بين العيش في أمريكا وبعض الجينات المحظوظة والفائدة المركّبة. فزتُ أنا وأبنائي بما أسمّيه يانصيب الولادة. (فبدايةً، كانت احتمالات أن تحدث ولادتي عام 1930 في الولايات المتحدة 1 إلى 30 على الأقل.)»",
+   whoEn:"Warren Buffett",whoAr:"وارن بافيت",
+   srcEn:"My Philanthropic Pledge, Giving Pledge letter (2010)",srcAr:"رسالة تعهّد العطاء (Giving Pledge)، 2010",
+   tagEn:"30-to-1 Birth Odds",tagAr:"احتمال 1 إلى 30",
+   img:"assets/portrait-buffett.jpg",credit:"Public domain · U.S. International Trade Administration",
+   url:"https://givingpledge.org/pledge/warren-buffett/"},
+  {en:"\"Mean country income (circumstance) explains 60 percent, and income class (both circumstance and effort) 30 percent of global income position. … which makes the overall share of circumstance unlikely to be less than 75–80 percent.\"",
+   ar:"«متوسط دخل البلد (الظرف غير المختار) يفسّر 60% من موقع الفرد في الدخل العالمي، والطبقة الاجتماعية (ظرف وجهد معاً) تفسّر 30%… ما يجعل نصيب الظروف غير المختارة لا يقل عن 75 إلى 80%.»",
+   whoEn:"Branko Milanovic",whoAr:"برانكو ميلانوفيتش",
+   srcEn:"Former Lead Economist, World Bank · \"Where in the World Are You?\" (WPS 4493)",srcAr:"كبير الاقتصاديين السابق بالبنك الدولي · ورقة بحثية (WPS 4493)",
+   tagEn:"60% By Birthplace",tagAr:"60% بسبب مكان الولادة",
+   img:"assets/portrait-milanovic.jpg",credit:"Photo: Niccolò Caranti (CC BY-SA 4.0)",
+   url:"https://documents.worldbank.org/curated/en/420741468159331384/Where-in-the-world-are-you-Assessing-the-importance-of-circumstance-and-effort-in-a-world-of-different-mean-country-incomes-and-almost-no-migration"},
+  {en:"\"Don't be deceived by life's outcomes. Life's outcomes, while not entirely random, have a huge amount of luck baked into them.\"",
+   ar:"«لا تنخدع بنتائج الحياة. نتائج الحياة، وإن لم تكن عشوائية تماماً، فيها قدر هائل من الحظ مدمج فيها.»",
+   whoEn:"Michael Lewis",whoAr:"مايكل لويس",
+   srcEn:"Author of Moneyball & The Big Short · Princeton Baccalaureate (2012)",srcAr:"مؤلف Moneyball وThe Big Short · خطاب جامعة برينستون (2012)",
+   tagEn:"Luck Baked In",tagAr:"حظّ مدمج في النتائج",
+   img:"assets/portrait-lewis.jpg",credit:"Photo: Justin Hoch (CC BY 2.0)",
+   url:"https://www.princeton.edu/news/2012/06/03/princeton-universitys-2012-baccalaureate-remarks"},
   {en:"\"Those most worthy of admiration are those who have made the best use of their advantages or, alternatively, coped most courageously with their adversities.\"",
    ar:"«أجدر الناس بالإعجاب هم من أحسنوا استعمال امتيازاتهم، أو من واجهوا صعوباتهم بأكبر قدر من الشجاعة.»",
-   whoEn:"Ben Bernanke",whoAr:"بن برنانكي",srcEn:"Federal Reserve Chair, Nobel laureate · \"The Ten Suggestions\", Princeton (2013)",srcAr:"رئيس الاحتياطي الفيدرالي الأمريكي السابق وحائز نوبل · خطاب «الاقتراحات العشرة»، برينستون (2013)",url:"https://www.federalreserve.gov/newsevents/speech/bernanke20130602a.htm"}
+   whoEn:"Ben Bernanke",whoAr:"بن برنانكي",
+   srcEn:"Former Federal Reserve Chair, Nobel Laureate · \"The Ten Suggestions\", Princeton (2013)",srcAr:"رئيس الاحتياطي الفيدرالي الأمريكي السابق وحائز نوبل · خطاب «الاقتراحات العشرة»، برينستون (2013)",
+   tagEn:"Courage Under Adversity",tagAr:"الشجاعة أمام الصعاب",
+   img:"assets/portrait-bernanke.jpg",credit:"Public domain · Federal Reserve",
+   url:"https://www.federalreserve.gov/newsevents/speech/bernanke20130602a.htm"}
 ];
 
 const qA=(qs.get("a")||"").toUpperCase(),qB=(qs.get("b")||"").toUpperCase();
@@ -324,9 +343,9 @@ function renderIndex(){
 function renderAll(){
   const isAr=getLang()==="ar";
   document.title=isAr?"DEV Lottery · مؤشر خط البداية للمطوّرين في المستوى الصعب":"DEV Lottery · The Starting Line Index for Hard Mode Builders";
-  $("kicker").textContent=isAr?"مبنيّ للـ 90% الباقين · مؤشر المستوى الصعب":"BUILT FOR THE OTHER 90% · HARD MODE INDEX";
-  $("heroH1").textContent=isAr?"المهارات نفسها. نقطة البداية مختلفة.":"Same hustle. Different spawn point.";
-  $("heroQ").textContent=isAr?"معظم منصات البنائين صُمّمت للمستوى السهل. هذه المنصة تقيس خط البداية للـ 90% الباقين.":"Most builder platforms are built for Easy Mode. This one tracks the starting line for the other 90%.";
+  $("kicker").textContent=isAr?"مبنيّ للـ 90% الباقين · يانصيب خط البداية":"BUILT FOR THE OTHER 90% · BIRTHPLACE LOTTERY";
+  $("heroH1").textContent=isAr?"ماذا لو وُلدتَ في…؟":"What if you were born in…?";
+  $("heroQ").textContent=isAr?"المهارات نفسها ونقطة البداية مختلفة — معظم منصات البنائين صُمّمت للمستوى السهل؛ هذه المنصة تقيس خط البداية للـ 90% الباقين.":"Same hustle, different spawn point — most builder platforms are built for Easy Mode; this one tracks the starting line for the other 90%.";
   $("heroP").textContent=isAr?"أدِر الكرة الأرضية وفق مواليد العالم الحقيقية، واكشف الاحتكاك الخفي بين الجوازات، وتابع رادار الدفع الحيّ، وانضم لمطوّرين يطلقون منتجاتهم رغم كل القيود.":"Spin the 3D globe using real UN birth odds, measure the hidden friction between passports, check live local payout status, and join builders shipping anyway.";
   $("homeLbl").textContent=isAr?"بلدك الحقيقي:":"Your passport:";
   const opts=sortedOptions();
@@ -360,10 +379,13 @@ function renderAll(){
     [pageUrl("/ships",{country:cur.iso,lang:getLang()}),isAr?"🛡️ جدار الإثبات في المستوى الصعب":"🛡️ Hard Mode Hall of Proof",isAr?"مطورون أطلقوا منتجات حقيقية رغم غياب Stripe وقيود البطاقات والصرف — أضف مشروعك واحصل على شارة GitHub.":"Builders shipping real products despite missing Stripe, card blocks & FX friction — add your ship + GitHub SVG badge.",isAr?"ادخل جدار الإثبات ←":"Enter Hall of Proof →"]
   ].map(([href,t,p,g])=>'<a class="hub-card" href="'+href+'"><h3>'+t+'</h3><p>'+p+'</p><span class="go">'+g+'</span></a>').join("");
 
-  $("qKicker").textContent=isAr?"يانصيب الولادة":"THE OVARIAN LOTTERY";
-  $("qH2").textContent=isAr?"حتى أنجح الناس في العالم يعترفون بها":"Even the luckiest builders admit it";
-  $("qIntro").textContent=isAr?"الاعتراف بميزة خط البداية لا يقلل من قيمة الاجتهاد — أبرز رموز الأعمال والتقنية صرّحوا بذلك علناً.":"Acknowledging where you started doesn't diminish hard work — top founders and investors say so openly.";
-  $("quotesGrid").innerHTML=VERIFIED_QUOTES.map(q=>'<figure class="q-quote"><blockquote>'+(isAr?q.ar:q.en)+'</blockquote><cite><b>'+(isAr?q.whoAr:q.whoEn)+'</b><a href="'+q.url+'" target="_blank" rel="noopener noreferrer" style="color:inherit">'+(isAr?q.srcAr:q.srcEn)+'</a></cite></figure>').join("");
+  $("qKicker").textContent=isAr?"يانصيب الولادة — الجهد ليس العامل الوحيد":"THE OVARIAN LOTTERY · EFFORT IS NOT THE ONLY VARIABLE";
+  $("qH2").textContent=isAr?"حتى أنجح الاقتصاديين والمستثمرين في العالم يعترفون بها":"Even the world's top economists & investors say it plainly";
+  $("qIntro").textContent=isAr?"الاجتهاد ضروري، لكن مكان الولادة يحدّد قواعد اللعبة قبل أن تبدأ. هذه شهادات موثّقة بمصادرها الرسمية عن عدم تكافؤ خطوط البداية ودور الحظ.":"Hard work matters, yet birthplace sets the rules before you take step one. Primary-source quotes on the lottery of birth and the role of luck.";
+  $("quotesGrid").innerHTML=VERIFIED_QUOTES.map(q=>'<figure class="q-quote">'
+    +'<div class="q-media"><img src="'+q.img+'" alt="'+(isAr?q.whoAr:q.whoEn)+'" title="'+q.credit+'" loading="lazy" width="148" height="220"><span class="q-tag">'+(isAr?q.tagAr:q.tagEn)+'</span></div>'
+    +'<div class="q-body"><span class="q-mark" aria-hidden="true">“</span><blockquote>'+(isAr?q.ar:q.en)+'</blockquote><cite><b>'+(isAr?q.whoAr:q.whoEn)+'</b><a href="'+q.url+'" target="_blank" rel="noopener noreferrer">'+(isAr?q.srcAr:q.srcEn)+' ↗</a></cite></div>'
+    +'</figure>').join("");
 
   $("idxH2").textContent=isAr?"مؤشر خط البداية الكامل":"Full Starting Line Index";
   $("idxSub").innerHTML=isAr?'قارن أي دولتين أو تصفّح جميع الـ <span class="num">'+C.length+'</span> دولة.':'Compare any two countries or explore all <span class="num">'+C.length+'</span> countries.';

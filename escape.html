@@ -65,6 +65,13 @@
 </div>
 </div></section>
 
+<section id="reality" class="band" style="border-top:2px solid var(--line)"><div class="wrap">
+<span class="kicker" id="realKicker"></span>
+<h2 id="realH2"></h2>
+<p class="note" style="font-size:16px;max-width:74ch;margin:10px 0 0" id="realIntro"></p>
+<div class="reality-grid" id="realityGrid"></div>
+</div></section>
+
 <section id="radar" class="band" style="border-top:2px solid var(--line)"><div class="wrap">
 <span class="kicker" id="radKicker"></span>
 <h2 id="radH2"></h2>
@@ -223,6 +230,45 @@ function renderSim(){
   $("vsShareBtn").href="https://x.com/intent/post?text="+encodeURIComponent(vsTxt);
   $("vsCopyBtn").hidden=!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
   updateRespectUI();
+  renderReality();
+}
+
+function renderReality(){
+  const a=by[aIso],b=by[bIso],isAr=getLang()==="ar";
+  const runwayA=((5000/20)*a.hours/160),runwayB=((5000/20)*b.hours/160);
+  const fmtMos=m=>isAr?(m<1?Math.max(1,Math.round(m*30))+" يوم":m.toFixed(1)+" شهر"):(m<1?Math.max(1,Math.round(m*30))+" days":m.toFixed(1)+" mos");
+  $("realKicker").textContent=isAr?"سؤال يطرحه من يعيش في الوضع السهل":"THE QUESTION EASY MODE ALWAYS ASKS";
+  $("realH2").textContent=isAr?"«لماذا لا تبقى وتطوّر بلدك — أو ببساطة ترحل؟»":"\"Why not stay and fix your country — or just leave?\"";
+  $("realIntro").textContent=isAr?"من يعيش في بلد متطور يظن أحياناً أن المهاجر يترك بلده ترفاً، أو أن الرحيل مجرد تذكرة طيران. الواقع يحبس المطوّر في فخّ مزدوج:":"People in Easy Mode often wonder why builders emigrate instead of staying to build locally — or say \"stop complaining and just move.\" Here is the double trap:";
+  $("realityGrid").innerHTML=
+    '<article class="reality-card">'
+      +'<h3>'+(isAr?"01 · لماذا يهاجر المطورون بدل «إصلاح البلد»؟":"01 · Why builders leave instead of \"just fixing home\"")+'</h3>'
+      +'<ul class="reality-list">'
+      +(isAr
+        ?'<li><b>لا يمكنك كمطوّر فرد برمجة حلّ لعقبات سيادية:</b> المبرمج في '+a.flag+' '+a.ar+' ('+cnote(a)+') لا يستطيع وحده إدخال Stripe، ولا إلغاء قيود الصرف والبطاقات الدولية، ولا التفاوض على 130 اتفاقية تأشيرة.</li>'
+         +'<li><b>المطالبة بإصلاح الدولة قبل أول 20$:</b> مطالبة مطوّر شاب بـ«تطوير بلده أولاً» قبل أن يتمكن حتى من قبض ثمن تطبيق عالمي هي تحميل شخص واحد مسؤولية عقود من السياسات المصرفية والمالية.</li>'
+         +'<li><b>الرحيل ليس كرهاً للوطن:</b> كثير من المطورين يهاجرون لأن البقاء يعني استنزاف عمرهم في الالتفاف على الحظر المصرفي بدل بناء المنتجات — وعندما ينجحون في الخارج، تعود التحويلات والخبرة والوظائف عن بُعد إلى بلدهم.</li>'
+        :'<li><b>One developer cannot code away sovereign walls:</b> A solo builder in '+a.flag+' '+a.en+' ('+a.noteEn+') cannot personally make Stripe launch, lift capital controls, or negotiate 130+ visa-free treaties.</li>'
+         +'<li><b>Fixing macro-policy before earning $20:</b> Telling a developer to "develop your country first" before they can even legally receive a $20 SaaS payment asks one person to solve decades of banking policy before shipping v1.</li>'
+         +'<li><b>Leaving isn\'t abandoning home:</b> Many builders emigrate because staying means spending years fighting currency & payout walls instead of serving users — and diaspora founders send capital, mentorship, and remote jobs back home.</li>')
+      +'</ul>'
+    +'</article>'
+    +'<article class="reality-card is-dark">'
+      +'<h3>'+(isAr?"02 · «ببساطة ارحل!» — الرحيل بحدّ ذاته امتياز":"02 · \"Just leave!\" — Leaving itself is a privilege")+'</h3>'
+      +'<div class="reality-stats">'
+        +'<div class="reality-stat"><small>'+(isAr?"ادخار 5,000$ للهجرة (بدخل خط الأساس)":"Saving a $5,000 move runway (baseline GNI)")+'</small><b class="num">'+fmtMos(runwayA)+'</b><div style="font-size:12px;opacity:.85">'+a.flag+' '+cname(a)+' vs '+b.flag+' '+cname(b)+': <span class="num">'+fmtMos(runwayB)+'</span></div></div>'
+        +'<div class="reality-stat"><small>'+(isAr?"جدار التأشيرات (وجهات بلا فيزا)":"The Visa Wall (visa-free destinations)")+'</small><b class="num">'+a.visa+'</b><div style="font-size:12px;opacity:.85">'+a.flag+' '+cname(a)+' vs '+b.flag+' '+cname(b)+': <span class="num">'+b.visa+'</span></div></div>'
+      +'</div>'
+      +'<ul class="reality-list">'
+      +(isAr
+        ?'<li><b>جدار الفيزا:</b> ليس كل جواز يحجز تذكرة ويرحل غداً. الهجرة القانونية تعني طوابير سفارات، وكشوف حساب بالعملة الصعبة، ورسوم غير مستردة (185$ لتأشيرة أمريكا)، ونسب رفض عالية.</li>'
+         +'<li><b>فخّ تفاوت العملات:</b> جمع مبلغ بداية متواضع (5,000$ للتذكرة والضمان وأول شهرين) يساوي <span class="num">'+fmtMos(runwayA)+'</span> من العمل بدخل الأساس المحلي في '+a.ar+' مقابل <span class="num">'+fmtMos(runwayB)+'</span> في '+b.ar+'.</li>'
+         +'<li><b>الحلقة المغلقة:</b> لكي ترحل تحتاج دخلاً بالعملة الصعبة؛ ولكي تكسب بالعملة الصعبة تحتاج بوابات الدفع التي لا يملكها جوازك أصلاً.</li>'
+        :'<li><b>The Visa Wall:</b> Not every passport can book a flight tomorrow. Moving legally means embassy queues, hard-currency bank proof, non-refundable fees ($185 US visa), and high refusal risk.</li>'
+         +'<li><b>The Currency Gap:</b> Saving a modest $5,000 relocation runway (flight + deposit + 2 months rent) equals <span class="num">'+fmtMos(runwayA)+'</span> of local baseline income in '+a.en+' vs <span class="num">'+fmtMos(runwayB)+'</span> in '+b.en+'.</li>'
+         +'<li><b>The Catch-22:</b> To afford leaving you need hard-currency income; to earn hard-currency income you need the global payment rails your passport is locked out of.</li>')
+      +'</ul>'
+    +'</article>';
 }
 
 function updateRespectUI(){

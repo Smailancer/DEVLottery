@@ -65,6 +65,8 @@ const COUNTRIES_LIST = RAW_LIST.map(([iso, flag, en, ar, earn, noteEn, noteAr, h
 const MIME = {
   ".svg": "image/svg+xml; charset=utf-8",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
   ".ico": "image/x-icon",
   ".css": "text/css; charset=utf-8",
   ".js": "application/javascript; charset=utf-8"
