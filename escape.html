@@ -112,12 +112,17 @@ let simDone=[true,true,true,true];
 let gSalutes=null,respected=false;
 try{respected=localStorage.getItem("devlottery-respect")==="1"}catch{}
 
-const RAILS=["Paddle","PayPal","Stripe / Paystack","Wise / Payoneer","Stripe Atlas (US LLC)"];
+const RAILS=["Local Card (Buy $20 Tools)","Paddle","PayPal","Stripe / Paystack","Wise / Payoneer","Stripe Atlas (US LLC)"];
+const railLabel=(r,isAr)=>isAr?({"Local Card (Buy $20 Tools)":"بطاقة محلية (شراء أدوات 20$)","Stripe Atlas (US LLC)":"Stripe Atlas (شركة أمريكية)"}[r]||r):r;
 let radarReports=[];
 
 function baselineRailStatus(c,rail){
   const isAr=getLang()==="ar";
   if(c.blocked)return {st:"blocked",lbl:isAr?"محظور (عقوبات)":"Blocked (Sanctions)"};
+  if(rail==="Local Card (Buy $20 Tools)"){
+    if(c.earn===100)return {st:"working",lbl:isAr?"تعمل دولياً عادةً":"Usually works globally"};
+    return {st:"limited",lbl:isAr?"تختلف حسب البنك — بلّغ عن بلدك":"Varies by bank — log local report"};
+  }
   if(rail==="Stripe / Paystack"){
     if(c.earn===100)return {st:"working",lbl:isAr?"يعمل مباشرة":"Working Direct"};
     if(c.earn===75)return {st:"limited",lbl:isAr?"مقيّد / شريك محلي":"Limited / Partner"};
@@ -160,11 +165,11 @@ function renderRadar(){
     const st=latest?latest.status:base.st;
     const stTxt=st==="working"?(isAr?"🟢 يعمل":"🟢 Working"):st==="limited"?(isAr?"🟡 قيود":"🟡 Limited"):(isAr?"🔴 متوقف":"🔴 Blocked");
     const sub=latest?esc(latest.note)+' <span class="note">('+esc(latest.createdAt)+')</span>':base.lbl;
-    return '<div class="radar-card"><b>'+esc(rail)+'</b><span class="status-pill st-'+st+'">'+stTxt+'</span><div style="font-size:13px">'+sub+'</div></div>';
+    return '<div class="radar-card"><b>'+esc(railLabel(rail,isAr))+'</b><span class="status-pill st-'+st+'">'+stTxt+'</span><div style="font-size:13px">'+sub+'</div></div>';
   }).join("");
   if(radarReports.length){
     $("radarFeed").innerHTML='<b style="font-size:14px;margin-top:6px">'+(isAr?"أحدث بلاغات المطورين في "+c.ar:"Latest developer reports in "+c.en)+'</b>'
-      +radarReports.slice(0,6).map(r=>'<div class="radar-row"><span><b>'+esc(r.rail)+'</b> · '+esc(r.note)+'</span><span class="status-pill st-'+r.status+'" style="font-size:11px">'+(r.status==="working"?"🟢":r.status==="limited"?"🟡":"🔴")+' '+esc(r.createdAt)+'</span></div>').join("");
+      +radarReports.slice(0,6).map(r=>'<div class="radar-row"><span><b>'+esc(railLabel(r.rail,isAr))+'</b> · '+esc(r.note)+'</span><span class="status-pill st-'+r.status+'" style="font-size:11px">'+(r.status==="working"?"🟢":r.status==="limited"?"🟡":"🔴")+' '+esc(r.createdAt)+'</span></div>').join("");
   }else{
     $("radarFeed").innerHTML='<p class="note" style="margin:6px 0 0">'+(isAr?"لا توجد بلاغات حية مسجلة لـ "+c.ar+" بعد — أضف أول تأكيد أدناه لمساعدة مطوري بلدك.":"No live community reports for "+c.en+" yet — submit the first confirmation below.")+'</p>';
   }
@@ -291,21 +296,21 @@ function renderAll(){
   $("vsCopyBtn").textContent=isAr?"انسخ البطاقة":"Copy VS Card";
   $("vsShareBtn").textContent=isAr?"شارك الإيصال على X":"Post Receipt on X";
 
-  $("radKicker").textContent=isAr?"رادار بوابات الدفع والبنوك الحيّ":"LIVE PAYOUT STATUS RADAR";
+  $("radKicker").textContent=isAr?"رادار الدفع والبطاقات الحيّ (ما يتجاهله الوضع السهل)":"LIVE PAYOUT & CARD RADAR (WHAT EASY MODE IGNORES)";
   $("radH2").textContent=isAr?"ما الذي يعمل فعلاً في بلدك هذا الشهر؟":"What actually works in your country right now?";
-  $("radIntro").textContent=isAr?"حالة بوابات الدفع والبنوك تتغير باستمرار. تحقّق من آخر تأكيدات المطورين أو بلّغ عن تجربتك لمساعدة الآخرين.":"Payment rails shift fast. Check the latest builder confirmations or log what worked (or broke) for you today.";
-  $("radPickLbl").textContent=isAr?"حالة البوابات في:":"Payout status in:";
+  $("radIntro").textContent=isAr?"معظم الأدلة تفترض أن بطاقتك تشتري الأدوات وأن Stripe يرسل المال. هنا يوثّق المطوّرون المحليون ما يعمل فعلاً وما توقف أو جُمّد مؤخراً.":"Most playbooks assume your bank card buys dev tools and Stripe pays out. Here local builders log what actually works — and what broke or froze this month.";
+  $("radPickLbl").textContent=isAr?"حالة البوابات والبطاقات في:":"Payment & card status in:";
   $("toShipsLink").textContent=isAr?"مشاريع مطوري هذا البلد ←":"Builders from this country →";
-  $("rfTitle").textContent=isAr?"أضف تأكيداً حياً لحالة بوابة دفع":"Report a live payout status update";
-  $("rfRailLbl").textContent=isAr?"البوابة / الأداة":"Payment Rail";$("rfStatLbl").textContent=isAr?"الحالة الحالية":"Current Status";
-  $("rfNoteLbl").textContent=isAr?"ملاحظة مختصرة (مثلاً: سحبت بنجاح عبر Wise بدون مشاكل)":"Short note (e.g. Paddle payout landed in Wise in 2 days)";
-  $("rfNote").placeholder=isAr?"مثال: Paddle قبل مشروعي وسحبت عبر بطاقة/بنك...":"e.g. Paddle approved my SaaS and settled cleanly...";
+  $("rfTitle").textContent=isAr?"أضف تأكيداً حياً لحالة بطاقة أو بوابة دفع":"Report a live card or payout status update";
+  $("rfRailLbl").textContent=isAr?"البوابة / البطاقة":"Payment Rail / Card";$("rfStatLbl").textContent=isAr?"الحالة الحالية":"Current Status";
+  $("rfNoteLbl").textContent=isAr?"ملاحظة مختصرة (مثلاً: البطاقة المحلية مرفوضة على OpenAI، أو Paddle سحب عبر Wise)":"Short note (e.g. Local bank card declined on APIs, or Paddle paid out to Wise in 2d)";
+  $("rfNote").placeholder=isAr?"مثال: Paddle قبل مشروعي وسحبت عبر Wise بدون مشاكل...":"e.g. Paddle approved my SaaS and settled cleanly...";
   $("rfSubmit").textContent=isAr?"نشر التحديث الحيّ":"Publish Live Update";
 
   const opts=sortedOptions();
   $("simA").innerHTML=opts;$("simB").innerHTML=opts;$("radSel").innerHTML=opts;
   $("simA").value=aIso;$("simB").value=bIso;$("radSel").value=aIso;
-  $("rfRail").innerHTML=RAILS.map(r=>'<option value="'+r+'">'+r+'</option>').join("");
+  $("rfRail").innerHTML=RAILS.map(r=>'<option value="'+r+'">'+railLabel(r,isAr)+'</option>').join("");
   $("rfStat").innerHTML=[["working",isAr?"🟢 يعمل بنجاح":"🟢 Working"],["limited",isAr?"🟡 يعمل بقيود":"🟡 Limited / Friction"],["blocked",isAr?"🔴 متوقف / مرفوض":"🔴 Blocked / Rejected"]].map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join("");
 
   renderEscapeMapAndHubs();renderSim();loadRadar(aIso);

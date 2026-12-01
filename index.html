@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEV Lottery · Interactive World Spawn Map & Birth Lottery</title>
-<meta name="description" content="Explore the interactive World Spawn Difficulty Map, spin to respawn using real UN birth odds, plan your escape route, and join Hard Mode builders.">
-<meta property="og:title" content="DEV Lottery · Same Hustle, Different Spawn Point">
-<meta property="og:description" content="Explore the interactive World Spawn Difficulty Map and spin to be born again using real UN birth odds.">
+<title>DEV Lottery · The Starting Line Index for Hard Mode Builders</title>
+<meta name="description" content="Most builder platforms are built for Easy Mode. DEV Lottery maps the real starting line for the other 90% — with UN birth odds, live local payout status, and a Hard Mode Hall of Proof.">
+<meta property="og:title" content="DEV Lottery · Built for the Other 90% Shipping on Hard Mode">
+<meta property="og:description" content="Most indie platforms are built for Easy Mode. Spin the 3D globe with real UN birth odds and see the hidden friction between starting lines.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ar_AR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="DEV Lottery · Same Hustle, Different Spawn Point">
-<meta name="twitter:description" content="Hard work matters. Shipping matters. AND where you spawn sets the difficulty multiplier.">
+<meta name="twitter:title" content="DEV Lottery · Built for the Other 90% Shipping on Hard Mode">
+<meta name="twitter:description" content="Same hustle. Different spawn point. Real passport friction, local payment status, and builders shipping anyway.">
 <meta property="og:image" content="https://smailancer.github.io/DEVLottery/assets/og-image.png">
 <meta name="twitter:image" content="https://smailancer.github.io/DEVLottery/assets/og-image.png">
 <meta property="og:url" content="https://smailancer.github.io/DEVLottery/">
@@ -323,11 +323,11 @@ function renderIndex(){
 
 function renderAll(){
   const isAr=getLang()==="ar";
-  document.title=isAr?"DEV Lottery · خريطة صعوبة العالم ويانصيب الولادة":"DEV Lottery · Interactive World Spawn Map & Birth Lottery";
-  $("kicker").textContent=isAr?"خريطة صعوبة البناء للمطورين":"INTERACTIVE SPAWN DIFFICULTY MAP";
+  document.title=isAr?"DEV Lottery · مؤشر خط البداية للمطوّرين في المستوى الصعب":"DEV Lottery · The Starting Line Index for Hard Mode Builders";
+  $("kicker").textContent=isAr?"مبنيّ للـ 90% الباقين · مؤشر المستوى الصعب":"BUILT FOR THE OTHER 90% · HARD MODE INDEX";
   $("heroH1").textContent=isAr?"المهارات نفسها. نقطة البداية مختلفة.":"Same hustle. Different spawn point.";
-  $("heroQ").textContent=isAr?"ماذا لو وُلدتَ في…؟":"What if you were born in…?";
-  $("heroP").textContent=isAr?"انقر على أي دولة في الخريطة أو اسحب تذكرة عشوائية وفق مواليد العالم الحقيقية — ثم اكتشف مسار الخروج والبدائل الأسهل.":"Click any country on the map or spin a random birth ticket using real UN birth odds — then plan your escape route and join Hard Mode builders.";
+  $("heroQ").textContent=isAr?"معظم منصات البنائين صُمّمت للمستوى السهل. هذه المنصة تقيس خط البداية للـ 90% الباقين.":"Most builder platforms are built for Easy Mode. This one tracks the starting line for the other 90%.";
+  $("heroP").textContent=isAr?"أدِر الكرة الأرضية وفق مواليد العالم الحقيقية، واكشف الاحتكاك الخفي بين الجوازات، وتابع رادار الدفع الحيّ، وانضم لمطوّرين يطلقون منتجاتهم رغم كل القيود.":"Spin the 3D globe using real UN birth odds, measure the hidden friction between passports, check live local payout status, and join builders shipping anyway.";
   $("homeLbl").textContent=isAr?"بلدك الحقيقي:":"Your passport:";
   const opts=sortedOptions();
   $("homeSel").innerHTML='<option value="">'+(isAr?"اختر بلدك":"Select country")+'</option>'+opts;
@@ -355,9 +355,9 @@ function renderAll(){
 
   /* 3 Clear Bridge Cards to the focused pages */
   $("hubGrid").innerHTML=[
-    [pageUrl("/escape",{a:cur.iso,lang:getLang()}),isAr?"✈️ مخطّط الخروج والبدائل":"✈️ Escape Route Planner",isAr?"اكتشف محطات بناء سهلة خارج أمريكا وأوروبا الغربية، واختبر خطة الانطلاق من الصفر (AI Stack + Stripe + بالي).":"Explore Easy Mode launchpads beyond US & Western Europe, and run the 4-step Start-From-Zero simulator.",isAr?"افتح المخطّط ←":"Open Escape Planner →"],
-    [pageUrl("/escape",{a:cur.iso,lang:getLang()})+"#radar",isAr?"📡 رادار بوابات الدفع الحيّ":"📡 Live Payout Status Radar",isAr?"تحقّق من حالة Paddle وPayPal وWise وStripe في بلدك وفق أحدث تأكيدات المطورين هذا الشهر.":"Check real-time developer reports on Paddle, PayPal, Wise & Stripe status in your country.",isAr?"افحص الرادار الحيّ ←":"Check Live Radar →"],
-    [pageUrl("/ships",{country:cur.iso,lang:getLang()}),isAr?"🏆 لوحة صدارة المستوى الصعب":"🏆 Hard Mode Ship Leaderboard",isAr?"مطورون يطلقون منتجات حقيقية من دول صعبة بمضاعف صعوبة عادل — أضف مشروعك واحصل على شارة GitHub.":"Builders shipping real products on Hard & Nightmare Mode with difficulty-adjusted ranking + GitHub SVG badges.",isAr?"ادخل ساحة البنائين ←":"Enter Builders Arena →"]
+    [pageUrl("/escape",{a:cur.iso,lang:getLang()}),isAr?"✈️ مخطّط الخروج والبدائل":"✈️ Escape Route Planner",isAr?"اكتشف محطات بناء سهلة خارج أمريكا وأوروبا الغربية، واختبر خطة الانطلاق من الصفر (أدوات AI + Stripe + التنقّل).":"Map Easy Mode launchpads beyond the US & Western Europe, and run the 4-step Start-From-Zero friction test.",isAr?"افتح المخطّط ←":"Open Escape Planner →"],
+    [pageUrl("/escape",{a:cur.iso,lang:getLang()})+"#radar",isAr?"📡 رادار الدفع والبطاقات الحيّ":"📡 Live Payout & Card Radar",isAr?"هل تعمل البطاقة المحلية لشراء أدوات 20$؟ وما حالة Paddle وPayPal وWise في بلدك بتقارير السكان المحليين؟":"Can a local card pay for $20 dev tools? Check live local reports on Paddle, PayPal, Wise & Stripe in your country.",isAr?"افحص الرادار الحيّ ←":"Check Live Radar →"],
+    [pageUrl("/ships",{country:cur.iso,lang:getLang()}),isAr?"🛡️ جدار الإثبات في المستوى الصعب":"🛡️ Hard Mode Hall of Proof",isAr?"مطورون أطلقوا منتجات حقيقية رغم غياب Stripe وقيود البطاقات والصرف — أضف مشروعك واحصل على شارة GitHub.":"Builders shipping real products despite missing Stripe, card blocks & FX friction — add your ship + GitHub SVG badge.",isAr?"ادخل جدار الإثبات ←":"Enter Hall of Proof →"]
   ].map(([href,t,p,g])=>'<a class="hub-card" href="'+href+'"><h3>'+t+'</h3><p>'+p+'</p><span class="go">'+g+'</span></a>').join("");
 
   $("qKicker").textContent=isAr?"يانصيب الولادة":"THE OVARIAN LOTTERY";

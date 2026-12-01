@@ -22,7 +22,8 @@ const MAX_HITS_PER_MIN = 600;
 const MAX_BUILDERS = 500;
 const MAX_RADAR = 1000;
 const VALID_TAGS = new Set(["payouts", "tools", "relocation", "shipping"]);
-const VALID_RAILS = new Set(["Paddle", "PayPal", "Stripe / Paystack", "Wise / Payoneer", "Stripe Atlas (US LLC)"]);
+const VALID_HURDLES = new Set(["no_stripe", "no_card", "fx_loss", "kyc_freeze", "weak_passport", "alt_payout"]);
+const VALID_RAILS = new Set(["Local Card (Buy $20 Tools)", "Paddle", "PayPal", "Stripe / Paystack", "Wise / Payoneer", "Stripe Atlas (US LLC)"]);
 const VALID_STATUS = new Set(["working", "limited", "blocked"]);
 
 // Single source of truth: read verified RAW dataset from assets/core.js
@@ -104,6 +105,7 @@ if (DatabaseSync) {
       project TEXT NOT NULL DEFAULT '',
       url TEXT NOT NULL DEFAULT '',
       note TEXT NOT NULL,
+      hurdles TEXT NOT NULL DEFAULT '',
       votes INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     );
@@ -123,12 +125,17 @@ if (DatabaseSync) {
     CREATE INDEX IF NOT EXISTS idx_radar_iso ON radar_reports(iso);
     INSERT OR IGNORE INTO meta (key, val) VALUES ('draws', 0), ('salutes', 0);
   `);
+  try { sq.exec("ALTER TABLE builders ADD COLUMN hurdles TEXT NOT NULL DEFAULT ''"); } catch {}
+
+  const parseHurdles = (raw) => Array.isArray(raw)
+    ? raw.filter((x) => VALID_HURDLES.has(x))
+    : String(raw || "").split(",").filter((x) => VALID_HURDLES.has(x));
 
   const qMeta = sq.prepare("SELECT key, val FROM meta");
   const uDraws = sq.prepare("UPDATE meta SET val = val + ? WHERE key='draws'");
   const uSalute = sq.prepare("UPDATE meta SET val = MAX(0, val + ?) WHERE key='salutes'");
-  const qBuilders = sq.prepare("SELECT id,name,handle,iso,tag,project,url,note,votes,created_at AS createdAt FROM builders ORDER BY votes DESC, rowid DESC LIMIT ?");
-  const iBuilder = sq.prepare("INSERT INTO builders (id,name,handle,iso,tag,project,url,note,votes,created_at) VALUES (?,?,?,?,?,?,?,?,0,?)");
+  const qBuilders = sq.prepare("SELECT id,name,handle,iso,tag,project,url,note,hurdles,votes,created_at AS createdAt FROM builders ORDER BY votes DESC, rowid DESC LIMIT ?");
+  const iBuilder = sq.prepare("INSERT INTO builders (id,name,handle,iso,tag,project,url,note,hurdles,votes,created_at) VALUES (?,?,?,?,?,?,?,?,?,0,?)");
   const qExists = sq.prepare("SELECT votes FROM builders WHERE id = ?");
   const uVote = sq.prepare("UPDATE builders SET votes = MAX(0, votes + ?) WHERE id = ?");
   const iVoteLog = sq.prepare("INSERT OR IGNORE INTO votes_log (target, ip_hash) VALUES (?, ?)");
@@ -150,8 +157,8 @@ if (DatabaseSync) {
       else { if (dVoteLog.run("salute", ipHash).changes) uSalute.run(-1); }
       return this.getCounts();
     },
-    listBuilders() { return qBuilders.all(MAX_BUILDERS); },
-    addBuilder(b) { iBuilder.run(b.id, b.name, b.handle, b.iso, b.tag, b.project, b.url, b.note, b.createdAt); return b; },
+    listBuilders() { return qBuilders.all(MAX_BUILDERS).map((r) => ({ ...r, hurdles: parseHurdles(r.hurdles) })); },
+    addBuilder(b) { iBuilder.run(b.id, b.name, b.handle, b.iso, b.tag, b.project, b.url, b.note, (b.hurdles || []).join(","), b.createdAt); return b; },
     voteBuilder(id, ipHash, delta) {
       const row = qExists.get(id);
       if (!row) return null;
@@ -398,11 +405,12 @@ const server = http.createServer((req, res) => {
       const project = cleanStr(p.project, 60);
       const url = cleanUrl(p.url);
       const note = cleanStr(p.note, 240);
+      const hurdles = Array.isArray(p.hurdles) ? [...new Set(p.hurdles.filter((x) => VALID_HURDLES.has(x)))].slice(0, 6) : [];
       if (!name || !COUNTRIES[iso] || !note) return sendJson(res, 400, { error: "name, valid country, and experience are required" });
       postCooldown.set(ip, count + 1);
       const builder = store.addBuilder({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        name, handle, iso, tag, project, url, note, votes: 0,
+        name, handle, iso, tag, project, url, note, hurdles, votes: 0,
         createdAt: new Date().toISOString().slice(0, 10)
       });
       return sendJson(res, 201, { builder });

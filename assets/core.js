@@ -42,10 +42,10 @@ const RAW=[
 const WORLD=132405927,W={earn:.4,buy:.4,move:.2},V_MIN=23,V_MAX=192,H_MIN=0.38,H_MAX=71;
 const lmin=Math.log1p(H_MIN),lmax=Math.log1p(H_MAX),cl=x=>Math.max(0,Math.min(1,x));
 const TIERS=[
-  {k:"easy",en:"Easy",ar:"سهل",min:75,color:"#F2C230",fg:"#111111",mult:1.0},
-  {k:"normal",en:"Normal",ar:"عادي",min:50,color:"#FBF9F3",fg:"#111111",mult:1.5},
-  {k:"hard",en:"Hard",ar:"صعب",min:25,color:"#2B2924",fg:"#F0EDE5",mult:2.5},
-  {k:"nightmare",en:"Nightmare",ar:"كابوس",min:0,color:"#C8201A",fg:"#FFFFFF",mult:4.0}
+  {k:"easy",en:"Easy",ar:"سهل",min:75,color:"#F2C230",fg:"#111111"},
+  {k:"normal",en:"Normal",ar:"عادي",min:50,color:"#FBF9F3",fg:"#111111"},
+  {k:"hard",en:"Hard",ar:"صعب",min:25,color:"#2B2924",fg:"#F0EDE5"},
+  {k:"nightmare",en:"Nightmare",ar:"كابوس",min:0,color:"#C8201A",fg:"#FFFFFF"}
 ];
 
 const C=RAW.map(([iso,flag,en,ar,earn,noteEn,noteAr,hours,visa,births,blocked,baliVisa,usVisa,flightUsd,lon,lat])=>({
@@ -57,7 +57,7 @@ for(const c of C){
   const move=100*cl((c.visa-V_MIN)/(V_MAX-V_MIN));
   c.score=Math.round(W.earn*c.earn+W.buy*buy+W.move*move);
   const t=TIERS.find(t=>c.score>=t.min);
-  c.tierKey=t.k;c.tierEn=t.en;c.tierAr=t.ar;c.tierRank=TIERS.indexOf(t);c.tierColor=t.color;c.mult=t.mult;
+  c.tierKey=t.k;c.tierEn=t.en;c.tierAr=t.ar;c.tierRank=TIERS.indexOf(t);c.tierColor=t.color;
   c.share=c.births/WORLD*100;
   c.sampleShare=c.births/totalBirths*100;
 }

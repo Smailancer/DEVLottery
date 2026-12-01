@@ -156,6 +156,12 @@ html[dir=rtl] .t-name{font-family:Lalezar,sans-serif;font-weight:400;font-size:c
 .b-name{font-weight:700;font-size:17px;line-height:1.2}
 .b-handle{font-size:13px;color:var(--mute);text-decoration:none}.b-handle:hover{text-decoration:underline}
 .b-ref-tag,.b-tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border:1px solid var(--line);background:var(--bg);color:var(--mute)}
+.hurdle-chips{display:flex;flex-wrap:wrap;gap:6px}
+.hurdle-chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.hurdle-picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.hurdle-opt{display:inline-flex;flex-direction:row!important;align-items:center;gap:6px;padding:6px 10px;border:2px solid var(--line);background:var(--bg);font-size:13px;font-weight:700;cursor:pointer;user-select:none}
+.hurdle-opt input{width:auto;margin:0;accent-color:var(--ink)}
+.hurdle-opt:has(input:checked){background:var(--gold);color:#111;border-color:#111}
 .b-note{margin:0;font-size:14px;line-height:1.55}
 .b-foot{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
 .b-foot a{font-weight:700;color:inherit}

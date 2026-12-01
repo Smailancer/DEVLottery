@@ -4,11 +4,11 @@
 
 **Same hustle. Different spawn point.**
 
-DEV Lottery measures how unequal the starting line is for software developers and indie hackers, country by country — built as a fast, zero-dependency, bilingual (`EN / AR`) full-stack web app across **3 focused pages**:
+Most builder platforms are built for Easy Mode. DEV Lottery tracks the starting line for the other 90% — built as a fast, zero-dependency, bilingual (`EN / AR`) full-stack web app across **3 focused pages**:
 
-1. **`/` — World Spawn Map & Birth Lottery (`index.html`)**: Interactive vector World Map colored by difficulty (`Easy`, `Normal`, `Hard`, `Nightmare`), random UN birth-weighted respawn, live Passport Card, verified quotes (Warren Buffett, Michael Lewis, Ben Bernanke), and the full 35-country index.
-2. **`/escape` — Escape Route Planner & Live Payout Radar (`escape.html`)**: Interactive flight-arc map highlighting Easy Mode launchpads beyond the US & Western Europe (`UAE`, `Singapore`, `Poland`, `Japan`, `Mexico`, `Brazil`), the 4-step **Start From Zero Simulator** with **Split VS Card PNG** export, and a **Live Community Payout Status Radar** (`Paddle`, `PayPal`, `Stripe`, `Wise/Payoneer`, `Stripe Atlas`) persisted in SQLite.
-3. **`/ships` — Hard Mode Ship Leaderboard (`ships.html`)**: Difficulty-adjusted leaderboard (`2.5x` Hard, `4x` Nightmare) alongside Easy Mode reference spawns (`Pieter Levels`, `Marc Lou`, `Danny Postma`, `AJ`), deduplicated community upvoting, and live embeddable SVG GitHub badges (`/badge/:iso.svg`).
+1. **`/` — 3D Spawn Globe & Birth Lottery (`index.html`)**: Interactive 3D orthographic globe with Natural Earth coastlines colored by difficulty (`Easy`, `Normal`, `Hard`, `Nightmare`), random UN birth-weighted respawn, live Passport Card, verified quotes (Warren Buffett, Michael Lewis, Ben Bernanke), and the full 35-country index.
+2. **`/escape` — Escape Route Planner & Live Payout/Card Radar (`escape.html`)**: Interactive 3D flight-arc globe highlighting Easy Mode launchpads beyond the US & Western Europe (`UAE`, `Singapore`, `Poland`, `Japan`, `Mexico`, `Brazil`), the 4-step **Start From Zero Simulator** with **Split VS Card PNG** export, and a **Live Community Payout & Card Radar** (`Local Card (Buy $20 Tools)`, `Paddle`, `PayPal`, `Stripe / Paystack`, `Wise / Payoneer`, `Stripe Atlas`) persisted in SQLite.
+3. **`/ships` — Hard Mode Hall of Proof (`ships.html`)**: Community wall celebrating builders shipping real products despite real-world friction (`No Stripe`, `No Local Int'l Card`, `Parallel FX / Fees`, `KYC / Account Freeze`, `Visa Wall`), alongside anonymous factual Easy Mode baselines, deduplicated community upvoting, and live embeddable SVG badges (`/badge/:iso.svg`).
 
 > Not affiliated with the U.S. Diversity Visa (DV) program. This site offers no visa services.
 
