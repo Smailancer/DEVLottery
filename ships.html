@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEV Lottery · Hard Mode Ship Leaderboard & Builders Community</title>
+<meta name="description" content="Difficulty-adjusted leaderboard for indie hackers shipping from Hard & Nightmare Mode, plus live SVG GitHub badges.">
+<meta property="og:title" content="DEV Lottery · Hard Mode Ship Leaderboard">
+<meta property="og:description" content="No Stripe required. Discover and upvote builders shipping real products from Hard & Nightmare Mode.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://smailancer.github.io/DEVLottery/assets/og-image.png">
+<meta name="twitter:image" content="https://smailancer.github.io/DEVLottery/assets/og-image.png">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="appNav"></div>
+<div id="appTicker"></div>
+
+<section class="band"><div class="wrap">
+<span class="kicker" id="shKicker"></span>
+<h1 id="shH1"></h1>
+<p class="note" style="font-size:16px;max-width:72ch;margin:10px 0 0" id="shIntro"></p>
+
+<div class="podium" id="podium" hidden></div>
+
+<div class="toolbar" style="margin-top:24px">
+<div class="filters" role="group" id="bFilters"></div>
+<div class="pickers"><select id="bCountryFilter"></select></div>
+</div>
+<div class="b-grid" id="bGrid"></div>
+
+<form class="box" id="bForm">
+<h2 id="bFormTitle" style="font-size:24px"></h2>
+<p class="note" style="margin:6px 0 0" id="bFormSub"></p>
+<div class="b-fields">
+<label><span id="bfNameLbl"></span><input id="bfName" required maxlength="48" placeholder="Smail"></label>
+<label><span id="bfHandleLbl"></span><input id="bfHandle" maxlength="40" placeholder="@smailancer"></label>
+<label><span id="bfCountryLbl"></span><select id="bfCountry" required></select></label>
+<label><span id="bfTagLbl"></span><select id="bfTag"></select></label>
+<label><span id="bfProjectLbl"></span><input id="bfProject" maxlength="60" placeholder="DEV Lottery"></label>
+<label><span id="bfUrlLbl"></span><input id="bfUrl" type="url" maxlength="200" placeholder="https://..."></label>
+<label class="full"><span id="bfNoteLbl"></span><textarea id="bfNote" required maxlength="240"></textarea></label>
+</div>
+<div class="actions">
+<button type="submit" class="primary" style="min-height:48px;font-size:18px" id="bfSubmit"></button>
+<span class="b-msg" id="bMsg" aria-live="polite"></span>
+</div>
+</form>
+
+<div class="box" id="badgeWidget">
+<h2 id="badgeTitle" style="font-size:22px"></h2>
+<p class="note" style="margin:6px 0 14px" id="badgeSub"></p>
+<div class="badge-preview">
+<div class="pickers"><label for="badgeSel" id="badgeCountryLbl" style="font-weight:700"></label><select id="badgeSel"></select></div>
+<div id="badgeSvgPreview" style="line-height:0"></div>
+</div>
+<div class="badge-code" id="badgeMdCode" style="margin-top:12px"></div>
+<div class="actions">
+<button type="button" class="mini-btn" id="copyBadgeMd"></button>
+<button type="button" class="mini-btn" id="copyBadgeHtml"></button>
+</div>
+</div>
+</div></section>
+
+<div id="appFooter"></div>
+
+<script src="assets/core.js"></script>
+<script>
+{
+const {C,by,API_BASE,qs,$,esc,cname,ctier,pageUrl,getLang,getHome,sortedOptions,mountChrome}=window.DL;
+
+const REF_BUILDERS=[
+  {ref:true,name:"Pieter Levels",handle:"levelsio",iso:"NLD",project:"Nomad List · Photo AI",url:"https://levelsio.com",
+   noteEn:"Spawned with EU passport, direct Stripe, and 185 visa-free destinations — then shipped relentlessly.",
+   noteAr:"نقطة بداية بجواز أوروبي وStripe مباشر و185 وجهة بلا تأشيرة — ثم بنى وأطلق باستمرار."},
+  {ref:true,name:"Marc Lou",handle:"marc_louvion",iso:"FRA",project:"ShipFast · TrustMRR",url:"https://marclou.com",
+   noteEn:"Spawned in France with direct Stripe & EU passport. TrustMRR revenue verification requires Stripe.",
+   noteAr:"نقطة بداية في فرنسا مع Stripe مباشر وجواز أوروبي. التحقق من الإيرادات في TrustMRR يتطلب Stripe."},
+  {ref:true,name:"Danny Postma",handle:"dannypostmaa",iso:"NLD",project:"HeadshotPro",url:"https://dannypostma.com",
+   noteEn:"Spawned in the Netherlands: direct Stripe payouts, low tool-to-income ratio, easy SEA travel.",
+   noteAr:"نقطة بداية في هولندا: Stripe مباشر، تكلفة أدوات منخفضة مقارنة بالدخل، وسفر سهل لشرق آسيا."},
+  {ref:true,name:"AJ",handle:"ajlkn",iso:"USA",project:"Carrd",url:"https://carrd.co",
+   noteEn:"Spawned in the US: domestic access to Stripe, USD banking, and the world's largest SaaS market.",
+   noteAr:"نقطة بداية في أمريكا: وصول مباشر لـ Stripe والبنوك الأمريكية وأكبر سوق SaaS في العالم."}
+];
+const TAG_LABEL={
+  payouts:{en:"Payouts & Stripe",ar:"قبض المال وStripe"},
+  tools:{en:"Tools & AI Costs",ar:"أدوات وتكاليف AI"},
+  relocation:{en:"Relocation & Hubs",ar:"بدائل وانتقال"},
+  shipping:{en:"Shipping Product",ar:"إطلاق مشروع"}
+};
+
+let adminToken="";
+try{adminToken=sessionStorage.getItem("devlottery-admin")||""}catch{}
+if(qs.get("admin")==="1"||location.hash==="#admin"){
+  const t=prompt("Enter ADMIN_TOKEN for moderation:");
+  if(t!==null){adminToken=t.trim();try{sessionStorage.setItem("devlottery-admin",adminToken)}catch{}}
+}
+
+let communityBuilders=[],bFilter="all",votedIds=new Set();
+const qCountry=(qs.get("country")||"").toUpperCase();
+let countryFilter=by[qCountry]?qCountry:"";
+try{const loc=JSON.parse(localStorage.getItem("devlottery-builders")||"[]");if(Array.isArray(loc))communityBuilders=loc}catch{}
+try{const v=JSON.parse(localStorage.getItem("devlottery-votes")||"[]");if(Array.isArray(v))votedIds=new Set(v)}catch{}
+
+function impactScore(b){const c=by[b.iso];return c?Math.round(((Number(b.votes)||0)+1)*c.mult*10)/10:0}
+
+function renderPodium(){
+  const isAr=getLang()==="ar";
+  const ranked=[...communityBuilders].filter(b=>by[b.iso]).sort((a,b)=>impactScore(b)-impactScore(a)).slice(0,3);
+  $("podium").hidden=!ranked.length;
+  if(!ranked.length)return;
+  $("podium").innerHTML=ranked.map((b,i)=>{
+    const c=by[b.iso];
+    const medal=i===0?"🥇 #1":i===1?"🥈 #2":"🥉 #3";
+    return '<article class="p-card'+(i===0?' rank-1':'')+'">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center"><b>'+medal+' · '+(isAr?'أثر معدّل بالصعوبة':'Difficulty-Adjusted')+'</b><span class="num" style="font-weight:700">'+impactScore(b)+' pts ('+c.mult+'x)</span></div>'
+      +'<div class="b-name">'+esc(b.project||b.name)+'</div>'
+      +'<div style="font-size:14px">'+c.flag+' '+cname(c)+' · <span class="tier t-'+c.tierKey+'" style="font-size:11px">'+ctier(c)+'</span></div>'
+      +'<p class="b-note" style="font-size:13px">'+esc(b.note)+'</p>'
+      +'<div class="note" style="margin-top:auto">'+esc(b.name)+(b.url?' · <a href="'+esc(b.url)+'" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:700">'+(isAr?'افتح المشروع ↗':'Visit ↗')+'</a>':'')+'</div>'
+      +'</article>';
+  }).join("");
+}
+
+function renderBuilders(){
+  const isAr=getLang()==="ar";
+  const sortedCommunity=[...communityBuilders].sort((a,b)=>impactScore(b)-impactScore(a));
+  const all=[...sortedCommunity,...REF_BUILDERS];
+  const list=all.filter(b=>{
+    const c=by[b.iso];if(!c)return false;
+    if(countryFilter&&b.iso!==countryFilter)return false;
+    if(bFilter==="all")return true;
+    if(bFilter==="ref")return !!b.ref;
+    return c.tierKey===bFilter;
+  });
+  if(!list.length){
+    $("bGrid").innerHTML='<p class="note" style="grid-column:1/-1">'+(isAr?"لا توجد مشاريع مطابقة لهذا الفلتر بعد — كن أول من يشارك مشروعه أدناه!":"No ships match this filter yet — be the first to publish below!")+'</p>';
+    return;
+  }
+  $("bGrid").innerHTML=list.map(b=>{
+    const c=by[b.iso];
+    const hLink=b.handle?'<a class="b-handle" href="https://x.com/'+encodeURIComponent(b.handle)+'" target="_blank" rel="noopener noreferrer">@'+esc(b.handle)+'</a>':'';
+    const note=b.ref?(isAr?b.noteAr:b.noteEn):esc(b.note);
+    const proj=b.project?(b.url?'<a href="'+esc(b.url)+'" target="_blank" rel="noopener noreferrer">'+esc(b.project)+' ↗</a>':'<b>'+esc(b.project)+'</b>'):'';
+    const tInfo=TAG_LABEL[b.tag||"shipping"]||TAG_LABEL.shipping;
+    const isVoted=b.id&&votedIds.has(b.id);
+    const voteBtn=b.ref?'<span class="note">'+ctier(c)+' · 1x</span>'
+      :'<span style="display:inline-flex;gap:6px;align-items:center">'+(adminToken?'<button type="button" class="del-btn" data-del="'+esc(b.id)+'" title="Delete">✕</button>':'')
+      +'<button type="button" class="vote-btn" data-vote="'+esc(b.id)+'" aria-pressed="'+(isVoted?"true":"false")+'">'+(isAr?"▲ دعم / نجحت":"▲ Upvote")+' <span class="num">'+(Number(b.votes)||0)+'</span></button></span>';
+    return '<article class="b-card'+(b.ref?' is-ref':'')+'">'
+      +'<div class="b-head"><div><div class="b-name">'+esc(b.name)+'</div>'+hLink+'</div>'
+      +(b.ref?'<span class="b-ref-tag">'+(isAr?"مرجعي · سهل":"Reference · Easy")+'</span>':'<span class="tier t-'+c.tierKey+'" style="font-size:12px">'+ctier(c)+' · '+c.mult+'x</span>')+'</div>'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px"><span><b>'+c.flag+' '+cname(c)+'</b> <span class="note num">'+c.score+'/100</span></span>'+(b.ref?'':'<span class="b-tag">'+(isAr?tInfo.ar:tInfo.en)+'</span>')+'</div>'
+      +'<p class="b-note">'+note+'</p>'
+      +'<div class="b-foot"><span>'+proj+'</span>'+voteBtn+'</div>'
+      +'</article>';
+  }).join("");
+}
+
+function renderBadgeWidget(){
+  const c=by[$("badgeSel").value]||by.DZA;
+  const tc={easy:["EASY MODE","#F2C230","#111111"],normal:["NORMAL MODE","#FBF9F3","#111111"],hard:["HARD MODE","#2B2924","#F0EDE5"],nightmare:["NIGHTMARE MODE","#C8201A","#FFFFFF"]}[c.tierKey];
+  const rightText="SHIPPING FROM "+tc[0]+" · "+c.iso+" "+c.score+"/100";
+  const lw=112,rw=Math.max(240,rightText.length*7.6+24),w=Math.round(lw+rw);
+  $("badgeSvgPreview").innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="30" viewBox="0 0 '+w+' 30" style="max-width:100%;height:auto;display:block"><rect x="1" y="1" width="'+(w-2)+'" height="28" fill="'+tc[1]+'" stroke="#111111" stroke-width="2"/><rect x="1" y="1" width="'+lw+'" height="28" fill="#111111"/><text x="56" y="19" fill="#F2C230" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700" text-anchor="middle">DEV LOTTERY</text><text x="'+(lw+rw/2)+'" y="19" fill="'+tc[2]+'" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700" text-anchor="middle">'+rightText+'</text></svg>';
+  const origin=(location.protocol==="http:"||location.protocol==="https:")?location.origin:"https://smailancer.github.io/DEVLottery";
+  const badgeUrl=origin+"/badge/"+c.iso+".svg",linkUrl=origin+"/?a="+c.iso;
+  $("badgeMdCode").textContent="[![DEV Lottery — "+c.en+" ("+c.score+"/100)]("+badgeUrl+")]("+linkUrl+")";
+  $("copyBadgeMd").dataset.val=$("badgeMdCode").textContent;
+  $("copyBadgeHtml").dataset.val='<a href="'+linkUrl+'" target="_blank" rel="noopener"><img src="'+badgeUrl+'" alt="DEV Lottery: '+rightText+'"></a>';
+}
+
+function renderAll(){
+  const isAr=getLang()==="ar";
+  document.title=isAr?"DEV Lottery · لوحة صدارة المستوى الصعب وساحة البنائين":"DEV Lottery · Hard Mode Ship Leaderboard & Builders";
+  $("shKicker").textContent=isAr?"ساحة البنائين — بدون شرط Stripe":"HARD MODE SHIP LEADERBOARD · NO STRIPE REQUIRED";
+  $("shH1").textContent=isAr?"مشاريع أُطلقت من المستوى الصعب.":"Builders shipping from Hard Mode.";
+  $("shIntro").textContent=isAr?"لوحة صدارة عادلة تمنح مضاعف صعوبة (2.5x للصعب، 4x للكابوس) مقارنة بالحسابات المرجعية في Easy Mode. شارك مشروعك وحلولك واطلب دعم المجتمع.":"A fair leaderboard with difficulty multipliers (2.5x Hard, 4x Nightmare) alongside Easy Mode reference spawns. Publish your ship, share workarounds, and embed your SVG badge.";
+  const items=[["all",isAr?"الكل":"All"],["nightmare",isAr?"كابوس (4x)":"Nightmare (4x)"],["hard",isAr?"صعب (2.5x)":"Hard (2.5x)"],["normal",isAr?"عادي (1.5x)":"Normal (1.5x)"],["easy",isAr?"سهل (1x)":"Easy (1x)"],["ref",isAr?"حسابات مرجعية":"Reference"]];
+  $("bFilters").innerHTML=items.map(([k,l])=>'<button type="button" data-bf="'+k+'" aria-pressed="'+(k===bFilter)+'">'+l+'</button>').join("");
+  const opts=sortedOptions();
+  const defIso=countryFilter||getHome()||"DZA";
+  $("bCountryFilter").innerHTML='<option value="">'+(isAr?"كل الدول":"All countries")+'</option>'+opts;$("bCountryFilter").value=countryFilter;
+  $("bfCountry").innerHTML=opts;$("bfCountry").value=defIso;
+  $("badgeSel").innerHTML=opts;$("badgeSel").value=defIso;
+  $("bfTag").innerHTML=Object.entries(TAG_LABEL).map(([k,v])=>'<option value="'+k+'">'+(isAr?v.ar:v.en)+'</option>').join("");
+
+  $("bFormTitle").textContent=isAr?"أضف مشروعك أو تجربتك إلى لوحة الصدارة":"Publish your ship or workaround";
+  $("bFormSub").textContent=isAr?"يُحسب مضاعف الصعوبة تلقائياً من بلدك. لا يشترط Stripe — اذكر أي بوابة أو حل ساعدك.":"Your difficulty multiplier is auto-calculated from your country. No Stripe required.";
+  $("bfNameLbl").textContent=isAr?"الاسم":"Your name";$("bfHandleLbl").textContent=isAr?"حساب X أو GitHub (اختياري)":"X / GitHub handle (optional)";
+  $("bfCountryLbl").textContent=isAr?"الدولة":"Country";$("bfTagLbl").textContent=isAr?"التصنيف":"Topic";
+  $("bfProjectLbl").textContent=isAr?"اسم المشروع":"Project name";$("bfUrlLbl").textContent=isAr?"رابط المشروع (اختياري)":"Project URL (optional)";
+  $("bfNoteLbl").textContent=isAr?"إنجازك أو الحل الذي تجاوزت به العقبات":"Your milestone, daily friction, or payout workaround";
+  $("bfNote").placeholder=isAr?"مثال: أطلقت أول SaaS من الجزائر باستخدام Paddle وحصلت على أول 3 مشتركين...":"e.g. Shipped my first SaaS from Algeria using Paddle — reached first 3 paying users...";
+  $("bfSubmit").textContent=isAr?"انشر في لوحة الصدارة":"Publish to Leaderboard";
+
+  $("badgeTitle").textContent=isAr?"ضمّن شارة «Shipping from Mode» في GitHub":"Embed your live «Shipping from Mode» SVG badge";
+  $("badgeSub").textContent=isAr?"أضف الشارة الحية لملف README في GitHub أو موقعك الشخصي.":"Add your live SVG difficulty badge to your GitHub README or personal site.";
+  $("badgeCountryLbl").textContent=isAr?"الدولة:":"Country:";
+  $("copyBadgeMd").textContent=isAr?"انسخ GitHub Markdown":"Copy GitHub Markdown";
+  $("copyBadgeHtml").textContent=isAr?"انسخ HTML":"Copy HTML";
+
+  renderPodium();renderBuilders();renderBadgeWidget();
+}
+
+if(API_BASE)fetch(API_BASE+"/builders").then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.builders)){communityBuilders=j.builders;renderPodium();renderBuilders()}}).catch(()=>{});
+
+$("bFilters").addEventListener("click",e=>{const b=e.target.closest("button[data-bf]");if(!b)return;bFilter=b.dataset.bf;for(const x of $("bFilters").children)x.setAttribute("aria-pressed",x===b);renderBuilders()});
+$("bCountryFilter").addEventListener("change",()=>{countryFilter=$("bCountryFilter").value;renderBuilders()});
+$("badgeSel").addEventListener("change",renderBadgeWidget);
+$("copyBadgeMd").addEventListener("click",()=>{navigator.clipboard?.writeText($("copyBadgeMd").dataset.val||"").then(()=>{$("copyBadgeMd").textContent=getLang()==="ar"?"نُسخ ✓":"Copied ✓";setTimeout(()=>$("copyBadgeMd").textContent=getLang()==="ar"?"انسخ GitHub Markdown":"Copy GitHub Markdown",1800)}).catch(()=>{})});
+$("copyBadgeHtml").addEventListener("click",()=>{navigator.clipboard?.writeText($("copyBadgeHtml").dataset.val||"").then(()=>{$("copyBadgeHtml").textContent=getLang()==="ar"?"نُسخ ✓":"Copied ✓";setTimeout(()=>$("copyBadgeHtml").textContent=getLang()==="ar"?"انسخ HTML":"Copy HTML",1800)}).catch(()=>{})});
+document.addEventListener("click",e=>{const tk=e.target.closest("#appTicker button[data-iso]");if(tk){countryFilter=tk.dataset.iso;$("bCountryFilter").value=countryFilter;renderBuilders()}});
+
+$("bGrid").addEventListener("click",async e=>{
+  const del=e.target.closest("button[data-del]");
+  if(del&&adminToken){
+    const id=del.dataset.del;
+    if(!confirm(getLang()==="ar"?"حذف هذا البروفايل نهائياً؟":"Delete this profile permanently?"))return;
+    if(API_BASE){try{const r=await fetch(API_BASE+"/builders/"+encodeURIComponent(id),{method:"DELETE",headers:{"Authorization":"Bearer "+adminToken}});if(!r.ok){alert("Unauthorized ("+r.status+")");return}}catch{return}}
+    communityBuilders=communityBuilders.filter(x=>x.id!==id);
+    try{localStorage.setItem("devlottery-builders",JSON.stringify(communityBuilders.slice(0,50)))}catch{}
+    renderPodium();renderBuilders();return;
+  }
+  const btn=e.target.closest("button[data-vote]");if(!btn)return;
+  const id=btn.dataset.vote,item=communityBuilders.find(x=>x.id===id);if(!item)return;
+  const was=votedIds.has(id),delta=was?-1:1;
+  if(was)votedIds.delete(id);else votedIds.add(id);
+  item.votes=Math.max(0,(Number(item.votes)||0)+delta);
+  try{localStorage.setItem("devlottery-votes",JSON.stringify([...votedIds]));localStorage.setItem("devlottery-builders",JSON.stringify(communityBuilders.slice(0,50)))}catch{}
+  renderPodium();renderBuilders();
+  if(API_BASE){try{const r=await fetch(API_BASE+"/builders/"+encodeURIComponent(id)+"/vote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({delta})});if(r.ok){const j=await r.json();item.votes=j.votes;renderPodium();renderBuilders()}}catch{}}
+});
+
+$("bForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const payload={name:$("bfName").value.trim(),handle:$("bfHandle").value.trim().replace(/^@+/,""),iso:$("bfCountry").value,tag:$("bfTag").value||"shipping",project:$("bfProject").value.trim(),url:$("bfUrl").value.trim(),note:$("bfNote").value.trim()};
+  if(!payload.name||!payload.iso||!payload.note)return;
+  $("bMsg").textContent=getLang()==="ar"?"جارٍ النشر…":"Publishing…";
+  let saved=null;
+  if(API_BASE){try{const r=await fetch(API_BASE+"/builders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(r.ok){const j=await r.json();saved=j.builder}}catch{}}
+  if(!saved)saved={...payload,id:Date.now().toString(36),votes:0,createdAt:new Date().toISOString().slice(0,10)};
+  communityBuilders.unshift(saved);
+  try{localStorage.setItem("devlottery-builders",JSON.stringify(communityBuilders.slice(0,50)))}catch{}
+  $("bForm").reset();$("bfCountry").value=payload.iso;$("bfTag").value=payload.tag;
+  bFilter="all";countryFilter="";$("bCountryFilter").value="";renderAll();
+  $("bMsg").textContent=getLang()==="ar"?"تم نشر مشروعك في لوحة الصدارة ✓":"Published to leaderboard ✓";
+  setTimeout(()=>{$("bMsg").textContent=""},3500);
+});
+
+mountChrome("ships",renderAll);
+renderAll();
+}
+</script>
+</body>
+</html>

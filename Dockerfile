@@ -1,6 +1,6 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY index.html server.js ./
+COPY index.html escape.html ships.html server.js ./
 COPY assets ./assets
 ENV PORT=3000 DATA_DIR=/data
 EXPOSE 3000

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEV Lottery · Escape Route Planner & Live Payout Radar</title>
+<meta name="description" content="Plan your escape route beyond the US & Western Europe, run the 4-step Start-From-Zero simulator, and check live community payout status in your country.">
+<meta property="og:title" content="DEV Lottery · Escape Route Planner & Live Payout Radar">
+<meta property="og:description" content="Test the Start From Zero indie hacker playbook from your passport, map easier global launchpads, and check live Paddle/PayPal/Stripe status.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://smailancer.github.io/DEVLottery/assets/og-image.png">
+<meta name="twitter:image" content="https://smailancer.github.io/DEVLottery/assets/og-image.png">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="appNav"></div>
+<div id="appTicker"></div>
+
+<section class="band"><div class="wrap">
+<span class="kicker" id="escKicker"></span>
+<h1 id="escH1"></h1>
+<p class="note" style="font-size:16px;max-width:72ch;margin:10px 0 0" id="escIntro"></p>
+
+<div class="box">
+<div class="box-top">
+<div class="pickers">
+<label for="simA" id="lblA" style="font-weight:700"></label><select id="simA"></select>
+<label for="simB" id="lblB" style="font-weight:700"></label><select id="simB"></select>
+</div>
+<div class="actions" style="margin:0">
+<button type="button" class="primary" id="runSimBtn" style="min-height:46px;font-size:17px"></button>
+</div>
+</div>
+
+<div class="map-wrap" id="escapeMap" style="margin-top:16px;border:2px solid var(--line)"></div>
+
+<div style="margin-top:16px">
+<b id="altHeading" style="font-size:15px"></b>
+<div class="alt-grid" id="altGrid"></div>
+</div>
+
+<div class="sim-steps" id="simSteps"></div>
+
+<div class="sim-verdict" id="simVerdict">
+<div>
+<h3 id="simVerdictTitle"></h3>
+<p id="simVerdictSub"></p>
+</div>
+<div class="actions" style="margin:0">
+<button type="button" id="vsDlBtn"></button>
+<button type="button" id="vsCopyBtn"></button>
+<a class="btn" id="vsShareBtn" href="https://x.com/intent/post" target="_blank" rel="noopener noreferrer"></a>
+</div>
+</div>
+
+<div class="box" style="margin-top:16px;box-shadow:none;background:var(--bg);padding:14px 16px;border-style:dashed;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+<span id="respectText" style="font-size:15px"></span>
+<button type="button" id="respectBtn" aria-pressed="false"></button>
+</div>
+</div>
+</div></section>
+
+<section id="radar" class="band" style="border-top:2px solid var(--line)"><div class="wrap">
+<span class="kicker" id="radKicker"></span>
+<h2 id="radH2"></h2>
+<p class="note" style="max-width:70ch;margin:8px 0 0" id="radIntro"></p>
+
+<div class="box">
+<div class="box-top">
+<div class="pickers">
+<label for="radSel" id="radPickLbl" style="font-weight:700"></label><select id="radSel"></select>
+<span id="radBadge"></span>
+</div>
+<a class="btn mini-btn" id="toShipsLink"></a>
+</div>
+
+<div class="radar-grid" id="radarGrid"></div>
+<div class="radar-feed" id="radarFeed"></div>
+
+<form id="radarForm" style="margin-top:18px;padding-top:16px;border-top:2px dashed var(--line)">
+<h3 id="rfTitle" style="margin:0 0 6px;font-size:18px"></h3>
+<div class="b-fields">
+<label><span id="rfRailLbl"></span><select id="rfRail"></select></label>
+<label><span id="rfStatLbl"></span><select id="rfStat"></select></label>
+<label class="full"><span id="rfNoteLbl"></span><input id="rfNote" required maxlength="180"></label>
+</div>
+<div class="actions">
+<button type="submit" class="primary" style="min-height:46px;font-size:17px" id="rfSubmit"></button>
+<span class="b-msg" id="rfMsg" aria-live="polite"></span>
+</div>
+</form>
+</div>
+</div></section>
+
+<div id="appFooter"></div>
+
+<script src="assets/core.js"></script>
+<script>
+{
+const {C,by,ALT_HUBS,API_BASE,still,qs,$,nf,esc,cname,ctier,cnote,fh,fdays,pageUrl,getLang,getHome,setHome,sortedOptions,renderWorldMap,mountChrome,stepEval,dlBlob}=window.DL;
+
+const qA=(qs.get("a")||"").toUpperCase(),qB=(qs.get("b")||"").toUpperCase();
+let aIso=by[qA]?qA:(getHome()||"DZA");
+let bIso=by[qB]?qB:(aIso==="NLD"?"ARE":"NLD");
+let simDone=[true,true,true,true];
+let gSalutes=null,respected=false;
+try{respected=localStorage.getItem("devlottery-respect")==="1"}catch{}
+
+const RAILS=["Paddle","PayPal","Stripe / Paystack","Wise / Payoneer","Stripe Atlas (US LLC)"];
+let radarReports=[];
+
+function baselineRailStatus(c,rail){
+  const isAr=getLang()==="ar";
+  if(c.blocked)return {st:"blocked",lbl:isAr?"محظور (عقوبات)":"Blocked (Sanctions)"};
+  if(rail==="Stripe / Paystack"){
+    if(c.earn===100)return {st:"working",lbl:isAr?"يعمل مباشرة":"Working Direct"};
+    if(c.earn===75)return {st:"limited",lbl:isAr?"مقيّد / شريك محلي":"Limited / Partner"};
+    return {st:"blocked",lbl:isAr?"غير مدعوم":"Not Supported"};
+  }
+  if(rail==="PayPal"){
+    if(c.earn===100||c.earn===60)return {st:"working",lbl:isAr?"يستقبل الدفع":"Receives Payouts"};
+    if(c.earn===75)return {st:"limited",lbl:isAr?"تختلف القيود":"Varies / Limited"};
+    return {st:"blocked",lbl:isAr?"لا يستقبل / محدود":"Send-only / Blocked"};
+  }
+  if(rail==="Paddle"){
+    if(c.earn>=30)return {st:"working",lbl:isAr?"مدعوم (MoR)":"Supported (MoR)"};
+    return {st:"blocked",lbl:isAr?"غير مدعوم":"Not Supported"};
+  }
+  if(rail==="Stripe Atlas (US LLC)"){
+    return c.earn>0?{st:"limited",lbl:isAr?"500$ + 100$/سنة":"$500 + $100/yr"}:{st:"blocked",lbl:isAr?"عقوبات":"Sanctioned"};
+  }
+  return {st:"limited",lbl:isAr?"بانتظار بلاغات المجتمع":"Community Verified"};
+}
+
+function loadRadar(iso){
+  let local=[];
+  try{local=JSON.parse(localStorage.getItem("devlottery-radar-"+iso)||"[]")}catch{}
+  radarReports=Array.isArray(local)?local:[];
+  renderRadar();
+  if(API_BASE){
+    fetch(API_BASE+"/radar?iso="+encodeURIComponent(iso)).then(r=>r.ok?r.json():null).then(j=>{
+      if(j&&Array.isArray(j.reports)){radarReports=j.reports;renderRadar()}
+    }).catch(()=>{});
+  }
+}
+
+function renderRadar(){
+  const c=by[aIso],isAr=getLang()==="ar";
+  $("radBadge").innerHTML='<span class="tier t-'+c.tierKey+'">'+ctier(c)+' · <span class="num">'+c.score+'/100</span></span>';
+  $("toShipsLink").href=pageUrl("/ships",{country:c.iso,lang:getLang()});
+  $("radarGrid").innerHTML=RAILS.map(rail=>{
+    const latest=radarReports.find(r=>r.rail===rail);
+    const base=baselineRailStatus(c,rail);
+    const st=latest?latest.status:base.st;
+    const stTxt=st==="working"?(isAr?"🟢 يعمل":"🟢 Working"):st==="limited"?(isAr?"🟡 قيود":"🟡 Limited"):(isAr?"🔴 متوقف":"🔴 Blocked");
+    const sub=latest?esc(latest.note)+' <span class="note">('+esc(latest.createdAt)+')</span>':base.lbl;
+    return '<div class="radar-card"><b>'+esc(rail)+'</b><span class="status-pill st-'+st+'">'+stTxt+'</span><div style="font-size:13px">'+sub+'</div></div>';
+  }).join("");
+  if(radarReports.length){
+    $("radarFeed").innerHTML='<b style="font-size:14px;margin-top:6px">'+(isAr?"أحدث بلاغات المطورين في "+c.ar:"Latest developer reports in "+c.en)+'</b>'
+      +radarReports.slice(0,6).map(r=>'<div class="radar-row"><span><b>'+esc(r.rail)+'</b> · '+esc(r.note)+'</span><span class="status-pill st-'+r.status+'" style="font-size:11px">'+(r.status==="working"?"🟢":r.status==="limited"?"🟡":"🔴")+' '+esc(r.createdAt)+'</span></div>').join("");
+  }else{
+    $("radarFeed").innerHTML='<p class="note" style="margin:6px 0 0">'+(isAr?"لا توجد بلاغات حية مسجلة لـ "+c.ar+" بعد — أضف أول تأكيد أدناه لمساعدة مطوري بلدك.":"No live community reports for "+c.en+" yet — submit the first confirmation below.")+'</p>';
+  }
+}
+
+function renderEscapeMapAndHubs(){
+  const a=by[aIso],b=by[bIso],isAr=getLang()==="ar";
+  const hubs=ALT_HUBS.filter(iso=>iso!==a.iso&&by[iso]);
+  renderWorldMap($("escapeMap"),{activeIso:a.iso,compareIso:b.iso,arcIsos:hubs,onSelect:iso=>{
+    if(iso===aIso)return;
+    bIso=iso;$("simB").value=bIso;renderSim();renderEscapeMapAndHubs();
+  }});
+  $("altGrid").innerHTML=hubs.map(iso=>{
+    const x=by[iso],diff=x.score-a.score;
+    return '<button type="button" class="alt-card'+(iso===bIso?" selected":"")+'" data-alt="'+iso+'">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center"><b>'+x.flag+' '+cname(x)+'</b><span class="num" style="font-weight:700">'+x.score+'/100</span></div>'
+      +'<span class="jump">'+(diff>0?"+"+diff+(isAr?" نقطة عن بلدك":" pts jump"):(isAr?"مستوى سهل · Stripe مباشر":"Easy Mode · Direct Stripe"))+'</span>'
+      +'<small class="note" style="color:inherit;opacity:.8">'+fh(x.hours)+(isAr?" لـ 20$ · ":" for $20 · ")+x.visa+(isAr?" وجهة":" visa-free")+'</small>'
+      +'</button>';
+  }).join("");
+}
+
+function renderSim(){
+  const a=by[aIso],b=by[bIso],isAr=getLang()==="ar";
+  const steps=isAr?[
+    ["01","حزمة أدوات الذكاء الاصطناعي ($80/شهر)","Cursor + Claude + استضافة + نطاق شهرياً"],
+    ["02","اربط Stripe واقبض أول 1$","«فقط ضع رابط Stripe أو اربط TrustMRR للمشاركة في الهاكاثون»"],
+    ["03","تذكرة ذهاب لبالي لبدء البناء","«احجز تذكرة إلى شرق آسيا وانطلق من الصفر»"],
+    ["04","احضر YC أو مؤتمراً في سان فرانسيسكو","لقاء المستثمرين والمؤسسين وجهاً لوجه"]
+  ]:[
+    ["01","Pay the $80/mo AI Indie Stack","Cursor + Claude + Hosting + Domain every month"],
+    ["02","Connect Stripe for your first $1","\"Just add Stripe Checkout — or connect TrustMRR to join a hackathon\""],
+    ["03","Buy a ticket to Bali & grind","\"Just fly to Southeast Asia and build from zero\""],
+    ["04","Fly to San Francisco for YC / Tech Conf","Meet founders, customers & investors in person"]
+  ];
+  $("simSteps").innerHTML=steps.map((s,i)=>{
+    const done=simDone[i],ea=stepEval(i,a),eb=stepEval(i,b);
+    return '<div class="q-card'+(done?' done':'')+'"><div class="q-head"><div><span class="q-num">'+s[0]+'</span><h3 class="q-title" style="margin-top:6px">'+s[1]+'</h3><p class="q-desc">'+s[2]+'</p></div>'
+      +(done?'':'<button type="button" class="mini-btn" data-step="'+i+'">'+(isAr?"جرّب":"Test")+'</button>')+'</div>'
+      +(done?'<div class="q-res"><div class="q-col"><small>'+a.flag+' '+cname(a)+'</small><span class="q-badge '+ea.cls+'">'+ea.badge+'</span><div>'+ea.txt+'</div></div><div class="q-col"><small>'+b.flag+' '+cname(b)+'</small><span class="q-badge '+eb.cls+'">'+eb.badge+'</span><div>'+eb.txt+'</div></div></div>':'')+'</div>';
+  }).join("");
+
+  const hi=a.hours>=b.hours?a:b,lo=hi===a?b:a,mult=hi.hours/lo.hours,mStr=mult>=1.95?Math.round(mult)+"x":mult.toFixed(1)+"x";
+  $("simVerdict").hidden=!simDone.every(Boolean);
+  $("simVerdictTitle").textContent=a===b?(isAr?"اختر دولتين مختلفتين للمقارنة.":"Pick two different passports to compare.")
+    :(isAr?"نفس الكود. نفس الاجتهاد. خط البداية في "+hi.flag+" "+hi.ar+" أصعب بـ "+mStr+" من "+lo.flag+" "+lo.ar+".":"Same code. Same hustle. "+hi.flag+" "+hi.en+"'s \"zero\" is "+mStr+" harder than "+lo.flag+" "+lo.en+".");
+  $("simVerdictSub").textContent=isAr?"الدرجة: "+a.ar+" ("+a.score+"/100 · "+a.tierAr+") مقابل "+b.ar+" ("+b.score+"/100 · "+b.tierAr+").":"Starting Line Score: "+a.en+" ("+a.score+"/100 · "+a.tierEn+") vs "+b.en+" ("+b.score+"/100 · "+b.tierEn+").";
+  const shareUrl=location.origin+location.pathname+"?lang="+getLang()+"&a="+a.iso+"&b="+b.iso;
+  const vsTxt=isAr?"اختبرتُ خطة «الانطلاق من الصفر» على #DEVLottery:\n"+a.flag+" "+a.ar+" ("+a.score+"/100) مقابل "+b.flag+" "+b.ar+" ("+b.score+"/100)\n• حزمة AI ($80): "+fh(a.hours*4)+" مقابل "+fh(b.hours*4)+"\n• الدفع: "+cnote(a)+"\n"+shareUrl
+    :"Tested the \"Start From Zero\" playbook on #DEVLottery:\n"+a.flag+" "+a.en+" ("+a.score+"/100) vs "+b.flag+" "+b.en+" ("+b.score+"/100)\n• $80/mo AI stack: "+fh(a.hours*4)+" vs "+fh(b.hours*4)+"\n• Payments: "+a.noteEn+"\n"+shareUrl;
+  $("vsShareBtn").href="https://x.com/intent/post?text="+encodeURIComponent(vsTxt);
+  $("vsCopyBtn").hidden=!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
+  updateRespectUI();
+}
+
+function updateRespectUI(){
+  const a=by[aIso],isAr=getLang()==="ar",cnt=gSalutes!==null?" ("+nf(gSalutes)+")":"";
+  $("respectText").textContent=isAr?"تبني منتجاتك من "+a.flag+" "+a.ar+" ("+a.tierAr+" · "+a.score+"/100)؟ كل الاحترام لكل من يشق طريقه رغم القيود.":"Building from "+a.flag+" "+a.en+" ("+a.tierEn+" Mode · "+a.score+"/100)? Respect to every builder overcoming friction.";
+  $("respectBtn").textContent=(respected?(isAr?"تحية لك! استمر في البناء 🫡":"Saluted! Keep shipping 🫡"):(isAr?"أنا أبني من المستوى الصعب 🫡":"I'm shipping from Hard Mode 🫡"))+cnt;
+  $("respectBtn").setAttribute("aria-pressed",respected);
+}
+if(API_BASE)fetch(API_BASE+"/count").then(r=>r.ok?r.json():null).then(j=>{if(j&&Number.isFinite(j.salutes)){gSalutes=j.salutes;updateRespectUI()}}).catch(()=>{});
+$("respectBtn").addEventListener("click",()=>{
+  respected=!respected;try{localStorage.setItem("devlottery-respect",respected?"1":"0")}catch{}
+  if(API_BASE)fetch(API_BASE+"/salute",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({delta:respected?1:-1})}).then(r=>r.ok?r.json():null).then(j=>{if(j){gSalutes=j.salutes;updateRespectUI()}}).catch(()=>{});
+  updateRespectUI();
+});
+
+async function vsBlob(){
+  try{await document.fonts.ready}catch{}
+  const a=by[aIso],b=by[bIso],W=1200,H=675,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+  const P="#F3F0E8",I="#111111",G="#F2C230",R="#C8201A",K="#FBF9F3",M="#5E5A52",isAr=getLang()==="ar";
+  g.fillStyle=P;g.fillRect(0,0,W,H);g.strokeStyle=I;g.lineWidth=4;g.strokeRect(24,24,W-48,H-48);
+  g.fillStyle=I;g.fillRect(24,24,W-48,74);
+  g.fillStyle=G;g.font=isAr?"30px Lalezar":'700 26px "Space Grotesk", sans-serif';g.textAlign=isAr?"right":"left";g.direction=isAr?"rtl":"ltr";
+  g.fillText(isAr?"DEV LOTTERY · إيصال الانطلاق من الصفر":"DEV LOTTERY · START FROM ZERO RECEIPT",isAr?W-52:52,70);
+  g.fillStyle=P;g.font=isAr?'600 20px "IBM Plex Sans Arabic", sans-serif':'600 19px "IBM Plex Mono", monospace';g.textAlign=isAr?"left":"right";
+  g.fillText(isAr?"المهارات نفسها. نقطة البداية مختلفة.":"SAME HUSTLE. DIFFERENT SPAWN POINT.",isAr?52:W-52,69);
+  const drawSide=(c,ox)=>{
+    const cw=536,cy=120,ch=444,look={easy:[G,I],normal:[K,I],hard:[I,P],nightmare:[R,"#FFFFFF"]}[c.tierKey];
+    g.fillStyle=K;g.fillRect(ox,cy,cw,ch);g.strokeStyle=I;g.lineWidth=3;g.strokeRect(ox,cy,cw,ch);
+    g.fillStyle=look[0];g.fillRect(ox,cy,cw,108);g.strokeRect(ox,cy,cw,108);
+    g.fillStyle=look[1];g.direction=isAr?"rtl":"ltr";g.textAlign=isAr?"right":"left";
+    const txX=isAr?ox+cw-24:ox+24,tt=c.flag+" "+cname(c);
+    g.font=isAr?(tt.length>15?"38px Lalezar":"46px Lalezar"):(tt.length>15?'700 30px "Space Grotesk", sans-serif':'700 36px "Space Grotesk", sans-serif');
+    g.fillText(tt,txX,cy+56,cw-48);
+    g.font='700 22px "IBM Plex Mono","IBM Plex Sans Arabic",monospace';g.fillText(ctier(c)+" · "+c.score+"/100",txX,cy+92);
+    [[isAr?"حزمة AI ($80/شهر)":"$80/mo AI Stack",fh(c.hours*4)+(isAr?" عمل شهرياً":" work/mo"),c.hours*4>30?R:I],
+     [isAr?"الدفع (Stripe)":"Stripe / Payouts",stepEval(1,c).badge,c.earn<=30?R:I],
+     [isAr?"تذكرة بالي":"Bali Flight + Visa",stepEval(2,c).badge+" · "+fdays((c.flightUsd/20)*c.hours/8),c.baliVisa==="visa"?R:I],
+     [isAr?"مؤتمر سان فرانسيسكو":"SF / YC Visa",stepEval(3,c).badge,c.usVisa==="visa"?R:I]
+    ].forEach((ln,idx)=>{
+      const ly=cy+156+idx*72;if(idx>0){g.save();g.setLineDash([5,5]);g.strokeStyle=M;g.lineWidth=1.5;g.beginPath();g.moveTo(ox+20,ly-34);g.lineTo(ox+cw-20,ly-34);g.stroke();g.restore()}
+      g.fillStyle=M;g.font='600 18px "IBM Plex Sans Arabic", sans-serif';g.fillText(ln[0],txX,ly-8);
+      g.fillStyle=ln[2];g.font='700 24px "IBM Plex Sans Arabic","IBM Plex Mono",sans-serif';g.fillText(ln[1],txX,ly+24);
+    });
+  };
+  drawSide(a,48);drawSide(b,616);
+  g.fillStyle=G;g.beginPath();g.arc(W/2,340,34,0,Math.PI*2);g.fill();g.strokeStyle=I;g.lineWidth=4;g.stroke();
+  g.fillStyle=I;g.font='700 26px "Space Grotesk", sans-serif';g.textAlign="center";g.direction="ltr";g.fillText("VS",W/2,349);
+  const hi=a.hours>=b.hours?a:b,lo=hi===a?b:a,mult=hi.hours/lo.hours,mStr=mult>=1.95?Math.round(mult)+"x":mult.toFixed(1)+"x";
+  g.fillStyle=G;g.fillRect(48,582,W-96,54);g.strokeStyle=I;g.lineWidth=3;g.strokeRect(48,582,W-96,54);
+  g.fillStyle=I;g.font='700 24px "IBM Plex Sans Arabic","Space Grotesk",sans-serif';g.textAlign="center";g.direction=isAr?"rtl":"ltr";
+  const host=(location.host&&location.protocol.startsWith("http"))?location.host:"smailancer.github.io/DEVLottery";
+  g.fillText(a===b?(isAr?"اختر دولتين مختلفتين":"Pick two countries"):(isAr?"خط البداية في "+hi.ar+" أصعب بـ "+mStr+" من "+lo.ar+" — "+host:hi.en+"'s \"starting from zero\" is "+mStr+" harder than "+lo.en+" — "+host),W/2,618);
+  return new Promise(r=>cv.toBlob(r,"image/png"));
+}
+$("vsDlBtn").addEventListener("click",async()=>dlBlob(await vsBlob(),"devlottery-"+aIso.toLowerCase()+"-vs-"+bIso.toLowerCase()+".png"));
+$("vsCopyBtn").addEventListener("click",async()=>{try{const b=await vsBlob();await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);$("vsCopyBtn").textContent=getLang()==="ar"?"نُسخت ✓":"Copied ✓";setTimeout(()=>$("vsCopyBtn").textContent=getLang()==="ar"?"انسخ البطاقة":"Copy VS Card",1800)}catch{$("vsCopyBtn").hidden=true}});
+
+function renderAll(){
+  const isAr=getLang()==="ar";
+  document.title=isAr?"DEV Lottery · مخطّط الخروج ورادار بوابات الدفع الحيّ":"DEV Lottery · Escape Route Planner & Live Payout Radar";
+  $("escKicker").textContent=isAr?"مخطّط الخروج ومحاكي الانطلاق من الصفر":"ESCAPE ROUTE PLANNER & SIMULATOR";
+  $("escH1").textContent=isAr?"من أين تبدأ، وإلى أين يمكنك القفز؟":"Where you start — and where you can leap.";
+  $("escIntro").textContent=isAr?"ليست أمريكا وأوروبا الغربية الخيار الوحيد. استكشف محطات البناء السهلة ذات Stripe المباشر على الخريطة، واختبر خطة الـ Indie Hacker مقارنة ببلدك.":"The US and Western Europe aren't the only Easy Mode launchpads. Map direct-Stripe hubs worldwide and test the 4-step indie hacker playbook side by side.";
+  $("lblA").textContent=isAr?"جواز سفرك":"Your Passport";$("lblB").textContent=isAr?"مقابل / الوجهة":"vs. / Target Hub";
+  $("runSimBtn").textContent=isAr?"أعد تشغيل الخطوات الأربع ←":"Replay All 4 Steps →";
+  $("altHeading").textContent=isAr?"محطات بناء «سهل» خارج أمريكا وأوروبا الغربية (انقر للمقارنة على الخريطة):":"Easy Mode launchpads beyond US & Western Europe (click to map & compare):";
+  $("vsDlBtn").textContent=isAr?"نزّل بطاقة المقارنة PNG":"Download VS Card PNG";
+  $("vsCopyBtn").textContent=isAr?"انسخ البطاقة":"Copy VS Card";
+  $("vsShareBtn").textContent=isAr?"شارك الإيصال على X":"Post Receipt on X";
+
+  $("radKicker").textContent=isAr?"رادار بوابات الدفع والبنوك الحيّ":"LIVE PAYOUT STATUS RADAR";
+  $("radH2").textContent=isAr?"ما الذي يعمل فعلاً في بلدك هذا الشهر؟":"What actually works in your country right now?";
+  $("radIntro").textContent=isAr?"حالة بوابات الدفع والبنوك تتغير باستمرار. تحقّق من آخر تأكيدات المطورين أو بلّغ عن تجربتك لمساعدة الآخرين.":"Payment rails shift fast. Check the latest builder confirmations or log what worked (or broke) for you today.";
+  $("radPickLbl").textContent=isAr?"حالة البوابات في:":"Payout status in:";
+  $("toShipsLink").textContent=isAr?"مشاريع مطوري هذا البلد ←":"Builders from this country →";
+  $("rfTitle").textContent=isAr?"أضف تأكيداً حياً لحالة بوابة دفع":"Report a live payout status update";
+  $("rfRailLbl").textContent=isAr?"البوابة / الأداة":"Payment Rail";$("rfStatLbl").textContent=isAr?"الحالة الحالية":"Current Status";
+  $("rfNoteLbl").textContent=isAr?"ملاحظة مختصرة (مثلاً: سحبت بنجاح عبر Wise بدون مشاكل)":"Short note (e.g. Paddle payout landed in Wise in 2 days)";
+  $("rfNote").placeholder=isAr?"مثال: Paddle قبل مشروعي وسحبت عبر بطاقة/بنك...":"e.g. Paddle approved my SaaS and settled cleanly...";
+  $("rfSubmit").textContent=isAr?"نشر التحديث الحيّ":"Publish Live Update";
+
+  const opts=sortedOptions();
+  $("simA").innerHTML=opts;$("simB").innerHTML=opts;$("radSel").innerHTML=opts;
+  $("simA").value=aIso;$("simB").value=bIso;$("radSel").value=aIso;
+  $("rfRail").innerHTML=RAILS.map(r=>'<option value="'+r+'">'+r+'</option>').join("");
+  $("rfStat").innerHTML=[["working",isAr?"🟢 يعمل بنجاح":"🟢 Working"],["limited",isAr?"🟡 يعمل بقيود":"🟡 Limited / Friction"],["blocked",isAr?"🔴 متوقف / مرفوض":"🔴 Blocked / Rejected"]].map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join("");
+
+  renderEscapeMapAndHubs();renderSim();loadRadar(aIso);
+}
+
+const syncA=iso=>{aIso=iso;setHome(iso);if(bIso===aIso)bIso=aIso==="NLD"?"ARE":"NLD";$("simA").value=aIso;$("simB").value=bIso;$("radSel").value=aIso;renderEscapeMapAndHubs();renderSim();loadRadar(aIso)};
+$("simA").addEventListener("change",()=>syncA($("simA").value));
+$("radSel").addEventListener("change",()=>syncA($("radSel").value));
+$("simB").addEventListener("change",()=>{bIso=$("simB").value;renderEscapeMapAndHubs();renderSim()});
+$("altGrid").addEventListener("click",e=>{const b=e.target.closest("button[data-alt]");if(!b)return;bIso=b.dataset.alt;$("simB").value=bIso;renderEscapeMapAndHubs();renderSim()});
+$("simSteps").addEventListener("click",e=>{const b=e.target.closest("button[data-step]");if(!b)return;simDone[+b.dataset.step]=true;renderSim()});
+$("runSimBtn").addEventListener("click",()=>{simDone=[false,false,false,false];renderSim();[0,1,2,3].forEach(i=>setTimeout(()=>{simDone[i]=true;renderSim()},still?0:i*160))});
+document.addEventListener("click",e=>{const tk=e.target.closest("#appTicker button[data-iso]");if(tk)syncA(tk.dataset.iso)});
+
+$("radarForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const payload={iso:aIso,rail:$("rfRail").value,status:$("rfStat").value,note:$("rfNote").value.trim()};
+  if(!payload.note)return;
+  $("rfMsg").textContent=getLang()==="ar"?"جارٍ النشر…":"Publishing…";
+  let saved=null;
+  if(API_BASE){
+    try{const r=await fetch(API_BASE+"/radar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(r.ok){const j=await r.json();saved=j.report}}catch{}
+  }
+  if(!saved)saved={...payload,id:Date.now().toString(36),createdAt:new Date().toISOString().slice(0,10)};
+  radarReports.unshift(saved);
+  try{localStorage.setItem("devlottery-radar-"+aIso,JSON.stringify(radarReports.slice(0,30)))}catch{}
+  $("rfNote").value="";renderRadar();
+  $("rfMsg").textContent=getLang()==="ar"?"تم تسجيل التحديث ✓":"Status logged ✓";
+  setTimeout(()=>{$("rfMsg").textContent=""},3000);
+});
+
+mountChrome("escape",renderAll);
+renderAll();
+}
+</script>
+</body>
+</html>

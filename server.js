@@ -1,5 +1,6 @@
-// DEV Lottery production server for Coolify (zero npm dependencies)
-// Built-in node:sqlite (Node 22+) + dynamic OG cards + SVG badges + vote deduplication + ADMIN_TOKEN moderation
+// DEV Lottery v3 production server for Coolify (zero npm dependencies)
+// Serves 3 focused pages (/, /escape, /ships), SQLite storage (builders, votes_log, radar_reports, counters),
+// dynamic Open Graph previews, public /api/countries, live /badge/:iso.svg, and ADMIN_TOKEN moderation.
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -7,29 +8,42 @@ const crypto = require("crypto");
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT = __dirname;
+const ASSETS_DIR = path.join(ROOT, "assets");
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, "data");
 const SQLITE_FILE = process.env.SQLITE_FILE || path.join(DATA_DIR, "devlottery.sqlite");
 const JSON_FILE = process.env.DATA_FILE || path.join(DATA_DIR, "db.json");
 const ORIGIN = process.env.ALLOWED_ORIGIN || "*";
 const PUBLIC_URL = (process.env.PUBLIC_URL || "").replace(/\/+$/, "");
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
-const VOTE_SALT = process.env.VOTE_SALT || "devlottery-v2-salt";
+const VOTE_SALT = process.env.VOTE_SALT || "devlottery-v3-salt";
 
 const MAX_DRAWS_PER_REQ = 300;
 const MAX_HITS_PER_MIN = 600;
 const MAX_BUILDERS = 500;
+const MAX_RADAR = 1000;
 const VALID_TAGS = new Set(["payouts", "tools", "relocation", "shipping"]);
+const VALID_RAILS = new Set(["Paddle", "PayPal", "Stripe / Paystack", "Wise / Payoneer", "Stripe Atlas (US LLC)"]);
+const VALID_STATUS = new Set(["working", "limited", "blocked"]);
 
-// Single source of truth: parse verified RAW country dataset directly from index.html
-const indexHtmlTemplate = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-const rawMatch = indexHtmlTemplate.match(/const RAW=(\[[\s\S]*?\n\]);/);
-if (!rawMatch) throw new Error("Failed to parse RAW country data from index.html");
+// Single source of truth: read verified RAW dataset from assets/core.js
+const coreSrc = fs.readFileSync(path.join(ASSETS_DIR, "core.js"), "utf8");
+const rawMatch = coreSrc.match(/const RAW=(\[[\s\S]*?\n\]);/);
+if (!rawMatch) throw new Error("Failed to parse RAW country data from assets/core.js");
 const RAW_LIST = new Function("return " + rawMatch[1])();
+
+const PAGES = {
+  "/": fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
+  "/index.html": fs.readFileSync(path.join(ROOT, "index.html"), "utf8"),
+  "/escape": fs.readFileSync(path.join(ROOT, "escape.html"), "utf8"),
+  "/escape.html": fs.readFileSync(path.join(ROOT, "escape.html"), "utf8"),
+  "/ships": fs.readFileSync(path.join(ROOT, "ships.html"), "utf8"),
+  "/ships.html": fs.readFileSync(path.join(ROOT, "ships.html"), "utf8")
+};
 
 const WORLD = 132405927, lmin = Math.log1p(0.38), lmax = Math.log1p(71);
 const cl = (x) => Math.max(0, Math.min(1, x));
 const COUNTRIES = {};
-const COUNTRIES_LIST = RAW_LIST.map(([iso, flag, en, ar, earn, noteEn, noteAr, hours, visa, births, blocked, baliVisa, usVisa, flightUsd]) => {
+const COUNTRIES_LIST = RAW_LIST.map(([iso, flag, en, ar, earn, noteEn, noteAr, hours, visa, births, blocked, baliVisa, usVisa, flightUsd, lon, lat]) => {
   const buy = 100 * (1 - cl((Math.log1p(hours) - lmin) / (lmax - lmin)));
   const move = 100 * cl((visa - 23) / 169);
   const score = Math.round(0.4 * earn + 0.4 * buy + 0.2 * move);
@@ -39,7 +53,7 @@ const COUNTRIES_LIST = RAW_LIST.map(([iso, flag, en, ar, earn, noteEn, noteAr, h
     : ["Nightmare", "NIGHTMARE MODE", "#C8201A", "#FFFFFF"];
   const obj = {
     iso, flag, en, ar, earn, noteEn, noteAr, hours, visa, births,
-    blocked: !!blocked, baliVisa, usVisa, flightUsd,
+    blocked: !!blocked, baliVisa, usVisa, flightUsd, lon, lat,
     score, tier: tier[0], tierLabel: tier[1], bg: tier[2], fg: tier[3],
     worldBirthSharePct: Number((births / WORLD * 100).toFixed(2))
   };
@@ -50,7 +64,9 @@ const COUNTRIES_LIST = RAW_LIST.map(([iso, flag, en, ar, earn, noteEn, noteAr, h
 const MIME = {
   ".svg": "image/svg+xml; charset=utf-8",
   ".png": "image/png",
-  ".ico": "image/x-icon"
+  ".ico": "image/x-icon",
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8"
 };
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -94,22 +110,17 @@ if (DatabaseSync) {
       ip_hash TEXT NOT NULL,
       PRIMARY KEY (target, ip_hash)
     );
+    CREATE TABLE IF NOT EXISTS radar_reports (
+      id TEXT PRIMARY KEY,
+      iso TEXT NOT NULL,
+      rail TEXT NOT NULL,
+      status TEXT NOT NULL,
+      note TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_radar_iso ON radar_reports(iso);
     INSERT OR IGNORE INTO meta (key, val) VALUES ('draws', 0), ('salutes', 0);
   `);
-
-  const cnt = sq.prepare("SELECT COUNT(*) AS c FROM builders").get().c;
-  const dr = sq.prepare("SELECT val FROM meta WHERE key='draws'").get().val;
-  if (cnt === 0 && dr === 0 && fs.existsSync(JSON_FILE)) {
-    try {
-      const legacy = JSON.parse(fs.readFileSync(JSON_FILE, "utf8"));
-      sq.prepare("UPDATE meta SET val=? WHERE key='draws'").run(Number(legacy.draws) || 0);
-      sq.prepare("UPDATE meta SET val=? WHERE key='salutes'").run(Number(legacy.salutes) || 0);
-      const ins = sq.prepare("INSERT OR IGNORE INTO builders (id,name,handle,iso,tag,project,url,note,votes,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)");
-      for (const b of (legacy.builders || []).slice(0, MAX_BUILDERS)) {
-        ins.run(b.id, b.name, b.handle || "", b.iso, b.tag || "shipping", b.project || "", b.url || "", b.note, Number(b.votes) || 0, b.createdAt || new Date().toISOString().slice(0, 10));
-      }
-    } catch {}
-  }
 
   const qMeta = sq.prepare("SELECT key, val FROM meta");
   const uDraws = sq.prepare("UPDATE meta SET val = val + ? WHERE key='draws'");
@@ -122,6 +133,8 @@ if (DatabaseSync) {
   const dVoteLog = sq.prepare("DELETE FROM votes_log WHERE target = ? AND ip_hash = ?");
   const dBuilder = sq.prepare("DELETE FROM builders WHERE id = ?");
   const dBuilderVotes = sq.prepare("DELETE FROM votes_log WHERE target = ?");
+  const qRadar = sq.prepare("SELECT id,iso,rail,status,note,created_at AS createdAt FROM radar_reports WHERE iso = ? ORDER BY rowid DESC LIMIT 40");
+  const iRadar = sq.prepare("INSERT INTO radar_reports (id,iso,rail,status,note,created_at) VALUES (?,?,?,?,?,?)");
 
   store = {
     engine: "sqlite",
@@ -131,11 +144,8 @@ if (DatabaseSync) {
     },
     addDraws(n) { uDraws.run(n); return this.getCounts(); },
     toggleSalute(ipHash, delta) {
-      if (delta > 0) {
-        if (iVoteLog.run("salute", ipHash).changes) uSalute.run(1);
-      } else {
-        if (dVoteLog.run("salute", ipHash).changes) uSalute.run(-1);
-      }
+      if (delta > 0) { if (iVoteLog.run("salute", ipHash).changes) uSalute.run(1); }
+      else { if (dVoteLog.run("salute", ipHash).changes) uSalute.run(-1); }
       return this.getCounts();
     },
     listBuilders() { return qBuilders.all(MAX_BUILDERS); },
@@ -143,27 +153,20 @@ if (DatabaseSync) {
     voteBuilder(id, ipHash, delta) {
       const row = qExists.get(id);
       if (!row) return null;
-      if (delta > 0) {
-        if (iVoteLog.run(id, ipHash).changes) uVote.run(1, id);
-      } else {
-        if (dVoteLog.run(id, ipHash).changes) uVote.run(-1, id);
-      }
+      if (delta > 0) { if (iVoteLog.run(id, ipHash).changes) uVote.run(1, id); }
+      else { if (dVoteLog.run(id, ipHash).changes) uVote.run(-1, id); }
       return qExists.get(id).votes;
     },
-    deleteBuilder(id) {
-      dBuilderVotes.run(id);
-      return dBuilder.run(id).changes > 0;
-    },
+    deleteBuilder(id) { dBuilderVotes.run(id); return dBuilder.run(id).changes > 0; },
+    listRadar(iso) { return qRadar.all(iso); },
+    addRadar(r) { iRadar.run(r.id, r.iso, r.rail, r.status, r.note, r.createdAt); return r; },
     close() { try { sq.close(); } catch {} }
   };
 } else {
-  let db = { draws: 0, salutes: 0, builders: [], votesLog: {} };
+  let db = { draws: 0, salutes: 0, builders: [], radar: [], votesLog: {} };
   try {
     const loaded = JSON.parse(fs.readFileSync(JSON_FILE, "utf8"));
-    db.draws = Number(loaded.draws) || 0;
-    db.salutes = Number(loaded.salutes) || 0;
-    if (Array.isArray(loaded.builders)) db.builders = loaded.builders.slice(0, MAX_BUILDERS);
-    if (loaded.votesLog && typeof loaded.votesLog === "object") db.votesLog = loaded.votesLog;
+    db = { ...db, ...loaded };
   } catch {}
   let dirty = false;
   function flushNow() {
@@ -193,12 +196,9 @@ if (DatabaseSync) {
       else if (delta < 0 && db.votesLog[k]) { delete db.votesLog[k]; b.votes = Math.max(0, (Number(b.votes) || 0) - 1); dirty = true; }
       return Number(b.votes) || 0;
     },
-    deleteBuilder(id) {
-      const before = db.builders.length;
-      db.builders = db.builders.filter((x) => x.id !== id);
-      dirty = true; flushNow();
-      return db.builders.length < before;
-    },
+    deleteBuilder(id) { const n = db.builders.length; db.builders = db.builders.filter((x) => x.id !== id); dirty = true; flushNow(); return db.builders.length < n; },
+    listRadar(iso) { return db.radar.filter((r) => r.iso === iso).slice(0, 40); },
+    addRadar(r) { db.radar.unshift(r); if (db.radar.length > MAX_RADAR) db.radar.length = MAX_RADAR; dirty = true; flushNow(); return r; },
     close() { flushNow(); }
   };
 }
@@ -207,34 +207,19 @@ const hits = new Map();
 const postCooldown = new Map();
 setInterval(() => { hits.clear(); postCooldown.clear(); }, 60000);
 
-function getIp(req) {
-  return String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
-}
-function sendJson(res, code, body) {
-  res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-  res.end(body ? JSON.stringify(body) : "");
-}
-function cleanStr(v, max) {
-  return String(v || "").replace(/[\u0000-\u001F<>]/g, "").trim().slice(0, max);
-}
+function getIp(req) { return String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim(); }
+function sendJson(res, code, body) { res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }); res.end(body ? JSON.stringify(body) : ""); }
+function cleanStr(v, max) { return String(v || "").replace(/[\u0000-\u001F<>]/g, "").trim().slice(0, max); }
 function cleanUrl(v) {
   const s = String(v || "").trim().slice(0, 200);
   if (!s) return "";
-  try {
-    const u = new URL(s.startsWith("http://") || s.startsWith("https://") ? s : "https://" + s);
-    return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "";
-  } catch { return ""; }
+  try { const u = new URL(s.startsWith("http://") || s.startsWith("https://") ? s : "https://" + s); return (u.protocol === "https:" || u.protocol === "http:") ? u.href : ""; }
+  catch { return ""; }
 }
-function escAttr(s) {
-  return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
-}
+function escAttr(s) { return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m])); }
 function readBody(req, limit, cb) {
-  let body = "";
-  let done = false;
-  req.on("data", (d) => {
-    body += d;
-    if (body.length > limit && !done) { done = true; req.destroy(); cb(new Error("too large")); }
-  });
+  let body = "", done = false;
+  req.on("data", (d) => { body += d; if (body.length > limit && !done) { done = true; req.destroy(); cb(new Error("too large")); } });
   req.on("end", () => { if (!done) cb(null, body); });
 }
 
@@ -246,16 +231,15 @@ function resolveBaseUrl(req) {
   return proto + "://" + host;
 }
 
-function renderIndexHtml(req) {
+function renderPageHtml(req, template) {
   const base = resolveBaseUrl(req);
-  let html = indexHtmlTemplate.replace(/https:\/\/smailancer\.github\.io\/DEVLottery/g, base);
+  let html = template.replace(/https:\/\/smailancer\.github\.io\/DEVLottery/g, base);
   const u = new URL(req.url || "/", "http://localhost");
   const a = COUNTRIES[(u.searchParams.get("a") || "").toUpperCase()];
   const b = COUNTRIES[(u.searchParams.get("b") || "").toUpperCase()];
   if (a && b && a !== b) {
     const isAr = u.searchParams.get("lang") === "ar";
-    const hi = a.hours >= b.hours ? a : b, lo = hi === a ? b : a;
-    const mult = hi.hours / lo.hours;
+    const hi = a.hours >= b.hours ? a : b, lo = hi === a ? b : a, mult = hi.hours / lo.hours;
     const mStr = mult >= 1.95 ? Math.round(mult) + "x" : mult.toFixed(1) + "x";
     const title = isAr
       ? `${a.flag} ${a.ar} (${a.score}/100) مقابل ${b.flag} ${b.ar} (${b.score}/100) · DEV Lottery`
@@ -276,10 +260,7 @@ function renderIndexHtml(req) {
 function renderBadgeSvg(info) {
   const leftText = "DEV LOTTERY";
   const rightText = "SHIPPING FROM " + info.tierLabel + " · " + info.iso + " " + info.score + "/100";
-  const lw = 112;
-  const rw = Math.max(240, rightText.length * 7.6 + 24);
-  const w = Math.round(lw + rw);
-  const h = 30;
+  const lw = 112, rw = Math.max(240, rightText.length * 7.6 + 24), w = Math.round(lw + rw), h = 30;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${leftText}: ${rightText}">
   <rect x="1" y="1" width="${w - 2}" height="${h - 2}" fill="${info.bg}" stroke="#111111" stroke-width="2"/>
   <rect x="1" y="1" width="${lw}" height="${h - 2}" fill="#111111"/>
@@ -288,12 +269,10 @@ function renderBadgeSvg(info) {
 </svg>`;
 }
 
-const ASSETS_DIR = path.join(ROOT, "assets");
 function serveStatic(req, res, urlPath) {
-  if (urlPath === "/" || urlPath === "/index.html") {
-    const html = renderIndexHtml(req);
+  if (PAGES[urlPath]) {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
-    return res.end(html);
+    return res.end(renderPageHtml(req, PAGES[urlPath]));
   }
   const assetName = urlPath === "/favicon.ico" ? "favicon.svg"
     : (urlPath.startsWith("/assets/") ? urlPath.slice(8) : "");
@@ -301,15 +280,13 @@ function serveStatic(req, res, urlPath) {
     res.writeHead(404); return res.end("Not found");
   }
   const full = path.join(ASSETS_DIR, assetName);
-  if (!full.startsWith(ASSETS_DIR + path.sep)) {
-    res.writeHead(403); return res.end("Forbidden");
-  }
+  if (!full.startsWith(ASSETS_DIR + path.sep)) { res.writeHead(403); return res.end("Forbidden"); }
   fs.readFile(full, (err, data) => {
     if (err) { res.writeHead(404); return res.end("Not found"); }
     const ext = path.extname(full).toLowerCase();
     res.writeHead(200, {
       "Content-Type": MIME[ext] || "application/octet-stream",
-      "Cache-Control": "public, max-age=86400"
+      "Cache-Control": (ext === ".css" || ext === ".js") ? "public, max-age=300" : "public, max-age=86400"
     });
     res.end(data);
   });
@@ -322,20 +299,18 @@ const server = http.createServer((req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
 
-  const urlPath = (req.url || "/").split("?")[0];
+  const parsedUrl = new URL(req.url || "/", "http://localhost");
+  const urlPath = parsedUrl.pathname;
   const ip = getIp(req);
 
-  if (req.method === "GET" && urlPath === "/health") {
-    return sendJson(res, 200, { ok: true, engine: store.engine, countries: COUNTRIES_LIST.length });
-  }
-  if (req.method === "GET" && urlPath === "/api/countries") {
-    return sendJson(res, 200, { totalWorldBirths: WORLD, count: COUNTRIES_LIST.length, countries: COUNTRIES_LIST });
-  }
-  if (req.method === "GET" && (urlPath === "/api/count" || urlPath === "/count")) {
-    return sendJson(res, 200, store.getCounts());
-  }
-  if (req.method === "GET" && urlPath === "/api/builders") {
-    return sendJson(res, 200, { builders: store.listBuilders() });
+  if (req.method === "GET" && urlPath === "/health") return sendJson(res, 200, { ok: true, engine: store.engine, countries: COUNTRIES_LIST.length });
+  if (req.method === "GET" && urlPath === "/api/countries") return sendJson(res, 200, { totalWorldBirths: WORLD, count: COUNTRIES_LIST.length, countries: COUNTRIES_LIST });
+  if (req.method === "GET" && (urlPath === "/api/count" || urlPath === "/count")) return sendJson(res, 200, store.getCounts());
+  if (req.method === "GET" && urlPath === "/api/builders") return sendJson(res, 200, { builders: store.listBuilders() });
+  if (req.method === "GET" && urlPath === "/api/radar") {
+    const iso = (parsedUrl.searchParams.get("iso") || "").toUpperCase();
+    if (!COUNTRIES[iso]) return sendJson(res, 400, { error: "valid iso required" });
+    return sendJson(res, 200, { iso, reports: store.listRadar(iso) });
   }
 
   const bm = req.method === "GET" && urlPath.match(/^\/badge\/([a-zA-Z]{3})\.svg$/);
@@ -349,8 +324,7 @@ const server = http.createServer((req, res) => {
   if (req.method === "POST" && (urlPath === "/api/draws" || urlPath === "/draws" || urlPath === "/api/salute" || urlPath === "/salute")) {
     return readBody(req, 256, (err, body) => {
       if (err) return sendJson(res, 413, { error: "payload too large" });
-      let parsed = {};
-      try { parsed = JSON.parse(body); } catch {}
+      let parsed = {}; try { parsed = JSON.parse(body); } catch {}
       const used = hits.get(ip) || 0;
       if (urlPath.endsWith("/salute")) {
         if (used + 1 > MAX_HITS_PER_MIN) return sendJson(res, 429, { error: "slow down" });
@@ -366,6 +340,28 @@ const server = http.createServer((req, res) => {
     });
   }
 
+  if (req.method === "POST" && urlPath === "/api/radar") {
+    const count = postCooldown.get(ip) || 0;
+    if (count >= 8) return sendJson(res, 429, { error: "too many reports, try again in a minute" });
+    return readBody(req, 1024, (err, body) => {
+      if (err) return sendJson(res, 413, { error: "payload too large" });
+      let p = {}; try { p = JSON.parse(body); } catch { return sendJson(res, 400, { error: "invalid json" }); }
+      const iso = cleanStr(p.iso, 3).toUpperCase();
+      const rail = cleanStr(p.rail, 40);
+      const status = cleanStr(p.status, 16);
+      const note = cleanStr(p.note, 180);
+      if (!COUNTRIES[iso] || !VALID_RAILS.has(rail) || !VALID_STATUS.has(status) || !note) {
+        return sendJson(res, 400, { error: "valid iso, rail, status, and note are required" });
+      }
+      postCooldown.set(ip, count + 1);
+      const report = store.addRadar({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        iso, rail, status, note, createdAt: new Date().toISOString().slice(0, 10)
+      });
+      return sendJson(res, 201, { report });
+    });
+  }
+
   const vm = req.method === "POST" && urlPath.match(/^\/api\/builders\/([a-zA-Z0-9_-]{4,32})\/vote$/);
   if (vm) {
     const used = hits.get(ip) || 0;
@@ -373,8 +369,7 @@ const server = http.createServer((req, res) => {
     hits.set(ip, used + 1);
     return readBody(req, 128, (err, body) => {
       if (err) return sendJson(res, 413, { error: "payload too large" });
-      let parsed = {};
-      try { parsed = JSON.parse(body); } catch {}
+      let parsed = {}; try { parsed = JSON.parse(body); } catch {}
       const votes = store.voteBuilder(vm[1], hashVoter(ip), parsed.delta === -1 ? -1 : 1);
       if (votes === null) return sendJson(res, 404, { error: "builder not found" });
       return sendJson(res, 200, { id: vm[1], votes });
@@ -393,8 +388,7 @@ const server = http.createServer((req, res) => {
     if (count >= 5) return sendJson(res, 429, { error: "too many submissions, try again in a minute" });
     return readBody(req, 4096, (err, body) => {
       if (err) return sendJson(res, 413, { error: "payload too large" });
-      let p = {};
-      try { p = JSON.parse(body); } catch { return sendJson(res, 400, { error: "invalid json" }); }
+      let p = {}; try { p = JSON.parse(body); } catch { return sendJson(res, 400, { error: "invalid json" }); }
       const name = cleanStr(p.name, 48);
       const handle = cleanStr(p.handle, 40).replace(/^@+/, "");
       const iso = cleanStr(p.iso, 3).toUpperCase();
@@ -402,9 +396,7 @@ const server = http.createServer((req, res) => {
       const project = cleanStr(p.project, 60);
       const url = cleanUrl(p.url);
       const note = cleanStr(p.note, 240);
-      if (!name || !COUNTRIES[iso] || !note) {
-        return sendJson(res, 400, { error: "name, valid country, and experience are required" });
-      }
+      if (!name || !COUNTRIES[iso] || !note) return sendJson(res, 400, { error: "name, valid country, and experience are required" });
       postCooldown.set(ip, count + 1);
       const builder = store.addBuilder({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -419,7 +411,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(404); res.end("Not found");
 });
 
-server.listen(PORT, () => console.log("DEV Lottery server running on :" + PORT + " (" + store.engine + ")"));
+server.listen(PORT, () => console.log("DEV Lottery v3 server running on :" + PORT + " (" + store.engine + ")"));
 
 function shutdown() {
   server.close(() => { store.close(); process.exit(0); });
