@@ -1,4 +1,10 @@
-<p align="center"><img src="assets/logo.svg" alt="DEV Lottery" width="420"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-on-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/logo.svg">
+    <img src="assets/logo.svg" alt="DEV Lottery" width="420">
+  </picture>
+</p>
 
 # DEV Lottery (v3)
 
@@ -17,7 +23,7 @@ Most builder platforms are built for Easy Mode. DEV Lottery tracks the starting 
 | Indicator | Weight | What it measures | Source |
 | --- | --- | --- | --- |
 | EARN | 40% | Can you receive money from abroad? `100` = Direct Stripe, `75` = Restricted/local partner (Paystack, Invite-only Preview), `60` = PayPal receives, `30` = Paddle only, `0` = Sanctioned / none | stripe.com/global, Paddle countries, PayPal docs |
-| BUY | 40% | Work hours for a `$20/month` tool (`$80/month` AI stack in simulator), at **market** FX where parallel rates exist, log-scaled between fixed goalposts (`0.38h` best, `71h` worst) | World Bank GNI per capita ÷ 12, market FX |
+| BUY | 40% | Standard index unit = work hours for **1 core `$20/month` dev tool** (AI assistant, hosting, or cloud seat) at **market** FX where parallel rates exist, log-scaled (`0.38h` best, `71h` worst). The Escape simulator's `$80/month` full 4-tool stack is simply `4 × $20`. | World Bank GNI per capita ÷ 12, market FX |
 | MOVE | 20% | Visa-free destinations (`23–192` scale) + Bali entry rules & US ESTA (`$40.62`) | Henley Passport Index 2026 |
 
 Covers **35 countries** representing **63.4% of world births** (UN WPP 2024).

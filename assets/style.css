@@ -40,15 +40,15 @@ input,textarea{padding:10px 12px;width:100%}
 textarea{min-height:80px;resize:vertical}
 [hidden]{display:none!important}
 /* Births Ticker */
-.ticker{display:flex;align-items:stretch;overflow:hidden;background:var(--ink);color:var(--bg);border-bottom:2px solid var(--line);font-size:14px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.ticker{display:flex;align-items:stretch;overflow:hidden;background:#111111;color:#F3F0E8;border-bottom:2px solid var(--line);font-size:14px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 .ticker.dragging{cursor:grabbing}
 .tk-pin{flex:none;position:relative;z-index:2;display:flex;align-items:center;gap:6px;background:var(--gold);color:#111;font-weight:700;padding:8px 16px;white-space:nowrap;border-inline-end:2px solid var(--line);box-shadow:6px 0 12px rgba(0,0,0,.25)}
 html[dir=rtl] .tk-pin{box-shadow:-6px 0 12px rgba(0,0,0,.25)}
 .tk-view{flex:1;min-width:0;overflow:hidden}
 .tk-track{display:flex;width:max-content;will-change:transform}
-.tk-item{padding:8px 16px;white-space:nowrap;border-inline-start:1px solid color-mix(in srgb,var(--bg) 30%,transparent)}
-button.tk-item{border:0;border-inline-start:1px solid color-mix(in srgb,var(--bg) 30%,transparent);min-height:0;font-weight:400;font-size:inherit;color:inherit;background:transparent}
-button.tk-item:hover{background:color-mix(in srgb,var(--gold) 22%,transparent)}
+.tk-item{padding:8px 16px;white-space:nowrap;border-inline-start:1px solid rgba(243,240,232,.25)}
+button.tk-item{border:0;border-inline-start:1px solid rgba(243,240,232,.25);min-height:0;font-weight:400;font-size:inherit;color:inherit;background:transparent}
+button.tk-item:hover{background:rgba(242,194,48,.2)}
 .tk-item b{font-weight:700}.tk-item .pc{color:var(--gold)}.tk-item .sep{opacity:.45;margin-inline:8px}
 /* Common Helpers */
 .kicker{display:inline-block;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;padding:4px 10px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
@@ -215,6 +215,7 @@ td.n{text-align:end}
 .method{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
 .q-quote{position:relative;border:2px solid var(--line);background:#111111;color:#F3F0E8;padding:0;display:grid;grid-template-columns:148px minmax(0,1fr);overflow:hidden;box-shadow:6px 6px 0 var(--gold)}
 :root[data-theme=dark] .q-quote{background:#181816;border-color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .q-quote{background:#181816;border-color:var(--gold)}}
 .q-media{position:relative;background:#090909;border-inline-end:2px solid var(--gold);min-height:220px;overflow:hidden}
 .q-media img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;filter:grayscale(100%) contrast(1.18) brightness(.9);transition:filter .3s ease,transform .35s ease}
 .q-quote:hover .q-media img{filter:grayscale(35%) contrast(1.12) brightness(.96);transform:scale(1.03)}
@@ -230,13 +231,31 @@ td.n{text-align:end}
 .reality-card{border:2px solid var(--line);background:var(--card);padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:5px 5px 0 var(--line)}
 .reality-card.is-dark{background:#111111;color:#F3F0E8;box-shadow:5px 5px 0 var(--gold)}
 :root[data-theme=dark] .reality-card.is-dark{background:#191917;border-color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .reality-card.is-dark{background:#191917;border-color:var(--gold)}}
 .reality-card h3{margin:0;font-family:"Space Grotesk",Lalezar,"IBM Plex Sans Arabic",sans-serif;font-size:clamp(20px,2.4vw,25px);line-height:1.2}
 .reality-list{margin:0;padding-inline-start:18px;display:grid;gap:9px;font-size:14.5px;line-height:1.6}
 .reality-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
 .reality-stat{border:1.5px solid var(--gold);padding:10px 12px;background:rgba(242,194,48,.08)}
 .reality-stat small{display:block;font-size:12px;opacity:.82;margin-bottom:3px}
 .reality-stat b{font-size:20px;color:var(--gold)}
-.method div{border-top:2px solid var(--line);padding-top:12px}
+/* Clear Methodology Cards & Earn Ladder */
+.method-card{border:2px solid var(--line);background:var(--card);padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:4px 4px 0 var(--line)}
+.m-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:2px dashed var(--line)}
+.m-head b{font-size:18px}
+.m-weight{background:var(--gold);color:#111;border:1.5px solid #111;font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:700;padding:2px 8px;white-space:nowrap}
+.m-why{margin:0;font-size:14.5px;font-weight:600;line-height:1.5}
+.m-ladder{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:7px;font-size:13.5px}
+.m-ladder li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 8px;border:1px solid color-mix(in srgb,var(--line) 35%,transparent);background:var(--bg)}
+.m-ladder .m-pts{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:13px;text-align:center;padding:1px 4px;border:1px solid var(--line);background:var(--card)}
+.m-ladder .m-pts.p100{background:var(--gold);color:#111;border-color:#111}
+.m-ladder .m-pts.p0{background:var(--red);color:#fff;border-color:var(--red)}
+.m-src{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--mute)}
+.m-src a{color:inherit;font-weight:600}
+.m-formula{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;padding:10px 14px;border:2px solid var(--line);background:var(--card);font-size:14px;font-weight:700}
+:root[data-theme=dark] .t-hard{border-color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .t-hard{border-color:var(--gold)}}
+:root[data-theme=dark] .hurdle-opt input{accent-color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hurdle-opt input{accent-color:var(--gold)}}
 footer{border-top:2px solid var(--line)}
 /* Responsive Breakpoints */
 @media(max-width:960px){

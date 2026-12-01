@@ -202,12 +202,12 @@ function renderEscapeMapAndHubs(){
 function renderSim(){
   const a=by[aIso],b=by[bIso],isAr=getLang()==="ar";
   const steps=isAr?[
-    ["01","حزمة أدوات الذكاء الاصطناعي ($80/شهر)","Cursor + Claude + استضافة + نطاق شهرياً"],
+    ["01","حزمة 4 أدوات بناء ($80/شهر = 4 × وحدة 20$)","Cursor + Claude + استضافة + نطاق (4 أضعاف وحدة الـ 20$ الأساسية في المؤشر)"],
     ["02","اربط Stripe واقبض أول 1$","«فقط ضع رابط Stripe على صفحة الهبوط»"],
     ["03","تذكرة ذهاب لبالي لبدء البناء","«احجز تذكرة إلى شرق آسيا وانطلق من الصفر»"],
     ["04","احضر YC أو مؤتمراً في سان فرانسيسكو","لقاء المستثمرين والمؤسسين وجهاً لوجه"]
   ]:[
-    ["01","Pay the $80/mo AI Indie Stack","Cursor + Claude + Hosting + Domain every month"],
+    ["01","4-Tool Indie Stack ($80/mo = 4 × $20 unit)","Cursor + Claude + Hosting + Domain (4× the $20/mo baseline shown on the index)"],
     ["02","Connect Stripe for your first $1","\"Just slap a Stripe Checkout link on your landing page\""],
     ["03","Buy a ticket to Bali & grind","\"Just fly to Southeast Asia and build from zero\""],
     ["04","Fly to San Francisco for YC / Tech Conf","Meet founders, customers & investors in person"]
@@ -306,7 +306,7 @@ async function vsBlob(){
     g.font=isAr?(tt.length>15?"38px Lalezar":"46px Lalezar"):(tt.length>15?'700 30px "Space Grotesk", sans-serif':'700 36px "Space Grotesk", sans-serif');
     g.fillText(tt,txX,cy+56,cw-48);
     g.font='700 22px "IBM Plex Mono","IBM Plex Sans Arabic",monospace';g.fillText(ctier(c)+" · "+c.score+"/100",txX,cy+92);
-    [[isAr?"حزمة AI ($80/شهر)":"$80/mo AI Stack",fh(c.hours*4)+(isAr?" عمل شهرياً":" work/mo"),c.hours*4>30?R:I],
+    [[isAr?"حزمة 4 أدوات (80$ = 4×20$)":"4-Tool Stack ($80 = 4×$20)",fh(c.hours*4)+(isAr?" عمل شهرياً":" work/mo"),c.hours*4>30?R:I],
      [isAr?"الدفع (Stripe)":"Stripe / Payouts",stepEval(1,c).badge,c.earn<=30?R:I],
      [isAr?"تذكرة بالي":"Bali Flight + Visa",stepEval(2,c).badge+" · "+fdays((c.flightUsd/20)*c.hours/8),c.baliVisa==="visa"?R:I],
      [isAr?"مؤتمر سان فرانسيسكو":"SF / YC Visa",stepEval(3,c).badge,c.usVisa==="visa"?R:I]

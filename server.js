@@ -272,10 +272,14 @@ function renderBadgeSvg(info) {
   const leftText = "DEV LOTTERY";
   const rightText = "SHIPPING FROM " + info.tierLabel + " · " + info.iso + " " + info.score + "/100";
   const lw = 112, rw = Math.max(240, rightText.length * 7.6 + 24), w = Math.round(lw + rw), h = 30;
+  const isDarkTier = info.tier === "Hard" || info.tier === "Nightmare";
+  const outerStroke = isDarkTier ? "#F2C230" : "#787266";
+  const sepStroke = isDarkTier ? "#F2C230" : "#111111";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${leftText}: ${rightText}">
-  <rect x="1" y="1" width="${w - 2}" height="${h - 2}" fill="${info.bg}" stroke="#111111" stroke-width="2"/>
-  <rect x="1" y="1" width="${lw}" height="${h - 2}" fill="#111111"/>
-  <text x="${lw / 2}" y="19" fill="#F2C230" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700" text-anchor="middle">${leftText}</text>
+  <rect x="1" y="1" width="${w - 2}" height="${h - 2}" fill="${info.bg}" stroke="${outerStroke}" stroke-width="2"/>
+  <rect x="2" y="2" width="${lw - 1}" height="${h - 4}" fill="#111111"/>
+  <line x1="${lw + 1}" y1="2" x2="${lw + 1}" y2="${h - 2}" stroke="${sepStroke}" stroke-width="1.5"/>
+  <text x="${lw / 2 + 1}" y="19" fill="#F2C230" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700" text-anchor="middle">${leftText}</text>
   <text x="${lw + rw / 2}" y="19" fill="${info.fg}" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700" text-anchor="middle">${rightText}</text>
 </svg>`;
 }
