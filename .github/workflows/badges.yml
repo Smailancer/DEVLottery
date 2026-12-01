@@ -1,0 +1,17 @@
+name: badges
+on:
+  push:
+    paths: ["assets/core.js", "scripts/build-badges.js", "badges/**"]
+  pull_request:
+    paths: ["assets/core.js", "scripts/build-badges.js", "badges/**"]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/build-badges.js
+      - name: Fail if committed badges are stale
+        run: git diff --exit-code -- badges

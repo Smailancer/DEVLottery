@@ -274,7 +274,7 @@ function renderReality(){
 function updateRespectUI(){
   const a=by[aIso],isAr=getLang()==="ar",cnt=gSalutes!==null?" ("+nf(gSalutes)+")":"";
   $("respectText").textContent=isAr?"تبني منتجاتك من "+a.flag+" "+a.ar+" ("+a.tierAr+" · "+a.score+"/100)؟ كل الاحترام لكل من يشق طريقه رغم القيود.":"Building from "+a.flag+" "+a.en+" ("+a.tierEn+" Mode · "+a.score+"/100)? Respect to every builder overcoming friction.";
-  $("respectBtn").textContent=(respected?(isAr?"تحية لك! استمر في البناء 🫡":"Saluted! Keep shipping 🫡"):(isAr?"أنا أبني من المستوى الصعب 🫡":"I'm shipping from Hard Mode 🫡"))+cnt;
+  $("respectBtn").textContent=(respected?(isAr?"تحية لك! استمر في البناء":"Saluted! Keep shipping"):(isAr?"أنا أبني من المستوى الصعب":"I'm shipping from Hard Mode"))+cnt;
   $("respectBtn").setAttribute("aria-pressed",respected);
 }
 if(API_BASE)fetch(API_BASE+"/count").then(r=>r.ok?r.json():null).then(j=>{if(j&&Number.isFinite(j.salutes)){gSalutes=j.salutes;updateRespectUI()}}).catch(()=>{});
