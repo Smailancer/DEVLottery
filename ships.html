@@ -41,7 +41,7 @@
 <label><span id="bfNameLbl"></span><input id="bfName" required maxlength="48" placeholder="Smail"></label>
 <label><span id="bfHandleLbl"></span><input id="bfHandle" maxlength="40" placeholder="@smailancer"></label>
 <label><span id="bfCountryLbl"></span><select id="bfCountry" required></select></label>
-<label><span id="bfTagLbl"></span><select id="bfTag"></select></label>
+<label hidden><span id="bfTagLbl"></span><select id="bfTag"></select></label>
 <label><span id="bfProjectLbl"></span><input id="bfProject" maxlength="60" placeholder="DEV Lottery"></label>
 <label><span id="bfUrlLbl"></span><input id="bfUrl" type="url" maxlength="200" placeholder="https://..."></label>
 <div class="full">
@@ -80,14 +80,14 @@ const {C,by,API_BASE,qs,$,esc,cname,ctier,fh,pageUrl,getLang,getHome,sortedOptio
 
 const BASELINE_SPAWNS=[
   {ref:true,nameEn:"Easy Mode Baseline · US",nameAr:"مرجع الوضع السهل · أمريكا",iso:"USA",
-   noteEn:"Direct Stripe, local USD bank & card work on every dev tool, 0.5h of work for $20/mo, domestic access to major tech hubs.",
-   noteAr:"Stripe مباشر، بطاقة محلية مقبولة في كل أدوات البرمجة، أقل من ساعة عمل لاشتراك 20$، ووصول داخلي لأكبر سوق تقني."},
+   noteEn:"Direct Stripe, local USD bank & card work on every dev tool, {h} of work for $20/mo, domestic access to major tech hubs.",
+   noteAr:"Stripe مباشر، بطاقة محلية مقبولة في كل أدوات البرمجة، {h} عمل لاشتراك 20$، ووصول داخلي لأكبر سوق تقني."},
   {ref:true,nameEn:"Easy Mode Baseline · EU",nameAr:"مرجع الوضع السهل · أوروبا",iso:"NLD",
-   noteEn:"Direct Stripe payouts, EUR bank card accepted globally, 0.6h of work for $20/mo, 185 visa-free destinations.",
-   noteAr:"Stripe مباشر، بطاقة بنكية مقبولة عالمياً، 37 دقيقة عمل لاشتراك 20$، و185 وجهة بلا تأشيرة."},
+   noteEn:"Direct Stripe payouts, EUR bank card accepted globally, {h} of work for $20/mo, {v} visa-free destinations.",
+   noteAr:"Stripe مباشر، بطاقة بنكية مقبولة عالمياً، {h} عمل لاشتراك 20$، و{v} وجهة بلا تأشيرة."},
   {ref:true,nameEn:"Easy Mode Baseline · APAC",nameAr:"مرجع الوضع السهل · آسيا",iso:"SGP",
-   noteEn:"Direct Stripe, top passport globally (192 visa-free), 0.5h of work for $20/mo, frictionless multi-currency banking.",
-   noteAr:"Stripe مباشر، أقوى جواز سفر (192 وجهة بلا تأشيرة)، 31 دقيقة عمل لاشتراك 20$، وحسابات متعددة العملات بسهولة."}
+   noteEn:"Direct Stripe, top passport globally ({v} visa-free), {h} of work for $20/mo, frictionless multi-currency banking.",
+   noteAr:"Stripe مباشر، أقوى جواز سفر ({v} وجهة بلا تأشيرة)، {h} عمل لاشتراك 20$، وحسابات متعددة العملات بسهولة."}
 ];
 const TAG_LABEL={
   payouts:{en:"Payouts & Rails",ar:"قبض المال والبوابات"},
@@ -173,9 +173,8 @@ function renderBuilders(){
     const c=by[b.iso];
     const title=b.ref?(isAr?b.nameAr:b.nameEn):esc(b.name);
     const hLink=b.handle?'<a class="b-handle" href="https://x.com/'+encodeURIComponent(b.handle)+'" target="_blank" rel="noopener noreferrer">@'+esc(b.handle)+'</a>':'';
-    const note=b.ref?(isAr?b.noteAr:b.noteEn):esc(b.note);
+    const note=b.ref?(isAr?b.noteAr:b.noteEn).replace("{h}",fh(c.hours)).replace("{v}",c.visa):esc(b.note);
     const proj=b.project?(b.url?'<a href="'+esc(b.url)+'" target="_blank" rel="noopener noreferrer">'+esc(b.project)+' ↗</a>':'<b>'+esc(b.project)+'</b>'):'';
-    const tInfo=TAG_LABEL[b.tag||"shipping"]||TAG_LABEL.shipping;
     const isVoted=b.id&&votedIds.has(b.id);
     const voteBtn=b.ref?'<span class="note num">'+fh(c.hours)+(isAr?' لـ 20$':' / $20')+' · '+c.visa+(isAr?' وجهة':' visa-free')+'</span>'
       :'<span style="display:inline-flex;gap:6px;align-items:center">'+(adminToken?'<button type="button" class="del-btn" data-del="'+esc(b.id)+'" title="Delete">✕</button>':'')
@@ -183,7 +182,7 @@ function renderBuilders(){
     return '<article class="b-card'+(b.ref?' is-ref':'')+'">'
       +'<div class="b-head"><div><div class="b-name">'+title+'</div>'+hLink+'</div>'
       +(b.ref?'<span class="b-ref-tag">'+(isAr?"مرجع · سهل":"Easy Baseline")+'</span>':'<span class="tier t-'+c.tierKey+'" style="font-size:12px">'+ctier(c)+' · '+c.score+'/100</span>')+'</div>'
-      +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px"><span><b>'+c.flag+' '+cname(c)+'</b> <span class="note num">'+fh(c.hours)+(isAr?' لـ 20$':' / $20')+'</span></span>'+(b.ref?'':'<span class="b-tag">'+(isAr?tInfo.ar:tInfo.en)+'</span>')+'</div>'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px"><span><b>'+c.flag+' '+cname(c)+'</b> <span class="note num">'+fh(c.hours)+(isAr?' لـ 20$':' / $20')+'</span></span>'+'</div>'
       +(b.ref?'':hurdleChipsHtml(b.hurdles,isAr))
       +'<p class="b-note">'+note+'</p>'
       +'<div class="b-foot"><span>'+proj+'</span>'+voteBtn+'</div>'

@@ -245,10 +245,10 @@ function renderReality(){
       +'<h3>'+(isAr?"01 · لماذا يهاجر المطورون بدل «إصلاح البلد»؟":"01 · Why builders leave instead of \"just fixing home\"")+'</h3>'
       +'<ul class="reality-list">'
       +(isAr
-        ?'<li><b>لا يمكنك كمطوّر فرد برمجة حلّ لعقبات سيادية:</b> المبرمج في '+a.flag+' '+a.ar+' ('+cnote(a)+') لا يستطيع وحده إدخال Stripe، ولا إلغاء قيود الصرف والبطاقات الدولية، ولا التفاوض على 130 اتفاقية تأشيرة.</li>'
+        ?'<li><b>لا يمكنك كمطوّر فرد برمجة حلّ لعقبات سيادية:</b> المبرمج في '+a.flag+' '+a.ar+' ('+cnote(a)+') لا يستطيع وحده إدخال Stripe، ولا إلغاء قيود الصرف والبطاقات الدولية، ولا أن يفتح وحده '+Math.max(0,b.visa-a.visa)+' وجهة بلا تأشيرة يملكها جواز '+b.ar+'.</li>'
          +'<li><b>المطالبة بإصلاح الدولة قبل أول 20$:</b> مطالبة مطوّر شاب بـ«تطوير بلده أولاً» قبل أن يتمكن حتى من قبض ثمن تطبيق عالمي هي تحميل شخص واحد مسؤولية عقود من السياسات المصرفية والمالية.</li>'
          +'<li><b>الرحيل ليس كرهاً للوطن:</b> كثير من المطورين يهاجرون لأن البقاء يعني استنزاف عمرهم في الالتفاف على الحظر المصرفي بدل بناء المنتجات — وعندما ينجحون في الخارج، تعود التحويلات والخبرة والوظائف عن بُعد إلى بلدهم.</li>'
-        :'<li><b>One developer cannot code away sovereign walls:</b> A solo builder in '+a.flag+' '+a.en+' ('+a.noteEn+') cannot personally make Stripe launch, lift capital controls, or negotiate 130+ visa-free treaties.</li>'
+        :'<li><b>One developer cannot code away sovereign walls:</b> A solo builder in '+a.flag+' '+a.en+' ('+a.noteEn+') cannot personally make Stripe launch, lift capital controls, or unlock the '+Math.max(0,b.visa-a.visa)+' extra visa-free destinations a '+b.en+' passport already has.</li>'
          +'<li><b>Fixing macro-policy before earning $20:</b> Telling a developer to "develop your country first" before they can even legally receive a $20 SaaS payment asks one person to solve decades of banking policy before shipping v1.</li>'
          +'<li><b>Leaving isn\'t abandoning home:</b> Many builders emigrate because staying means spending years fighting currency & payout walls instead of serving users — and diaspora founders send capital, mentorship, and remote jobs back home.</li>')
       +'</ul>'
@@ -261,10 +261,10 @@ function renderReality(){
       +'</div>'
       +'<ul class="reality-list">'
       +(isAr
-        ?'<li><b>جدار الفيزا:</b> ليس كل جواز يحجز تذكرة ويرحل غداً. الهجرة القانونية تعني طوابير سفارات، وكشوف حساب بالعملة الصعبة، ورسوم غير مستردة (185$ لتأشيرة أمريكا)، ونسب رفض عالية.</li>'
+        ?'<li><b>جدار الفيزا:</b> ليس كل جواز يحجز تذكرة ويرحل غداً. الهجرة القانونية تعني طوابير سفارات، وكشوف حساب بالعملة الصعبة، ورسوم غير مستردة (185$ لتأشيرة أمريكا + حتى 250$ «رسم النزاهة» الجديد)، ونسب رفض عالية.</li>'
          +'<li><b>فخّ تفاوت العملات:</b> جمع مبلغ بداية متواضع (5,000$ للتذكرة والضمان وأول شهرين) يساوي <span class="num">'+fmtMos(runwayA)+'</span> من العمل بدخل الأساس المحلي في '+a.ar+' مقابل <span class="num">'+fmtMos(runwayB)+'</span> في '+b.ar+'.</li>'
          +'<li><b>الحلقة المغلقة:</b> لكي ترحل تحتاج دخلاً بالعملة الصعبة؛ ولكي تكسب بالعملة الصعبة تحتاج بوابات الدفع التي لا يملكها جوازك أصلاً.</li>'
-        :'<li><b>The Visa Wall:</b> Not every passport can book a flight tomorrow. Moving legally means embassy queues, hard-currency bank proof, non-refundable fees ($185 US visa), and high refusal risk.</li>'
+        :'<li><b>The Visa Wall:</b> Not every passport can book a flight tomorrow. Moving legally means embassy queues, hard-currency bank proof, non-refundable fees ($185 US visa + up to $250 new "integrity fee"), and high refusal risk.</li>'
          +'<li><b>The Currency Gap:</b> Saving a modest $5,000 relocation runway (flight + deposit + 2 months rent) equals <span class="num">'+fmtMos(runwayA)+'</span> of local baseline income in '+a.en+' vs <span class="num">'+fmtMos(runwayB)+'</span> in '+b.en+'.</li>'
          +'<li><b>The Catch-22:</b> To afford leaving you need hard-currency income; to earn hard-currency income you need the global payment rails your passport is locked out of.</li>')
       +'</ul>'

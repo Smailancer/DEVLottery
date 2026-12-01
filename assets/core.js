@@ -331,16 +331,27 @@ function renderWorldMap(container, opts){
     }
 
     // 3D Landmasses with smooth horizon clamping (rings with holes, even-odd fill)
+    // Clip a ring to the visible hemisphere: hidden stretches are replaced by the shorter arc of the rim
+    // between where the coastline leaves and re-enters view. Fully hidden rings draw nothing.
     const ringPath=(ring)=>{
-      let vis=false;
-      for(let i=0;i<ring.length;i++){
-        const [rlo,cL,sL]=ring[i];
-        const [px,py,pz]=project3D(rlo,cL,sL,rotLo,cRla,sRla);
-        let x,y;
-        if(pz>0){vis=true;x=cx+px*R;y=cy+py*R}else{const len=Math.hypot(px,py)||1;x=cx+(px/len)*R;y=cy+(py/len)*R}
-        if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+      const n=ring.length,P=new Array(n);let first=-1;
+      for(let i=0;i<n;i++){const [rlo,cL,sL]=ring[i];P[i]=project3D(rlo,cL,sL,rotLo,cRla,sRla);if(first<0&&P[i][2]>0)first=i}
+      if(first<0)return false;
+      const rimAngle=(a,b)=>{const t=a[2]/(a[2]-b[2]),x=a[0]+t*(b[0]-a[0]),y=a[1]+t*(b[1]-a[1]);return Math.atan2(y,x)};
+      let exitA=null;
+      g.moveTo(cx+P[first][0]*R,cy+P[first][1]*R);
+      for(let k=1;k<=n;k++){
+        const prev=P[(first+k-1)%n],cur=P[(first+k)%n],pv=prev[2]>0,cv=cur[2]>0;
+        if(pv&&cv)g.lineTo(cx+cur[0]*R,cy+cur[1]*R);
+        else if(pv&&!cv){exitA=rimAngle(prev,cur);g.lineTo(cx+Math.cos(exitA)*R,cy+Math.sin(exitA)*R)}
+        else if(!pv&&cv){
+          const enterA=rimAngle(cur,prev);
+          let d=enterA-exitA;while(d>Math.PI)d-=2*Math.PI;while(d<=-Math.PI)d+=2*Math.PI;
+          g.arc(cx,cy,R,exitA,exitA+d,d<0);
+          g.lineTo(cx+cur[0]*R,cy+cur[1]*R);
+        }
       }
-      g.closePath();return vis;
+      g.closePath();return true;
     };
     const strokeVisible=(line,closed)=>{
       let pen=false;g.beginPath();
@@ -595,7 +606,7 @@ function stepEval(stepIdx,c){
   if(c.usVisa==="home")return {cls:"q-ok",badge:isAr?"رحلة داخلية":"DOMESTIC",txt:isAr?"لا حاجة لأي تأشيرة لحضور YC أو مؤتمرات سان فرانسيسكو.":"No visa needed for YC or San Francisco tech events."};
   if(c.usVisa==="exempt")return {cls:"q-ok",badge:isAr?"معفى":"VISA-EXEMPT",txt:isAr?"لا تأشيرة ولا ESTA.":"No visa, no ESTA needed."};
   if(c.usVisa==="esta")return {cls:"q-ok",badge:"ESTA",txt:isAr?"تصريح إلكتروني أونلاين بـ 40.62$ (منذ أكتوبر 2026)، بلا سفارة.":"Online ESTA, $40.62 (since Oct 2026). No embassy visit."};
-  return {cls:"q-fail",badge:isAr?"انتظار السفارة":"EMBASSY QUEUE",txt:isAr?"تأشيرة B1/B2 برسوم 185$ غير مستردة + أشهر انتظار ومخاطر رفض.":"US B1/B2 visa ($185 non-refundable) + months wait & refusal risk."};
+  return {cls:"q-fail",badge:isAr?"انتظار السفارة":"EMBASSY QUEUE",txt:isAr?"تأشيرة B1/B2 برسوم 185$ غير مستردة (+ حتى 250$ رسم النزاهة) + أشهر انتظار ومخاطر رفض.":"US B1/B2 visa ($185 non-refundable, + up to $250 integrity fee) + months wait & refusal risk."};
 }
 
 function dlBlob(blob,name){if(!blob)return;const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}

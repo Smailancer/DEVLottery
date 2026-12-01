@@ -21,6 +21,7 @@ const MAX_DRAWS_PER_REQ = 300;
 const MAX_HITS_PER_MIN = 600;
 const MAX_BUILDERS = 500;
 const MAX_RADAR = 1000;
+const MAX_VOTES_PER_IP = 5; // one network (home/office WiFi) can cast at most this many votes per target
 const VALID_TAGS = new Set(["payouts", "tools", "relocation", "shipping"]);
 const VALID_HURDLES = new Set(["no_stripe", "no_card", "fx_loss", "kyc_freeze", "weak_passport", "alt_payout"]);
 const VALID_RAILS = new Set(["Local Card (Buy $20 Tools)", "Paddle", "PayPal", "Stripe / Paystack", "Wise / Payoneer", "Stripe Atlas (US LLC)"]);
@@ -74,10 +75,14 @@ const MIME = {
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
+// A browser id lets several devices on the same WiFi vote, but the id is client-supplied,
+// so every vote is also tied to the network IP and capped at MAX_VOTES_PER_IP per target.
 function hashVoter(req) {
+  const h = (k) => crypto.createHash("sha256").update(k + "|" + VOTE_SALT).digest("hex").slice(0, 24);
+  const ip = getIp(req);
   const vid = String(req.headers["x-voter-id"] || "").trim().slice(0, 64);
-  const key = /^[a-zA-Z0-9_-]{8,64}$/.test(vid) ? "vid:" + vid : "ip:" + getIp(req);
-  return crypto.createHash("sha256").update(key + "|" + VOTE_SALT).digest("hex").slice(0, 24);
+  const ipKey = h("ip:" + ip);
+  return { voter: /^[a-zA-Z0-9_-]{8,64}$/.test(vid) ? h("vid:" + vid) : ipKey, ip: ipKey };
 }
 function safeAdminCheck(req) {
   if (!ADMIN_TOKEN) return false;
@@ -128,6 +133,8 @@ if (DatabaseSync) {
     INSERT OR IGNORE INTO meta (key, val) VALUES ('draws', 0), ('salutes', 0);
   `);
   try { sq.exec("ALTER TABLE builders ADD COLUMN hurdles TEXT NOT NULL DEFAULT ''"); } catch {}
+  try { sq.exec("ALTER TABLE votes_log ADD COLUMN ip_key TEXT NOT NULL DEFAULT ''"); } catch {}
+  sq.exec("CREATE INDEX IF NOT EXISTS idx_votes_ip ON votes_log(target, ip_key)");
 
   const parseHurdles = (raw) => Array.isArray(raw)
     ? raw.filter((x) => VALID_HURDLES.has(x))
@@ -140,7 +147,9 @@ if (DatabaseSync) {
   const iBuilder = sq.prepare("INSERT INTO builders (id,name,handle,iso,tag,project,url,note,hurdles,votes,created_at) VALUES (?,?,?,?,?,?,?,?,?,0,?)");
   const qExists = sq.prepare("SELECT votes FROM builders WHERE id = ?");
   const uVote = sq.prepare("UPDATE builders SET votes = MAX(0, votes + ?) WHERE id = ?");
-  const iVoteLog = sq.prepare("INSERT OR IGNORE INTO votes_log (target, ip_hash) VALUES (?, ?)");
+  const iVoteLog = sq.prepare("INSERT OR IGNORE INTO votes_log (target, ip_hash, ip_key) VALUES (?, ?, ?)");
+  const qIpVotes = sq.prepare("SELECT COUNT(*) AS n FROM votes_log WHERE target = ? AND ip_key = ?");
+  const addVote = (target, v) => qIpVotes.get(target, v.ip).n < MAX_VOTES_PER_IP && iVoteLog.run(target, v.voter, v.ip).changes > 0;
   const dVoteLog = sq.prepare("DELETE FROM votes_log WHERE target = ? AND ip_hash = ?");
   const dBuilder = sq.prepare("DELETE FROM builders WHERE id = ?");
   const dBuilderVotes = sq.prepare("DELETE FROM votes_log WHERE target = ?");
@@ -154,18 +163,18 @@ if (DatabaseSync) {
       return { draws: rows.draws || 0, salutes: rows.salutes || 0 };
     },
     addDraws(n) { uDraws.run(n); return this.getCounts(); },
-    toggleSalute(ipHash, delta) {
-      if (delta > 0) { if (iVoteLog.run("salute", ipHash).changes) uSalute.run(1); }
-      else { if (dVoteLog.run("salute", ipHash).changes) uSalute.run(-1); }
+    toggleSalute(v, delta) {
+      if (delta > 0) { if (addVote("salute", v)) uSalute.run(1); }
+      else { if (dVoteLog.run("salute", v.voter).changes) uSalute.run(-1); }
       return this.getCounts();
     },
     listBuilders() { return qBuilders.all(MAX_BUILDERS).map((r) => ({ ...r, hurdles: parseHurdles(r.hurdles) })); },
     addBuilder(b) { iBuilder.run(b.id, b.name, b.handle, b.iso, b.tag, b.project, b.url, b.note, (b.hurdles || []).join(","), b.createdAt); return b; },
-    voteBuilder(id, ipHash, delta) {
+    voteBuilder(id, v, delta) {
       const row = qExists.get(id);
       if (!row) return null;
-      if (delta > 0) { if (iVoteLog.run(id, ipHash).changes) uVote.run(1, id); }
-      else { if (dVoteLog.run(id, ipHash).changes) uVote.run(-1, id); }
+      if (delta > 0) { if (addVote(id, v)) uVote.run(1, id); }
+      else { if (dVoteLog.run(id, v.voter).changes) uVote.run(-1, id); }
       return qExists.get(id).votes;
     },
     deleteBuilder(id) { dBuilderVotes.run(id); return dBuilder.run(id).changes > 0; },
@@ -186,25 +195,32 @@ if (DatabaseSync) {
     try { fs.writeFileSync(JSON_FILE + ".tmp", JSON.stringify(db)); fs.renameSync(JSON_FILE + ".tmp", JSON_FILE); } catch {}
   }
   setInterval(flushNow, 4000);
+  // votesLog[k] stores the voter's network key so the per-IP cap survives restarts
+  const jsonAddVote = (target, k, v) => {
+    const used = Object.keys(db.votesLog).filter((x) => x.startsWith(target + ":") && db.votesLog[x] === v.ip).length;
+    if (used >= MAX_VOTES_PER_IP) return false;
+    db.votesLog[k] = v.ip; return true;
+  };
+  const jsonDropVote = (target, k) => { delete db.votesLog[k]; };
 
   store = {
     engine: "json",
     getCounts() { return { draws: db.draws, salutes: db.salutes }; },
     addDraws(n) { db.draws += n; dirty = true; return this.getCounts(); },
-    toggleSalute(ipHash, delta) {
-      const k = "salute:" + ipHash;
-      if (delta > 0 && !db.votesLog[k]) { db.votesLog[k] = 1; db.salutes += 1; dirty = true; }
-      else if (delta < 0 && db.votesLog[k]) { delete db.votesLog[k]; db.salutes = Math.max(0, db.salutes - 1); dirty = true; }
+    toggleSalute(v, delta) {
+      const k = "salute:" + v.voter;
+      if (delta > 0 && !db.votesLog[k] && jsonAddVote("salute", k, v)) { db.salutes += 1; dirty = true; }
+      else if (delta < 0 && db.votesLog[k]) { jsonDropVote("salute", k); db.salutes = Math.max(0, db.salutes - 1); dirty = true; }
       return this.getCounts();
     },
     listBuilders() { return [...db.builders].sort((a, b) => (b.votes || 0) - (a.votes || 0)); },
     addBuilder(b) { db.builders.unshift(b); if (db.builders.length > MAX_BUILDERS) db.builders.length = MAX_BUILDERS; dirty = true; flushNow(); return b; },
-    voteBuilder(id, ipHash, delta) {
+    voteBuilder(id, v, delta) {
       const b = db.builders.find((x) => x.id === id);
       if (!b) return null;
-      const k = id + ":" + ipHash;
-      if (delta > 0 && !db.votesLog[k]) { db.votesLog[k] = 1; b.votes = (Number(b.votes) || 0) + 1; dirty = true; }
-      else if (delta < 0 && db.votesLog[k]) { delete db.votesLog[k]; b.votes = Math.max(0, (Number(b.votes) || 0) - 1); dirty = true; }
+      const k = id + ":" + v.voter;
+      if (delta > 0 && !db.votesLog[k] && jsonAddVote(id, k, v)) { b.votes = (Number(b.votes) || 0) + 1; dirty = true; }
+      else if (delta < 0 && db.votesLog[k]) { jsonDropVote(id, k); b.votes = Math.max(0, (Number(b.votes) || 0) - 1); dirty = true; }
       return Number(b.votes) || 0;
     },
     deleteBuilder(id) { const n = db.builders.length; db.builders = db.builders.filter((x) => x.id !== id); dirty = true; flushNow(); return db.builders.length < n; },
@@ -218,7 +234,12 @@ const hits = new Map();
 const postCooldown = new Map();
 setInterval(() => { hits.clear(); postCooldown.clear(); }, 60000);
 
-function getIp(req) { return String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim(); }
+// Behind Coolify's Traefik, the LAST X-Forwarded-For entry is the address Traefik saw;
+// earlier entries are whatever the client sent and can be forged.
+function getIp(req) {
+  const xff = String(req.headers["x-forwarded-for"] || "").split(",").map((s) => s.trim()).filter(Boolean);
+  return xff.length ? xff[xff.length - 1] : String(req.socket.remoteAddress || "");
+}
 function sendJson(res, code, body) { res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }); res.end(body ? JSON.stringify(body) : ""); }
 function cleanStr(v, max) { return String(v || "").replace(/[\u0000-\u001F<>]/g, "").trim().slice(0, max); }
 function cleanUrl(v) {
