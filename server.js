@@ -258,14 +258,14 @@ function readBody(req, limit, cb) {
 function resolveBaseUrl(req) {
   if (PUBLIC_URL) return PUBLIC_URL;
   const host = String(req.headers["x-forwarded-host"] || req.headers["host"] || "").split(",")[0].trim();
-  if (!/^[a-zA-Z0-9.:-]+$/.test(host)) return "https://smailancer.github.io/DEVLottery";
+  if (!/^[a-zA-Z0-9.:-]+$/.test(host)) return "https://devlottery.workproof.one";
   const proto = String(req.headers["x-forwarded-proto"] || "http").split(",")[0].trim() === "https" ? "https" : "http";
   return proto + "://" + host;
 }
 
 function renderPageHtml(req, template) {
   const base = resolveBaseUrl(req);
-  let html = template.replace(/https:\/\/smailancer\.github\.io\/DEVLottery/g, base);
+  let html = template.replace(/https:\/\/devlottery\.workproof\.one/g, base);
   const u = new URL(req.url || "/", "http://localhost");
   const a = COUNTRIES[(u.searchParams.get("a") || "").toUpperCase()];
   const b = COUNTRIES[(u.searchParams.get("b") || "").toUpperCase()];
@@ -278,7 +278,7 @@ function renderPageHtml(req, template) {
       : `${a.flag} ${a.en} (${a.score}/100 · ${a.tier}) vs ${b.flag} ${b.en} (${b.score}/100 · ${b.tier}) · DEV Lottery`;
     const desc = isAr
       ? `نفس الكود ونفس الاجتهاد، لكن خط البداية في ${hi.ar} أصعب بـ ${mStr} من ${lo.ar}. اختبر جواز سفرك.`
-      : `Same code, same hustle — ${hi.en}'s starting line is ${mStr} harder than ${lo.en}. Test your passport.`;
+      : `Same code, same hustle. ${hi.en}'s starting line is ${mStr} harder than ${lo.en}. Test your passport.`;
     html = html
       .replace(/<title>[^<]*<\/title>/, `<title>${escAttr(title)}</title>`)
       .replace(/(property="og:title"\s+content=")[^"]*"/, `$1${escAttr(title)}"`)
