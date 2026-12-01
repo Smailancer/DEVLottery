@@ -9,8 +9,8 @@
 <meta property="og:description" content="Test the Start From Zero indie hacker playbook from your passport, map easier global launchpads, and check live Paddle/PayPal/Stripe status.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:image" content="https://smailancer.github.io/DEVLottery/assets/og-image.png">
-<meta name="twitter:image" content="https://smailancer.github.io/DEVLottery/assets/og-image.png">
+<meta property="og:image" content="https://devlottery.workproof.one/assets/og-image.png">
+<meta name="twitter:image" content="https://devlottery.workproof.one/assets/og-image.png">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -128,7 +128,7 @@ function baselineRailStatus(c,rail){
   if(c.blocked)return {st:"blocked",lbl:isAr?"محظور (عقوبات)":"Blocked (Sanctions)"};
   if(rail==="Local Card (Buy $20 Tools)"){
     if(c.earn===100)return {st:"working",lbl:isAr?"تعمل دولياً عادةً":"Usually works globally"};
-    return {st:"limited",lbl:isAr?"تختلف حسب البنك — بلّغ عن بلدك":"Varies by bank — log local report"};
+    return {st:"limited",lbl:isAr?"تختلف حسب البنك، بلّغ عن بلدك":"Varies by bank, log a local report"};
   }
   if(rail==="Stripe / Paystack"){
     if(c.earn===100)return {st:"working",lbl:isAr?"يعمل مباشرة":"Working Direct"};
@@ -178,7 +178,7 @@ function renderRadar(){
     $("radarFeed").innerHTML='<b style="font-size:14px;margin-top:6px">'+(isAr?"أحدث بلاغات المطورين في "+c.ar:"Latest developer reports in "+c.en)+'</b>'
       +radarReports.slice(0,6).map(r=>'<div class="radar-row"><span><b>'+esc(railLabel(r.rail,isAr))+'</b> · '+esc(r.note)+'</span><span class="status-pill st-'+r.status+'" style="font-size:11px">'+(r.status==="working"?"🟢":r.status==="limited"?"🟡":"🔴")+' '+esc(r.createdAt)+'</span></div>').join("");
   }else{
-    $("radarFeed").innerHTML='<p class="note" style="margin:6px 0 0">'+(isAr?"لا توجد بلاغات حية مسجلة لـ "+c.ar+" بعد — أضف أول تأكيد أدناه لمساعدة مطوري بلدك.":"No live community reports for "+c.en+" yet — submit the first confirmation below.")+'</p>';
+    $("radarFeed").innerHTML='<p class="note" style="margin:6px 0 0">'+(isAr?"لا توجد بلاغات حية مسجلة لـ "+c.ar+" بعد. أضف أول تأكيد أدناه لمساعدة مطوري بلدك.":"No live community reports for "+c.en+" yet. Submit the first confirmation below.")+'</p>';
   }
 }
 
@@ -238,8 +238,8 @@ function renderReality(){
   const runwayA=((5000/20)*a.hours/160),runwayB=((5000/20)*b.hours/160);
   const fmtMos=m=>isAr?(m<1?Math.max(1,Math.round(m*30))+" يوم":m.toFixed(1)+" شهر"):(m<1?Math.max(1,Math.round(m*30))+" days":m.toFixed(1)+" mos");
   $("realKicker").textContent=isAr?"سؤال يطرحه من يعيش في الوضع السهل":"THE QUESTION EASY MODE ALWAYS ASKS";
-  $("realH2").textContent=isAr?"«لماذا لا تبقى وتطوّر بلدك — أو ببساطة ترحل؟»":"\"Why not stay and fix your country — or just leave?\"";
-  $("realIntro").textContent=isAr?"من يعيش في بلد متطور يظن أحياناً أن المهاجر يترك بلده ترفاً، أو أن الرحيل مجرد تذكرة طيران. الواقع يحبس المطوّر في فخّ مزدوج:":"People in Easy Mode often wonder why builders emigrate instead of staying to build locally — or say \"stop complaining and just move.\" Here is the double trap:";
+  $("realH2").textContent=isAr?"«لماذا لا تبقى وتطوّر بلدك، أو ببساطة ترحل؟»":"\"Why not stay and fix your country, or just leave?\"";
+  $("realIntro").textContent=isAr?"من يعيش في بلد متطور يظن أحياناً أن المهاجر يترك بلده ترفاً، أو أن الرحيل مجرد تذكرة طيران. الواقع يحبس المطوّر في فخّ مزدوج:":"People in Easy Mode often wonder why builders emigrate instead of staying to build locally, or say \"stop complaining and just move.\" Here is the double trap:";
   $("realityGrid").innerHTML=
     '<article class="reality-card">'
       +'<h3>'+(isAr?"01 · لماذا يهاجر المطورون بدل «إصلاح البلد»؟":"01 · Why builders leave instead of \"just fixing home\"")+'</h3>'
@@ -247,14 +247,14 @@ function renderReality(){
       +(isAr
         ?'<li><b>لا يمكنك كمطوّر فرد برمجة حلّ لعقبات سيادية:</b> المبرمج في '+a.flag+' '+a.ar+' ('+cnote(a)+') لا يستطيع وحده إدخال Stripe، ولا إلغاء قيود الصرف والبطاقات الدولية، ولا أن يفتح وحده '+Math.max(0,b.visa-a.visa)+' وجهة بلا تأشيرة يملكها جواز '+b.ar+'.</li>'
          +'<li><b>المطالبة بإصلاح الدولة قبل أول 20$:</b> مطالبة مطوّر شاب بـ«تطوير بلده أولاً» قبل أن يتمكن حتى من قبض ثمن تطبيق عالمي هي تحميل شخص واحد مسؤولية عقود من السياسات المصرفية والمالية.</li>'
-         +'<li><b>الرحيل ليس كرهاً للوطن:</b> كثير من المطورين يهاجرون لأن البقاء يعني استنزاف عمرهم في الالتفاف على الحظر المصرفي بدل بناء المنتجات — وعندما ينجحون في الخارج، تعود التحويلات والخبرة والوظائف عن بُعد إلى بلدهم.</li>'
+         +'<li><b>الرحيل ليس كرهاً للوطن:</b> كثير من المطورين يهاجرون لأن البقاء يعني استنزاف عمرهم في الالتفاف على الحظر المصرفي بدل بناء المنتجات. وعندما ينجحون في الخارج، تعود التحويلات والخبرة والوظائف عن بُعد إلى بلدهم.</li>'
         :'<li><b>One developer cannot code away sovereign walls:</b> A solo builder in '+a.flag+' '+a.en+' ('+a.noteEn+') cannot personally make Stripe launch, lift capital controls, or unlock the '+Math.max(0,b.visa-a.visa)+' extra visa-free destinations a '+b.en+' passport already has.</li>'
          +'<li><b>Fixing macro-policy before earning $20:</b> Telling a developer to "develop your country first" before they can even legally receive a $20 SaaS payment asks one person to solve decades of banking policy before shipping v1.</li>'
-         +'<li><b>Leaving isn\'t abandoning home:</b> Many builders emigrate because staying means spending years fighting currency & payout walls instead of serving users — and diaspora founders send capital, mentorship, and remote jobs back home.</li>')
+         +'<li><b>Leaving isn\'t abandoning home:</b> Many builders emigrate because staying means spending years fighting currency & payout walls instead of serving users, and diaspora founders send capital, mentorship, and remote jobs back home.</li>')
       +'</ul>'
     +'</article>'
     +'<article class="reality-card is-dark">'
-      +'<h3>'+(isAr?"02 · «ببساطة ارحل!» — الرحيل بحدّ ذاته امتياز":"02 · \"Just leave!\" — Leaving itself is a privilege")+'</h3>'
+      +'<h3>'+(isAr?"02 · «ببساطة ارحل!»: الرحيل بحدّ ذاته امتياز":"02 · \"Just leave!\": Leaving itself is a privilege")+'</h3>'
       +'<div class="reality-stats">'
         +'<div class="reality-stat"><small>'+(isAr?"ادخار 5,000$ للهجرة (بدخل خط الأساس)":"Saving a $5,000 move runway (baseline GNI)")+'</small><b class="num">'+fmtMos(runwayA)+'</b><div style="font-size:12px;opacity:.85">'+a.flag+' '+cname(a)+' vs '+b.flag+' '+cname(b)+': <span class="num">'+fmtMos(runwayB)+'</span></div></div>'
         +'<div class="reality-stat"><small>'+(isAr?"جدار التأشيرات (وجهات بلا فيزا)":"The Visa Wall (visa-free destinations)")+'</small><b class="num">'+a.visa+'</b><div style="font-size:12px;opacity:.85">'+a.flag+' '+cname(a)+' vs '+b.flag+' '+cname(b)+': <span class="num">'+b.visa+'</span></div></div>'
@@ -322,8 +322,8 @@ async function vsBlob(){
   const hi=a.hours>=b.hours?a:b,lo=hi===a?b:a,mult=hi.hours/lo.hours,mStr=mult>=1.95?Math.round(mult)+"x":mult.toFixed(1)+"x";
   g.fillStyle=G;g.fillRect(48,582,W-96,54);g.strokeStyle=I;g.lineWidth=3;g.strokeRect(48,582,W-96,54);
   g.fillStyle=I;g.font='700 24px "IBM Plex Sans Arabic","Space Grotesk",sans-serif';g.textAlign="center";g.direction=isAr?"rtl":"ltr";
-  const host=(location.host&&location.protocol.startsWith("http"))?location.host:"smailancer.github.io/DEVLottery";
-  g.fillText(a===b?(isAr?"اختر دولتين مختلفتين":"Pick two countries"):(isAr?"خط البداية في "+hi.ar+" أصعب بـ "+mStr+" من "+lo.ar+" — "+host:hi.en+"'s \"starting from zero\" is "+mStr+" harder than "+lo.en+" — "+host),W/2,618);
+  const host=(location.host&&location.protocol.startsWith("http"))?location.host:"devlottery.workproof.one";
+  g.fillText(a===b?(isAr?"اختر دولتين مختلفتين":"Pick two countries"):(isAr?"خط البداية في "+hi.ar+" أصعب بـ "+mStr+" من "+lo.ar+" · "+host:hi.en+"'s \"starting from zero\" is "+mStr+" harder than "+lo.en+" · "+host),W/2,618);
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
 $("vsDlBtn").addEventListener("click",async()=>dlBlob(await vsBlob(),"devlottery-"+aIso.toLowerCase()+"-vs-"+bIso.toLowerCase()+".png"));
@@ -333,7 +333,7 @@ function renderAll(){
   const isAr=getLang()==="ar";
   document.title=isAr?"DEV Lottery · مخطّط الخروج ورادار بوابات الدفع الحيّ":"DEV Lottery · Escape Route Planner & Live Payout Radar";
   $("escKicker").textContent=isAr?"مخطّط الخروج ومحاكي الانطلاق من الصفر":"ESCAPE ROUTE PLANNER & SIMULATOR";
-  $("escH1").textContent=isAr?"من أين تبدأ، وإلى أين يمكنك القفز؟":"Where you start — and where you can leap.";
+  $("escH1").textContent=isAr?"من أين تبدأ، وإلى أين يمكنك القفز؟":"Where you start, and where you can leap.";
   $("escIntro").textContent=isAr?"ليست أمريكا وأوروبا الغربية الخيار الوحيد. استكشف محطات البناء السهلة ذات Stripe المباشر على الخريطة، واختبر خطة الـ Indie Hacker مقارنة ببلدك.":"The US and Western Europe aren't the only Easy Mode launchpads. Map direct-Stripe hubs worldwide and test the 4-step indie hacker playbook side by side.";
   $("lblA").textContent=isAr?"جواز سفرك":"Your Passport";$("lblB").textContent=isAr?"مقابل / الوجهة":"vs. / Target Hub";
   $("runSimBtn").textContent=isAr?"أعد تشغيل الخطوات الأربع ←":"Replay All 4 Steps →";
@@ -344,7 +344,7 @@ function renderAll(){
 
   $("radKicker").textContent=isAr?"رادار الدفع والبطاقات الحيّ (ما يتجاهله الوضع السهل)":"LIVE PAYOUT & CARD RADAR (WHAT EASY MODE IGNORES)";
   $("radH2").textContent=isAr?"ما الذي يعمل فعلاً في بلدك هذا الشهر؟":"What actually works in your country right now?";
-  $("radIntro").textContent=isAr?"معظم الأدلة تفترض أن بطاقتك تشتري الأدوات وأن Stripe يرسل المال. هنا يوثّق المطوّرون المحليون ما يعمل فعلاً وما توقف أو جُمّد مؤخراً.":"Most playbooks assume your bank card buys dev tools and Stripe pays out. Here local builders log what actually works — and what broke or froze this month.";
+  $("radIntro").textContent=isAr?"معظم الأدلة تفترض أن بطاقتك تشتري الأدوات وأن Stripe يرسل المال. هنا يوثّق المطوّرون المحليون ما يعمل فعلاً وما توقف أو جُمّد مؤخراً.":"Most playbooks assume your bank card buys dev tools and Stripe pays out. Here local builders log what actually works, and what broke or froze this month.";
   $("radPickLbl").textContent=isAr?"حالة البوابات والبطاقات في:":"Payment & card status in:";
   $("toShipsLink").textContent=isAr?"مشاريع مطوري هذا البلد ←":"Builders from this country →";
   $("rfTitle").textContent=isAr?"أضف تأكيداً حياً لحالة بطاقة أو بوابة دفع":"Report a live card or payout status update";

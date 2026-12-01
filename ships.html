@@ -9,8 +9,8 @@
 <meta property="og:description" content="No Stripe required. Discover and upvote builders shipping real products from Hard & Nightmare Mode.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:image" content="https://smailancer.github.io/DEVLottery/assets/og-image.png">
-<meta name="twitter:image" content="https://smailancer.github.io/DEVLottery/assets/og-image.png">
+<meta property="og:image" content="https://devlottery.workproof.one/assets/og-image.png">
+<meta name="twitter:image" content="https://devlottery.workproof.one/assets/og-image.png">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -166,7 +166,7 @@ function renderBuilders(){
     return !b.ref&&c.tierKey===bFilter;
   });
   if(!list.length){
-    $("bGrid").innerHTML='<p class="note" style="grid-column:1/-1">'+(isAr?"لا توجد مشاريع مطابقة لهذا الفلتر بعد — كن أول من يوثّق مشروعه أدناه!":"No ships match this filter yet — be the first to add yours below!")+'</p>';
+    $("bGrid").innerHTML='<p class="note" style="grid-column:1/-1">'+(isAr?"لا توجد مشاريع مطابقة لهذا الفلتر بعد. كن أول من يوثّق مشروعه أدناه!":"No ships match this filter yet. Be the first to add yours below!")+'</p>';
     return;
   }
   $("bGrid").innerHTML=list.map(b=>{
@@ -196,7 +196,7 @@ function renderBadgeWidget(){
   const rightText="SHIPPING FROM "+tc[0]+" · "+c.iso+" "+c.score+"/100";
   const lw=112,rw=Math.max(240,rightText.length*7.6+24),w=Math.round(lw+rw);
   $("badgeSvgPreview").innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="30" viewBox="0 0 '+w+' 30" style="max-width:100%;height:auto;display:block"><rect x="1" y="1" width="'+(w-2)+'" height="28" fill="'+tc[1]+'" stroke="'+tc[3]+'" stroke-width="2"/><rect x="2" y="2" width="'+(lw-1)+'" height="26" fill="#111111"/><line x1="'+(lw+1)+'" y1="2" x2="'+(lw+1)+'" y2="28" stroke="'+tc[4]+'" stroke-width="1.5"/><text x="57" y="19" fill="#F2C230" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700" text-anchor="middle">DEV LOTTERY</text><text x="'+(lw+rw/2)+'" y="19" fill="'+tc[2]+'" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700" text-anchor="middle">'+rightText+'</text></svg>';
-  const origin=(location.protocol==="http:"||location.protocol==="https:")?location.origin:"https://smailancer.github.io/DEVLottery";
+  const origin=(location.protocol==="http:"||location.protocol==="https:")?location.origin:"https://devlottery.workproof.one";
   const badgeUrl=origin+"/badge/"+c.iso+".svg",linkUrl=origin+"/?a="+c.iso;
   $("badgeMdCode").textContent="[![DEV Lottery - "+c.en+" "+c.score+"/100]("+badgeUrl+")]("+linkUrl+")";
   $("copyBadgeMd").dataset.val=$("badgeMdCode").textContent;
@@ -208,7 +208,7 @@ function renderAll(){
   document.title=isAr?"DEV Lottery · جدار الإثبات في المستوى الصعب":"DEV Lottery · Hard Mode Hall of Proof & Builders Wall";
   $("shKicker").textContent=isAr?"جدار الإثبات في المستوى الصعب · بدون شرط Stripe":"HARD MODE HALL OF PROOF · NO STRIPE REQUIRED";
   $("shH1").textContent=isAr?"وُلد في المستوى الصعب. وأطلق منتجه رغم ذلك.":"Built on Hard Mode. Shipped anyway.";
-  $("shIntro").textContent=isAr?"معظم المنصات تحتفي بمن بدؤوا في الوضع السهل. هنا، تجاوز القيود الحقيقية هو وسام الجدارة — ببيانات جواز سفر موثّقة وبلا مضاعفات اعتباطية.":"Most builder platforms celebrate Easy Mode launches. Here, shipping through real-world friction is the badge of honor — backed by passport data, zero arbitrary multipliers.";
+  $("shIntro").textContent=isAr?"معظم المنصات تحتفي بمن بدؤوا في الوضع السهل. هنا، تجاوز القيود الحقيقية هو وسام الجدارة، ببيانات جواز سفر موثّقة وبلا مضاعفات اعتباطية.":"Most builder platforms celebrate Easy Mode launches. Here, shipping through real-world friction is the badge of honor, backed by passport data, zero arbitrary multipliers.";
   const items=[["all",isAr?"الكل":"All"],["nightmare",isAr?"كابوس":"Nightmare"],["hard",isAr?"صعب":"Hard"],["normal",isAr?"عادي":"Normal"],["easy",isAr?"سهل":"Easy"],["ref",isAr?"مرجع الوضع السهل":"Easy Baseline"]];
   $("bFilters").innerHTML=items.map(([k,l])=>'<button type="button" data-bf="'+k+'" aria-pressed="'+(k===bFilter)+'">'+l+'</button>').join("");
   const opts=sortedOptions();
@@ -223,12 +223,12 @@ function renderAll(){
   $("bfHurdles").innerHTML=Object.entries(HURDLE_LABEL).map(([k,v])=>'<label class="hurdle-opt"><input type="checkbox" value="'+k+'"'+(checkedHurdles.has(k)?' checked':'')+'><span>'+(isAr?v.ar:v.en)+'</span></label>').join("");
 
   $("bFormTitle").textContent=isAr?"وثّق مشروعك في جدار الإثبات":"Add your ship to the Hall of Proof";
-  $("bFormSub").textContent=isAr?"لا يشترط Stripe ولا أرقام إيرادات خيالية — اذكر بلدك والعقبات التي تجاوزتها والحل الذي نجح معك.":"No Stripe required. Share your starting line, the friction you worked around, and what actually worked.";
+  $("bFormSub").textContent=isAr?"لا يشترط Stripe ولا أرقام إيرادات خيالية. اذكر بلدك والعقبات التي تجاوزتها والحل الذي نجح معك.":"No Stripe required. Share your starting line, the friction you worked around, and what actually worked.";
   $("bfNameLbl").textContent=isAr?"الاسم":"Your name";$("bfHandleLbl").textContent=isAr?"حساب X أو GitHub (اختياري)":"X / GitHub handle (optional)";
   $("bfCountryLbl").textContent=isAr?"الدولة":"Country";$("bfTagLbl").textContent=isAr?"التصنيف":"Topic";
   $("bfProjectLbl").textContent=isAr?"اسم المشروع":"Project name";$("bfUrlLbl").textContent=isAr?"رابط المشروع (اختياري)":"Project URL (optional)";
   $("bfNoteLbl").textContent=isAr?"قصتك أو الحل الذي تجاوزت به القيود":"What you shipped and how you worked around local friction";
-  $("bfNote").placeholder=isAr?"مثال: أطلقت أول SaaS من الجزائر بلا بطاقة دولية محلية واستقبلت أول 3 مشتركين عبر Paddle...":"e.g. Shipped my first SaaS from Algeria without Stripe or a local int'l card — landed first 3 users via Paddle...";
+  $("bfNote").placeholder=isAr?"مثال: أطلقت أول SaaS من الجزائر بلا بطاقة دولية محلية واستقبلت أول 3 مشتركين عبر Paddle...":"e.g. Shipped my first SaaS from Algeria without Stripe or a local int'l card, landed first 3 users via Paddle...";
   $("bfSubmit").textContent=isAr?"انشر في جدار الإثبات":"Publish to Hall of Proof";
 
   $("badgeTitle").textContent=isAr?"ضمّن شارة «Shipping from Mode» في GitHub":"Embed your live «Shipping from Mode» SVG badge";

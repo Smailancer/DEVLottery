@@ -553,8 +553,8 @@ function mountChrome(activePage, onLangChange){
   const ftEl=$("appFooter");
   if(ftEl){
     ftEl.innerHTML='<footer class="band"><div class="wrap note">'
-      +'<p style="margin:0 0 6px">'+(isAr?'DEV Lottery v3 · كل رقم له مصدر · تحية لكل من يبني من المستوى الصعب 🫡 · ':'DEV Lottery v3 · Every number has a source · Respect to everyone shipping on Hard Mode 🫡 · ')+'<a href="https://github.com/Smailancer/DEVLottery">'+(isAr?'الكود على GitHub':'Code on GitHub')+'</a></p>'
-      +'<p style="margin:0">'+(isAr?'لا علاقة لهذا الموقع ببرنامج تأشيرة التنوع الأمريكي (DV Lottery)، ولا يقدّم أي خدمة تأشيرات.':'Not affiliated with the U.S. Diversity Visa (DV) program. This site offers no visa services.')+'</p>'
+      +'<p style="margin:0 0 6px">'+(isAr?'DEV Lottery v3 · كل رقم له مصدر · تحية لكل من يبني من المستوى الصعب 🫡':'DEV Lottery v3 · Every number has a source · Respect to everyone shipping on Hard Mode 🫡')+'</p>'
+      +'<p style="margin:0">'+(isAr?'لا علاقة لهذا الموقع ببرنامج تأشيرة التنوع الأمريكي (DV Lottery)، ولا يقدّم أي خدمة تأشيرات.':'Not affiliated with the U.S. Diversity Visa (DV Lottery) program. This site offers no visa services.')+'</p>'
       +'</div></footer>';
   }
 }
@@ -589,7 +589,7 @@ function stepEval(stepIdx,c){
   }
   if(stepIdx===1){
     if(c.earn===100)return {cls:"q-ok",badge:isAr?"مباشر":"DIRECT",txt:isAr?"حساب Stripe مباشر في بلدك (stripe.com/global).":"Direct Stripe account in your country (stripe.com/global)."};
-    if(c.earn===75)return {cls:"q-warn",badge:isAr?"وصول مقيّد":"RESTRICTED",txt:isAr?cnote(c)+" — قيود تحويل عملة أو دعوات خاصة للشركات.":"Invite-only or local gateway ("+cnote(c)+") with FX friction."};
+    if(c.earn===75)return {cls:"q-warn",badge:isAr?"وصول مقيّد":"RESTRICTED",txt:isAr?cnote(c)+": قيود تحويل عملة أو دعوات خاصة للشركات.":"Invite-only or local gateway ("+cnote(c)+") with FX friction."};
     if(c.earn===60)return {cls:"q-warn",badge:isAr?"التفاف مطلوب":"WORKAROUND",txt:isAr?"لا يوجد Stripe. تعتمد على "+cnote(c)+" أو Stripe Atlas (500$).":"No Stripe. Rely on "+cnote(c)+" or Stripe Atlas ($500)."};
     if(c.earn===30)return {cls:"q-fail",badge:isAr?"Stripe محظور":"STRIPE BLOCKED",txt:isAr?"تحتاج Paddle فقط أو شركة أمريكية عبر Stripe Atlas (500$ ثم 100$/سنة).":"Paddle only, or a US company via Stripe Atlas ($500, then $100/yr)."};
     return {cls:"q-fail",badge:isAr?"محظور كلياً":"FULLY BLOCKED",txt:isAr?"العقوبات تغلق بوابات الدفع العالمية بالكامل.":"Sanctions block Stripe, PayPal & global payment rails."};
@@ -606,9 +606,12 @@ function stepEval(stepIdx,c){
   if(c.usVisa==="home")return {cls:"q-ok",badge:isAr?"رحلة داخلية":"DOMESTIC",txt:isAr?"لا حاجة لأي تأشيرة لحضور YC أو مؤتمرات سان فرانسيسكو.":"No visa needed for YC or San Francisco tech events."};
   if(c.usVisa==="exempt")return {cls:"q-ok",badge:isAr?"معفى":"VISA-EXEMPT",txt:isAr?"لا تأشيرة ولا ESTA.":"No visa, no ESTA needed."};
   if(c.usVisa==="esta")return {cls:"q-ok",badge:"ESTA",txt:isAr?"تصريح إلكتروني أونلاين بـ 40.62$ (منذ أكتوبر 2026)، بلا سفارة.":"Online ESTA, $40.62 (since Oct 2026). No embassy visit."};
+  // Passports on the State Dept visa-bond list (travel.state.gov, Final Rule of Aug 3, 2026): $10k, $15k or $20k refundable bond
+  if(US_VISA_BOND.has(c.iso))return {cls:"q-fail",badge:isAr?"سفارة + ضمان مالي":"EMBASSY + BOND",txt:isAr?"تأشيرة B1/B2 برسوم 185$ (+ حتى 250$ رسم النزاهة)، ثم ضمان مالي مسترد من 10,000$ إلى 20,000$ (غالباً 15,000$) يحدده القنصل.":"US B1/B2 visa ($185, + up to $250 integrity fee), then a refundable bond of $10,000 to $20,000 (usually $15,000) set by the consul."};
   return {cls:"q-fail",badge:isAr?"انتظار السفارة":"EMBASSY QUEUE",txt:isAr?"تأشيرة B1/B2 برسوم 185$ غير مستردة (+ حتى 250$ رسم النزاهة) + أشهر انتظار ومخاطر رفض.":"US B1/B2 visa ($185 non-refundable, + up to $250 integrity fee) + months wait & refusal risk."};
 }
 
+const US_VISA_BOND=new Set(["DZA","NGA","BGD","ETH","TUN","VEN"]);
 function dlBlob(blob,name){if(!blob)return;const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function setHome(iso){home=by[iso]?iso:"";try{localStorage.setItem("devlottery-home",home)}catch{}}
 function getHome(){return home}
