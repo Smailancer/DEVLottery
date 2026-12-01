@@ -1,5 +1,11 @@
 <p align="center"><img src="assets/logo-readme.svg" alt="DEV Lottery" width="420"></p>
 
+<p align="center">
+  <a href="https://devlottery.workproof.one/?a=DZA">
+    <img src="badges/DZA.svg" alt="DEV Lottery · Shipping from Hard Mode · DZA 33/100">
+  </a>
+</p>
+
 # DEV Lottery (v3)
 
 **Same hustle. Different spawn point.**
@@ -44,5 +50,5 @@ node server.js             # full stack on http://localhost:3000
 Every country has a static SVG badge in [`badges/`](badges/), generated from the same data as the site (`node scripts/build-badges.js`). CI fails if the committed badges are out of date. Embed yours without any server:
 
 ```markdown
-![DEV Lottery · Algeria](https://raw.githubusercontent.com/Smailancer/DEVLottery/main/badges/DZA.svg)
+[![DEV Lottery · Algeria](https://raw.githubusercontent.com/Smailancer/DEVLottery/main/badges/DZA.svg)](https://devlottery.workproof.one/?a=DZA)
 ```
