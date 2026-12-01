@@ -71,8 +71,10 @@ const MIME = {
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
-function hashVoter(ip) {
-  return crypto.createHash("sha256").update(ip + "|" + VOTE_SALT).digest("hex").slice(0, 24);
+function hashVoter(req) {
+  const vid = String(req.headers["x-voter-id"] || "").trim().slice(0, 64);
+  const key = /^[a-zA-Z0-9_-]{8,64}$/.test(vid) ? "vid:" + vid : "ip:" + getIp(req);
+  return crypto.createHash("sha256").update(key + "|" + VOTE_SALT).digest("hex").slice(0, 24);
 }
 function safeAdminCheck(req) {
   if (!ADMIN_TOKEN) return false;
@@ -295,7 +297,7 @@ function serveStatic(req, res, urlPath) {
 const server = http.createServer((req, res) => {
   res.setHeader("Access-Control-Allow-Origin", ORIGIN);
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Voter-Id");
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
 
@@ -329,7 +331,7 @@ const server = http.createServer((req, res) => {
       if (urlPath.endsWith("/salute")) {
         if (used + 1 > MAX_HITS_PER_MIN) return sendJson(res, 429, { error: "slow down" });
         hits.set(ip, used + 1);
-        return sendJson(res, 200, store.toggleSalute(hashVoter(ip), parsed.delta === -1 ? -1 : 1));
+        return sendJson(res, 200, store.toggleSalute(hashVoter(req), parsed.delta === -1 ? -1 : 1));
       }
       let n = parseInt(parsed.n, 10);
       if (!Number.isFinite(n) || n < 1) n = 1;
@@ -370,7 +372,7 @@ const server = http.createServer((req, res) => {
     return readBody(req, 128, (err, body) => {
       if (err) return sendJson(res, 413, { error: "payload too large" });
       let parsed = {}; try { parsed = JSON.parse(body); } catch {}
-      const votes = store.voteBuilder(vm[1], hashVoter(ip), parsed.delta === -1 ? -1 : 1);
+      const votes = store.voteBuilder(vm[1], hashVoter(req), parsed.delta === -1 ? -1 : 1);
       if (votes === null) return sendJson(res, 404, { error: "builder not found" });
       return sendJson(res, 200, { id: vm[1], votes });
     });

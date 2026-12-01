@@ -2,8 +2,9 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#F0EDE5;--card:#1D1D1B;--mute:#B3AEA3;--line:#F0EDE5;--green:#4ADE80;--track:#2C2B28;--hard-bg:#2B2924;--hard-fg:#F0EDE5;--map-land:#262522;--map-sea:#171715;--map-grid:#2D2C28}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#F0EDE5;--card:#1D1D1B;--mute:#B3AEA3;--line:#F0EDE5;--green:#4ADE80;--track:#2C2B28;--hard-bg:#2B2924;--hard-fg:#F0EDE5;--map-land:#262522;--map-sea:#171715;--map-grid:#2D2C28}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
-html{scroll-padding-top:76px}
+html{scroll-padding-top:76px;overflow-x:clip;max-width:100%;overscroll-behavior-x:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;max-width:100%;width:100%;overscroll-behavior-x:none}
+section,nav,footer,.ticker,.wrap{max-width:100%}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .band{padding:clamp(24px,3.6vw,52px) max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
@@ -163,7 +164,8 @@ html[dir=rtl] .t-name{font-family:Lalezar,sans-serif;font-weight:400;font-size:c
 .del-btn{min-height:28px;padding:0 8px;font-size:12px;border:1px solid var(--red);color:var(--red)}
 .del-btn:hover{background:var(--red);color:#fff}
 .badge-preview{padding:14px;border:2px dashed var(--line);background:var(--bg);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.badge-code{font-family:"IBM Plex Mono",monospace;font-size:12px;background:var(--bg);border:1px solid var(--line);padding:10px 12px;overflow-x:auto;white-space:nowrap;direction:ltr;text-align:left;user-select:all}
+.badge-code{font-family:"IBM Plex Mono",monospace;font-size:12px;background:var(--bg);border:1px solid var(--line);padding:10px 12px;overflow-x:auto;white-space:nowrap;direction:ltr;text-align:left;user-select:all;max-width:100%;width:100%}
+.b-card,.box,.ticket,.map-card,.q-quote,.p-card,.hub-card{max-width:100%;overflow-wrap:break-word}
 .b-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .b-fields label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
 .b-fields .full{grid-column:1/-1}

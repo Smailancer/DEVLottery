@@ -229,7 +229,10 @@ function updateRespectUI(){
 if(API_BASE)fetch(API_BASE+"/count").then(r=>r.ok?r.json():null).then(j=>{if(j&&Number.isFinite(j.salutes)){gSalutes=j.salutes;updateRespectUI()}}).catch(()=>{});
 $("respectBtn").addEventListener("click",()=>{
   respected=!respected;try{localStorage.setItem("devlottery-respect",respected?"1":"0")}catch{}
-  if(API_BASE)fetch(API_BASE+"/salute",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({delta:respected?1:-1})}).then(r=>r.ok?r.json():null).then(j=>{if(j){gSalutes=j.salutes;updateRespectUI()}}).catch(()=>{});
+  if(API_BASE){
+    let vid="";try{vid=localStorage.getItem("devlottery-vid")||"";if(!vid){vid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10));localStorage.setItem("devlottery-vid",vid)}}catch{}
+    fetch(API_BASE+"/salute",{method:"POST",headers:{"Content-Type":"application/json","X-Voter-Id":vid},body:JSON.stringify({delta:respected?1:-1})}).then(r=>r.ok?r.json():null).then(j=>{if(j){gSalutes=j.salutes;updateRespectUI()}}).catch(()=>{});
+  }
   updateRespectUI();
 });
 
