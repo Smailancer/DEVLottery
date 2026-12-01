@@ -147,6 +147,13 @@ const LAND_POLYS=[
   return [rlo,Math.cos(rla),Math.sin(rla)];
 }));
 
+/* Real coastlines, borders and country shapes (Natural Earth 1:110m, assets/geo.js); hand-drawn polygons stay as fallback. */
+const GEO=window.DL_GEO||null;
+const unpackRing=a=>{const o=[];for(let i=0;i<a.length;i+=2){const la=a[i+1]/10*DEG;o.push([a[i]/10*DEG,Math.cos(la),Math.sin(la)])}return o};
+const GEO_LAND=GEO?GEO.land.map(p=>p.map(unpackRing)):LAND_POLYS.map(r=>[r]);
+const GEO_BORDERS=GEO?GEO.borders.map(unpackRing):[];
+const GEO_CTRY=GEO?Object.fromEntries(Object.entries(GEO.countries).map(([k,v])=>[k,v.map(p=>p.map(unpackRing))])):{};
+
 function geoTo3D(lon,lat){
   const la=lat*DEG,lo=lon*DEG;
   return [Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)];
@@ -323,21 +330,45 @@ function renderWorldMap(container, opts){
       g.stroke();
     }
 
-    // 3D Landmasses with smooth horizon clamping
-    g.fillStyle=col.land;g.strokeStyle=col.landStroke;g.lineWidth=1;g.lineJoin="round";
-    for(const poly of LAND_POLYS){
-      let anyVis=false;
-      const pts=new Array(poly.length);
-      for(let i=0;i<poly.length;i++){
-        const [rlo,cL,sL]=poly[i];
+    // 3D Landmasses with smooth horizon clamping (rings with holes, even-odd fill)
+    const ringPath=(ring)=>{
+      let vis=false;
+      for(let i=0;i<ring.length;i++){
+        const [rlo,cL,sL]=ring[i];
         const [px,py,pz]=project3D(rlo,cL,sL,rotLo,cRla,sRla);
-        if(pz>0){anyVis=true;pts[i]=[cx+px*R,cy+py*R]}
-        else{const len=Math.hypot(px,py)||1;pts[i]=[cx+(px/len)*R,cy+(py/len)*R]}
+        let x,y;
+        if(pz>0){vis=true;x=cx+px*R;y=cy+py*R}else{const len=Math.hypot(px,py)||1;x=cx+(px/len)*R;y=cy+(py/len)*R}
+        if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
       }
-      if(!anyVis)continue;
-      g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
-      for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);
-      g.closePath();g.fill();g.stroke();
+      g.closePath();return vis;
+    };
+    const strokeVisible=(line,closed)=>{
+      let pen=false;g.beginPath();
+      const n=line.length+(closed?1:0);
+      for(let k=0;k<n;k++){
+        const [rlo,cL,sL]=line[k%line.length];
+        const [px,py,pz]=project3D(rlo,cL,sL,rotLo,cRla,sRla);
+        if(pz>=0){const x=cx+px*R,y=cy+py*R;if(!pen){g.moveTo(x,y);pen=true}else g.lineTo(x,y)}else pen=false;
+      }
+      g.stroke();
+    };
+    g.fillStyle=col.land;g.strokeStyle=col.landStroke;g.lineWidth=1;g.lineJoin="round";
+    for(const poly of GEO_LAND){
+      g.beginPath();let vis=false;
+      for(const ring of poly)if(ringPath(ring))vis=true;
+      if(vis){g.fill("evenodd");g.stroke()}
+    }
+    // Country borders
+    g.save();g.strokeStyle=col.landStroke;g.globalAlpha=.55;g.lineWidth=.7;
+    for(const line of GEO_BORDERS)strokeVisible(line,false);
+    g.restore();
+    // Landed country: tier tint + gold outline (hidden while the spawn spin is running)
+    const hiC=by[st.activeIso],hiShape=GEO_CTRY[st.activeIso];
+    if(hiC&&hiShape&&!(st.anim&&st.anim.spinning)){
+      g.save();g.globalAlpha=.5;g.fillStyle=hiC.tierColor;
+      for(const poly of hiShape){g.beginPath();let vis=false;for(const ring of poly)if(ringPath(ring))vis=true;if(vis)g.fill("evenodd")}
+      g.restore();
+      for(const [w,c] of [[4,col.rim],[2,"#F2C230"]]){g.save();g.lineWidth=w;g.strokeStyle=c;g.lineJoin="round";for(const poly of hiShape)for(const ring of poly)strokeVisible(ring,true);g.restore()}
     }
 
     // Subtle 3D atmospheric limb shading inside sphere
