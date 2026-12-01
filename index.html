@@ -202,7 +202,7 @@ function selectCountry(iso,animate){
   $("toEscape").href=pageUrl("/escape",{a:c.iso,b:ref.iso,lang:getLang()});
   $("share").href="https://x.com/intent/post?text="+encodeURIComponent(shareText(c,ref,lastEscapeN));
   $("copyImg").hidden=!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
-  renderWorldMap($("worldMap"),{activeIso:c.iso,compareIso:ref.iso,onSelect:id=>{lastEscapeN=0;renderEscape();selectCountry(id,true)}});
+  renderWorldMap($("worldMap"),{activeIso:c.iso,compareIso:ref.iso,fly:!!animate,onSelect:id=>{lastEscapeN=0;renderEscape();selectCountry(id,true)}});
   if(animate){
     for(const el of [$("tBody"),$("tTierBox")]){el.classList.remove("land","slam");void el.offsetWidth}
     $("tBody").classList.add("land");$("tTierBox").classList.add("slam");
@@ -225,21 +225,29 @@ function renderRollSummary(){
     :(easy===0?'<b class="num">'+rolls+'</b> spins so far — <b class="num">0</b> landed on «Easy».':'Out of <b class="num">'+rolls+'</b> spins, <b class="num">'+easy+'</b> landed on «Easy» (<span class="num">'+rate+'%</span>).');
 }
 
-function spinAnim(ms,done){
+function spinAnim(targetIso,ms,turns,done){
+  const globe=renderWorldMap($("worldMap"),{activeIso:targetIso,compareIso:refFor(by[targetIso]).iso,fly:false});
   if(still){done();return}
-  const t0=performance.now();
+  $("tStamp").hidden=true;
+  for(const id of ["tTier","tScore","tEarn","tHours","tVisa"])$(id).textContent="—";
+  $("tTierBox").className="t-tier-box";
+  $("tOdds").textContent=getLang()==="ar"?"الكرة تدور…":"Spinning the globe…";
+  let stopped=false;
   const tick=()=>{
+    if(stopped)return;
     const p=pickBirth();
     $("tName").textContent=p.flag+" "+cname(p);
     $("tNo").textContent=String(Math.floor(Math.random()*WORLD)).padStart(9,"0");
-    if(performance.now()-t0<ms)setTimeout(tick,70);else done();
+    setTimeout(tick,75);
   };
   tick();
+  globe.spinTo(targetIso,ms,turns,()=>{stopped=true;done()});
 }
 $("spin").addEventListener("click",()=>{
   if(busy)return;busy=true;lastEscapeN=0;renderEscape();
-  spinAnim(800,()=>{
-    const c=pickBirth();rolls++;if(c.tierKey==="easy")easy++;
+  const c=pickBirth();
+  spinAnim(c.iso,1500,2,()=>{
+    rolls++;if(c.tierKey==="easy")easy++;
     $("tNo").textContent=String(Math.floor(Math.random()*WORLD)).padStart(9,"0");
     selectCountry(c.iso,true);renderRollSummary();addGlobal(1);busy=false;
   });
@@ -248,7 +256,8 @@ $("chGo").addEventListener("click",()=>{$("challenge").hidden=true;$("untilEasy"
 $("untilEasy").addEventListener("click",()=>{
   if(busy)return;busy=true;lastEscapeN=0;renderEscape();
   let n=0,c;do{c=pickBirth();n++}while(c.tierKey!=="easy");
-  spinAnim(Math.min(500+n*95,2400),()=>{
+  const ms=Math.min(1300+n*110,2800),turns=Math.min(2+Math.floor(n/3),4);
+  spinAnim(c.iso,ms,turns,()=>{
     rolls+=n;easy++;lastEscapeN=n;
     $("tNo").textContent=String(Math.floor(Math.random()*WORLD)).padStart(9,"0");
     selectCountry(c.iso,true);renderEscape();renderRollSummary();addGlobal(n);busy=false;
@@ -327,7 +336,7 @@ function renderAll(){
   $("mapLegend").innerHTML=TIERS.map(t=>'<span><i class="dot" style="background:'+t.color+'"></i>'+(isAr?t.ar:t.en)+'</span>').join("");
   $("spin").textContent=isAr?"أعد ولادتي عشوائياً 🎲":"Respawn Randomly 🎲";
   $("untilEasy").textContent=isAr?"اسحب حتى «سهل»":"Spin until «Easy»";
-  $("mapHint").textContent=isAr?"انقر على أي نقطة على الخريطة لمعاينتها":"Click any pin on the map to inspect";
+  $("mapHint").textContent=isAr?"اسحب الكرة الأرضية لتدويرها أو انقر على أي دولة":"Drag the 3D globe to rotate or click any pin";
   $("ticketBrand").textContent=isAr?"جواز البداية":"SPAWN PASSPORT";
   $("ticketNoLbl").textContent=isAr?"تذكرة #":"Ticket #";
   $("rowEarn").textContent=isAr?"الكسب":"EARN";$("rowBuy").textContent=isAr?"الشراء":"BUY";$("rowMove").textContent=isAr?"التنقل":"MOVE";

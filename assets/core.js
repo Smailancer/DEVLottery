@@ -100,7 +100,21 @@ function currentTheme(){return root.dataset.theme||(matchMedia("(prefers-color-s
 function applyTheme(t){root.dataset.theme=t;const b=$("themeBtn");if(b)b.textContent=t==="dark"?"☀":"☾"}
 try{const sv=localStorage.getItem("devlottery-theme");if(sv==="light"||sv==="dark")root.dataset.theme=sv}catch{}
 
-/* Equirectangular World Map Engine (accurate simplified landmasses in lon/lat) */
+/* Interactive 3D Orthographic Globe Engine (Canvas 2D, 60fps, zero dependencies) */
+const DEG=Math.PI/180;
+function subdividePoly(pts,maxDeg){
+  const out=[];
+  for(let i=0;i<pts.length;i++){
+    const a=pts[i],b=pts[(i+1)%pts.length];
+    const d=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const steps=Math.max(1,Math.ceil(d/maxDeg));
+    for(let s=0;s<steps;s++){
+      const t=s/steps;
+      out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
+    }
+  }
+  return out;
+}
 const LAND_POLYS=[
   // North America
   [[-166,65],[-150,70],[-125,70],[-95,69],[-78,63],[-60,55],[-55,47],[-67,44],[-75,35],[-81,25],[-83,30],[-97,26],[-96,19],[-88,16],[-83,10],[-78,8],[-84,10],[-92,15],[-105,20],[-112,28],[-117,32],[-124,40],[-125,49],[-138,58],[-162,60]],
@@ -128,58 +142,330 @@ const LAND_POLYS=[
   [[114,-22],[122,-17],[131,-12],[136,-12],[142,-11],[149,-20],[153,-28],[150,-37],[140,-38],[132,-32],[122,-34],[115,-34],[113,-26]],
   // New Zealand
   [[167,-46],[174,-41],[178,-37],[174,-35],[172,-41],[166,-45]]
-];
-function proj(lon,lat){
-  return [+( (lon+180)/360*1000 ).toFixed(1), +( (78-lat)/136*460 ).toFixed(1)];
+].map(poly=>subdividePoly(poly,5).map(([lo,la])=>{
+  const rlo=lo*DEG,rla=la*DEG;
+  return [rlo,Math.cos(rla),Math.sin(rla)];
+}));
+
+function geoTo3D(lon,lat){
+  const la=lat*DEG,lo=lon*DEG;
+  return [Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)];
 }
-const LAND_PATHS=LAND_POLYS.map(poly=>"M"+poly.map(([lo,la])=>proj(lo,la).join(",")).join("L")+"Z");
+function vecToGeo(v){
+  const r=Math.hypot(v[0],v[1],v[2])||1;
+  return [Math.atan2(v[1],v[0])/DEG,Math.asin(Math.max(-1,Math.min(1,v[2]/r)))/DEG];
+}
+function project3D(rlo,cLa,sLa,rotLo,cRla,sRla){
+  const dl=rlo-rotLo,cDl=Math.cos(dl);
+  return [cLa*Math.sin(dl),-(cRla*sLa-sRla*cLa*cDl),sRla*sLa+cRla*cLa*cDl];
+}
+function shortestLonDelta(fromDeg,toDeg){
+  let d=((toDeg-fromDeg)%360+540)%360-180;
+  return d;
+}
 
 function renderWorldMap(container, opts){
-  const {activeIso,compareIso,arcIsos,onSelect}=opts||{};
-  let grid="";
-  for(const la of [60,30,0,-30]){const y=proj(0,la)[1];grid+='<line class="map-grid" x1="0" y1="'+y+'" x2="1000" y2="'+y+'"/>'}
-  for(const lo of [-120,-60,0,60,120]){const x=proj(lo,0)[0];grid+='<line class="map-grid" x1="'+x+'" y1="0" x2="'+x+'" y2="460"/>'}
-  const lands=LAND_PATHS.map(d=>'<path class="map-land" d="'+d+'"/>').join("");
-
-  let arcs="";
-  const a=by[activeIso];
-  const drawArc=(from,to,cls)=>{
-    if(!from||!to||from===to)return;
-    const [x1,y1]=proj(from.lon,from.lat),[x2,y2]=proj(to.lon,to.lat);
-    const dx=x2-x1,dy=y2-y1,dist=Math.hypot(dx,dy);
-    const mx=(x1+x2)/2,my=Math.max(18,(y1+y2)/2-Math.min(115,dist*0.28));
-    arcs+='<path class="map-arc '+(cls||"")+'" d="M'+x1+','+y1+' Q'+mx.toFixed(1)+','+my.toFixed(1)+' '+x2+','+y2+'"/>';
-  };
-  if(Array.isArray(arcIsos)){
-    for(const iso of arcIsos)drawArc(a,by[iso],"alt");
+  const o=opts||{};
+  if(container._globe){
+    container._globe.update(o);
+    return container._globe;
   }
-  if(compareIso&&by[compareIso])drawArc(a,by[compareIso],"");
 
-  const pins=C.map(c=>{
-    const [x,y]=proj(c.lon,c.lat);
-    const isAct=c.iso===activeIso,isCmp=c.iso===compareIso;
-    const r=isAct?7.5:(isCmp?6.5:5.2);
-    return '<g class="pin'+(isAct?" active":"")+'" data-iso="'+c.iso+'" tabindex="0" role="button" aria-label="'+esc(cname(c))+' '+c.score+'/100">'
-      +'<circle class="pulse" cx="'+x+'" cy="'+y+'" r="8"/>'
-      +'<circle class="core" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c.tierColor+'"/>'
-      +'</g>';
-  }).join("");
+  container.innerHTML='<canvas aria-label="Interactive 3D Spawn Globe"></canvas><div class="map-tip" hidden></div>';
+  const cv=container.querySelector("canvas"),g=cv.getContext("2d"),tip=container.querySelector(".map-tip");
 
-  container.innerHTML='<svg viewBox="0 0 1000 460" role="img" aria-label="World Spawn Difficulty Map">'
-    +grid+lands+arcs+pins+'</svg><div class="map-tip" hidden></div>';
-
-  const tip=container.querySelector(".map-tip");
-  const svg=container.querySelector("svg");
-  const showTip=(g)=>{
-    const c=by[g.dataset.iso];if(!c)return;
-    const [x,y]=proj(c.lon,c.lat);
-    tip.textContent=c.flag+" "+cname(c)+" · "+c.score+"/100 ("+ctier(c)+")";
-    tip.style.left=(x/10)+"%";tip.style.top=(y/4.6)+"%";tip.hidden=false;
+  const initC=by[o.activeIso]||by.DZA;
+  const st={
+    activeIso:o.activeIso||"DZA",
+    compareIso:o.compareIso||null,
+    arcIsos:o.arcIsos||null,
+    onSelect:o.onSelect||null,
+    lon:initC.lon,
+    lat:Math.max(-35,Math.min(48,initC.lat)),
+    velLon:0,velLat:0,
+    drag:false,moved:false,px:0,py:0,
+    anim:null,hoverIso:null,
+    w:600,h:400,cx:300,cy:200,R:165,
+    hitPins:[],raf:0,lastT:performance.now(),dashOff:0
   };
-  svg.addEventListener("pointerover",e=>{const g=e.target.closest(".pin");if(g)showTip(g)});
-  svg.addEventListener("pointerout",e=>{if(e.target.closest(".pin"))tip.hidden=true});
-  svg.addEventListener("click",e=>{const g=e.target.closest(".pin");if(g&&onSelect)onSelect(g.dataset.iso)});
-  svg.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const g=e.target.closest(".pin");if(g&&onSelect){e.preventDefault();onSelect(g.dataset.iso)}}});
+
+  function resize(){
+    const r=container.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    st.w=r.width;st.h=r.height;
+    cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+    g.setTransform(dpr,0,0,dpr,0,0);
+    st.cx=st.w/2;st.cy=st.h/2;
+    st.R=Math.max(96,Math.min(st.w,st.h)*0.435);
+  }
+  if(window.ResizeObserver)new ResizeObserver(resize).observe(container);
+  resize();
+
+  function flyTo(iso,ms,turns,onDone){
+    const c=by[iso];if(!c){if(onDone)onDone();return}
+    const targetLat=Math.max(-38,Math.min(48,c.lat));
+    if(still){
+      st.lon=c.lon;st.lat=targetLat;st.anim=null;st.velLon=0;st.velLat=0;
+      if(onDone)onDone();
+      return;
+    }
+    const dLon=shortestLonDelta(st.lon,c.lon)+(turns||0)*360;
+    st.velLon=0;st.velLat=0;
+    st.anim={
+      t0:performance.now(),ms:ms||650,
+      fromLon:st.lon,toLon:st.lon+dLon,
+      fromLat:st.lat,toLat:targetLat,
+      spinning:(turns||0)>0,
+      onDone:onDone||null
+    };
+  }
+
+  function themeCols(){
+    const dark=currentTheme()==="dark";
+    return dark
+      ?{sea1:"#282723",sea2:"#121210",land:"#36342E",landStroke:"#565349",grid:"rgba(240,237,229,0.12)",rim:"#F0EDE5",shadow:"rgba(0,0,0,0.55)",arcAlt:"rgba(240,237,229,0.45)",lblBg:"#F0EDE5",lblFg:"#111111"}
+      :{sea1:"#FAF8F1",sea2:"#E2DCCB",land:"#D5CEBC",landStroke:"#8B8473",grid:"rgba(17,17,17,0.10)",rim:"#111111",shadow:"rgba(17,17,17,0.16)",arcAlt:"rgba(17,17,17,0.42)",lblBg:"#111111",lblFg:"#FBF9F3"};
+  }
+
+  function drawArc3D(from,to,rotLo,cRla,sRla,color,dashed,lineW){
+    if(!from||!to||from===to)return;
+    const v1=geoTo3D(from.lon,from.lat),v2=geoTo3D(to.lon,to.lat);
+    const dot=Math.max(-1,Math.min(1,v1[0]*v2[0]+v1[1]*v2[1]+v1[2]*v2[2]));
+    const omega=Math.acos(dot);
+    if(omega<0.01)return;
+    const sinO=Math.sin(omega),steps=28,lift=Math.min(0.24,omega*0.13);
+    g.save();
+    g.strokeStyle=color;g.lineWidth=lineW;g.lineCap="round";
+    if(dashed){g.setLineDash([7,5]);g.lineDashOffset=-st.dashOff}
+    let penDown=false;
+    g.beginPath();
+    for(let i=0;i<=steps;i++){
+      const t=i/steps;
+      const a=Math.sin((1-t)*omega)/sinO,b=Math.sin(t*omega)/sinO;
+      const vx=a*v1[0]+b*v2[0],vy=a*v1[1]+b*v2[1],vz=a*v1[2]+b*v2[2];
+      const [lo,la]=vecToGeo([vx,vy,vz]);
+      const rla=la*DEG;
+      const [px,py,pz]=project3D(lo*DEG,Math.cos(rla),Math.sin(rla),rotLo,cRla,sRla);
+      const elev=1+lift*Math.sin(Math.PI*t);
+      if(pz>-0.06){
+        const sx=st.cx+px*st.R*elev,sy=st.cy+py*st.R*elev;
+        if(!penDown){g.moveTo(sx,sy);penDown=true}else g.lineTo(sx,sy);
+      }else penDown=false;
+    }
+    g.stroke();
+    g.restore();
+  }
+
+  function draw(now){
+    const dt=Math.min(50,now-st.lastT);
+    st.lastT=now;
+    st.dashOff=(st.dashOff+dt*0.025)%24;
+
+    if(st.anim){
+      const p=Math.min(1,(now-st.anim.t0)/st.anim.ms);
+      const ease=st.anim.spinning?(1-Math.pow(1-p,4)):(1-Math.pow(1-p,3));
+      st.lon=st.anim.fromLon+(st.anim.toLon-st.anim.fromLon)*ease;
+      st.lat=st.anim.fromLat+(st.anim.toLat-st.anim.fromLat)*ease;
+      if(p>=1){
+        const cb=st.anim.onDone;
+        st.lon=((st.lon%360)+540)%360-180;
+        st.anim=null;
+        if(cb)cb();
+      }
+    }else if(!st.drag){
+      if(Math.abs(st.velLon)>0.01||Math.abs(st.velLat)>0.01){
+        st.lon+=st.velLon;st.lat=Math.max(-55,Math.min(60,st.lat+st.velLat));
+        st.velLon*=0.92;st.velLat*=0.92;
+      }else if(!still&&!st.hoverIso){
+        st.lon+=dt*0.0045;
+      }
+    }
+
+    const col=themeCols(),{cx,cy,R,w,h}=st;
+    const rotLo=st.lon*DEG,rotLa=st.lat*DEG,cRla=Math.cos(rotLa),sRla=Math.sin(rotLa);
+    g.clearRect(0,0,w,h);
+
+    // Soft grounding ellipse shadow
+    g.save();
+    g.fillStyle=col.shadow;
+    g.beginPath();g.ellipse(cx+4,cy+R*0.97,R*0.76,R*0.13,0,0,Math.PI*2);g.fill();
+    g.restore();
+
+    // Ocean 3D sphere
+    const ocean=g.createRadialGradient(cx-R*0.32,cy-R*0.32,R*0.1,cx,cy,R);
+    ocean.addColorStop(0,col.sea1);ocean.addColorStop(1,col.sea2);
+    g.fillStyle=ocean;
+    g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.fill();
+
+    // Clip interior of sphere for graticule & landmasses
+    g.save();
+    g.beginPath();g.arc(cx,cy,R-0.5,0,Math.PI*2);g.clip();
+
+    // 3D Graticule
+    g.strokeStyle=col.grid;g.lineWidth=0.9;
+    for(let la=-60;la<=60;la+=30){
+      const rla=la*DEG,cL=Math.cos(rla),sL=Math.sin(rla);
+      let pen=false;g.beginPath();
+      for(let lo=-180;lo<=180;lo+=8){
+        const [px,py,pz]=project3D(lo*DEG,cL,sL,rotLo,cRla,sRla);
+        if(pz>=0){const sx=cx+px*R,sy=cy+py*R;if(!pen){g.moveTo(sx,sy);pen=true}else g.lineTo(sx,sy)}else pen=false;
+      }
+      g.stroke();
+    }
+    for(let lo=-180;lo<180;lo+=30){
+      const rlo=lo*DEG;let pen=false;g.beginPath();
+      for(let la=-80;la<=80;la+=8){
+        const rla=la*DEG;
+        const [px,py,pz]=project3D(rlo,Math.cos(rla),Math.sin(rla),rotLo,cRla,sRla);
+        if(pz>=0){const sx=cx+px*R,sy=cy+py*R;if(!pen){g.moveTo(sx,sy);pen=true}else g.lineTo(sx,sy)}else pen=false;
+      }
+      g.stroke();
+    }
+
+    // 3D Landmasses with smooth horizon clamping
+    g.fillStyle=col.land;g.strokeStyle=col.landStroke;g.lineWidth=1;g.lineJoin="round";
+    for(const poly of LAND_POLYS){
+      let anyVis=false;
+      const pts=new Array(poly.length);
+      for(let i=0;i<poly.length;i++){
+        const [rlo,cL,sL]=poly[i];
+        const [px,py,pz]=project3D(rlo,cL,sL,rotLo,cRla,sRla);
+        if(pz>0){anyVis=true;pts[i]=[cx+px*R,cy+py*R]}
+        else{const len=Math.hypot(px,py)||1;pts[i]=[cx+(px/len)*R,cy+(py/len)*R]}
+      }
+      if(!anyVis)continue;
+      g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
+      for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);
+      g.closePath();g.fill();g.stroke();
+    }
+
+    // Subtle 3D atmospheric limb shading inside sphere
+    const limb=g.createRadialGradient(cx-R*0.25,cy-R*0.25,R*0.62,cx,cy,R);
+    limb.addColorStop(0,"rgba(0,0,0,0)");limb.addColorStop(1,"rgba(0,0,0,0.13)");
+    g.fillStyle=limb;g.fillRect(cx-R,cy-R,R*2,R*2);
+    g.restore();
+
+    // Crisp outer Neo-Brutalist globe rim
+    g.strokeStyle=col.rim;g.lineWidth=2.5;
+    g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.stroke();
+
+    // 3D Flight Arcs (lifted slightly above sphere!)
+    const actC=by[st.activeIso];
+    if(Array.isArray(st.arcIsos)){
+      for(const iso of st.arcIsos)drawArc3D(actC,by[iso],rotLo,cRla,sRla,col.arcAlt,false,1.6);
+    }
+    if(st.compareIso&&by[st.compareIso]&&!st.anim?.spinning){
+      drawArc3D(actC,by[st.compareIso],rotLo,cRla,sRla,"#F2C230",true,2.8);
+    }
+
+    // 3D Country Pins (depth-sorted back-to-front)
+    const visPins=[];
+    for(const c of C){
+      const rla=c.lat*DEG;
+      const [px,py,pz]=project3D(c.lon*DEG,Math.cos(rla),Math.sin(rla),rotLo,cRla,sRla);
+      if(pz>0.04)visPins.push({c,sx:cx+px*R,sy:cy+py*R,z:pz});
+    }
+    visPins.sort((a,b)=>a.z-b.z);
+    st.hitPins=visPins;
+
+    const pulseT=(now%1500)/1500;
+    for(const p of visPins){
+      const isAct=p.c.iso===st.activeIso&&!st.anim?.spinning;
+      const isCmp=p.c.iso===st.compareIso;
+      const isHov=p.c.iso===st.hoverIso;
+      const alpha=Math.min(1,(p.z-0.04)/0.22);
+      const rad=(isAct?7.5:(isHov?7:(isCmp?6.4:5)))*(0.8+0.25*p.z);
+      g.save();g.globalAlpha=alpha;
+      if(isAct){
+        g.strokeStyle="#F2C230";g.lineWidth=2.2;g.globalAlpha=(1-pulseT)*0.95*alpha;
+        g.beginPath();g.arc(p.sx,p.sy,rad+pulseT*18,0,Math.PI*2);g.stroke();
+        g.globalAlpha=alpha;
+      }
+      g.fillStyle=p.c.tierColor;g.strokeStyle="#111111";g.lineWidth=isAct||isHov?2.4:1.5;
+      g.beginPath();g.arc(p.sx,p.sy,rad,0,Math.PI*2);g.fill();g.stroke();
+      g.restore();
+
+      if(isAct&&p.z>0.2){
+        const tag=p.c.flag+" "+cname(p.c)+" · "+p.c.score;
+        g.save();
+        g.font='700 12px "IBM Plex Sans Arabic",system-ui,sans-serif';
+        const tw=g.measureText(tag).width+16,th=24;
+        const bx=Math.max(8,Math.min(w-tw-8,p.sx-tw/2));
+        const byY=Math.max(8,p.sy-rad-th-8);
+        g.fillStyle=col.lblBg;g.fillRect(bx,byY,tw,th);
+        g.strokeStyle="#F2C230";g.lineWidth=2;g.strokeRect(bx,byY,tw,th);
+        g.fillStyle=col.lblFg;g.textAlign="center";g.textBaseline="middle";g.direction=lang==="ar"?"rtl":"ltr";
+        g.fillText(tag,bx+tw/2,byY+th/2+0.5);
+        g.restore();
+      }
+    }
+
+    st.raf=requestAnimationFrame(draw);
+  }
+
+  function findPin(clientX,clientY){
+    const r=cv.getBoundingClientRect(),x=clientX-r.left,y=clientY-r.top;
+    let best=null,bestD=18;
+    for(let i=st.hitPins.length-1;i>=0;i--){
+      const p=st.hitPins[i],d=Math.hypot(p.sx-x,p.sy-y);
+      if(d<bestD){bestD=d;best=p}
+    }
+    return best;
+  }
+
+  cv.addEventListener("pointerdown",e=>{
+    if(st.anim?.spinning)return;
+    st.drag=true;st.moved=false;st.anim=null;st.velLon=0;st.velLat=0;
+    st.px=e.clientX;st.py=e.clientY;
+    container.classList.add("dragging");
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener("pointermove",e=>{
+    if(st.drag){
+      const dx=e.clientX-st.px,dy=e.clientY-st.py;
+      if(Math.hypot(dx,dy)>3)st.moved=true;
+      const sens=135/st.R;
+      st.lon-=dx*sens;st.lat=Math.max(-55,Math.min(60,st.lat+dy*sens));
+      st.velLon=-dx*sens*0.45;st.velLat=dy*sens*0.45;
+      st.px=e.clientX;st.py=e.clientY;
+      tip.hidden=true;return;
+    }
+    const hit=findPin(e.clientX,e.clientY);
+    if(hit){
+      st.hoverIso=hit.c.iso;cv.style.cursor="pointer";
+      tip.textContent=hit.c.flag+" "+cname(hit.c)+" · "+hit.c.score+"/100 ("+ctier(hit.c)+")";
+      tip.style.left=hit.sx+"px";tip.style.top=hit.sy+"px";tip.hidden=false;
+    }else{st.hoverIso=null;cv.style.cursor="";tip.hidden=true}
+  });
+  const endDrag=e=>{
+    if(!st.drag)return;
+    st.drag=false;container.classList.remove("dragging");
+    if(!st.moved){
+      const hit=findPin(e.clientX,e.clientY);
+      if(hit&&st.onSelect)st.onSelect(hit.c.iso);
+    }
+  };
+  cv.addEventListener("pointerup",endDrag);
+  cv.addEventListener("pointercancel",()=>{st.drag=false;container.classList.remove("dragging")});
+  cv.addEventListener("pointerleave",()=>{st.hoverIso=null;tip.hidden=true});
+
+  const api={
+    update(next){
+      if("activeIso" in next)st.activeIso=next.activeIso;
+      if("compareIso" in next)st.compareIso=next.compareIso;
+      if("arcIsos" in next)st.arcIsos=next.arcIsos;
+      if("onSelect" in next)st.onSelect=next.onSelect;
+      if(next.fly!==false&&next.activeIso&&!st.anim?.spinning)flyTo(next.activeIso,580,0);
+    },
+    spinTo(targetIso,ms,turns,onDone){
+      st.activeIso=targetIso;
+      flyTo(targetIso,ms||1600,turns||2,onDone);
+    }
+  };
+  container._globe=api;
+  st.raf=requestAnimationFrame(draw);
+  return api;
 }
 
 /* Shared Navigation, Ticker & Footer Chrome */
