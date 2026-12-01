@@ -553,7 +553,7 @@ function mountChrome(activePage, onLangChange){
   const ftEl=$("appFooter");
   if(ftEl){
     ftEl.innerHTML='<footer class="band"><div class="wrap note">'
-      +'<p style="margin:0 0 6px">'+(isAr?'DEV Lottery v3 · كل رقم له مصدر · تحية لكل من يبني من المستوى الصعب 🫡':'DEV Lottery v3 · Every number has a source · Respect to everyone shipping on Hard Mode 🫡')+'</p>'
+      +'<p style="margin:0 0 6px">'+(isAr?'DEV Lottery v3 · كل رقم له مصدر · تحية لكل من يبني من المستوى الصعب':'DEV Lottery v3 · Every number has a source · Respect to everyone shipping on Hard Mode')+'</p>'
       +'<p style="margin:0">'+(isAr?'لا علاقة لهذا الموقع ببرنامج تأشيرة التنوع الأمريكي (DV Lottery)، ولا يقدّم أي خدمة تأشيرات.':'Not affiliated with the U.S. Diversity Visa (DV Lottery) program. This site offers no visa services.')+'</p>'
       +'</div></footer>';
   }

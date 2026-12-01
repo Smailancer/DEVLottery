@@ -361,7 +361,7 @@ function renderAll(){
   const keepPA=$("pA").value||(by[qA]?qA:(getHome()||"DZA")),keepPB=$("pB").value||(by[qB]?qB:(keepPA==="NLD"?"DZA":"NLD"));
   $("pA").innerHTML=opts;$("pB").innerHTML=opts;$("pA").value=keepPA;$("pB").value=keepPB;
   $("mapLegend").innerHTML=TIERS.map(t=>'<span><i class="dot" style="background:'+t.color+'"></i>'+(isAr?t.ar:t.en)+'</span>').join("");
-  $("spin").textContent=isAr?"أعد ولادتي عشوائياً 🎲":"Respawn Randomly 🎲";
+  $("spin").textContent=isAr?"أعد ولادتي عشوائياً ":"Respawn Randomly ";
   $("untilEasy").textContent=isAr?"اسحب حتى «سهل»":"Spin until «Easy»";
   $("mapHint").textContent=isAr?"اسحب الكرة الأرضية لتدويرها أو انقر على أي دولة":"Drag the 3D globe to rotate or click any pin";
   $("ticketBrand").textContent=isAr?"جواز البداية":"SPAWN PASSPORT";
@@ -381,9 +381,9 @@ function renderAll(){
 
   /* 3 Clear Bridge Cards to the focused pages */
   $("hubGrid").innerHTML=[
-    [pageUrl("/escape",{a:cur.iso,lang:getLang()}),isAr?"✈️ مخطّط الخروج والبدائل":"✈️ Escape Route Planner",isAr?"اكتشف محطات بناء سهلة خارج أمريكا وأوروبا الغربية، واختبر خطة الانطلاق من الصفر (أدوات AI + Stripe + التنقّل).":"Map Easy Mode launchpads beyond the US & Western Europe, and run the 4-step Start-From-Zero friction test.",isAr?"افتح المخطّط ←":"Open Escape Planner →"],
-    [pageUrl("/escape",{a:cur.iso,lang:getLang()})+"#radar",isAr?"📡 رادار الدفع والبطاقات الحيّ":"📡 Live Payout & Card Radar",isAr?"هل تعمل البطاقة المحلية لشراء أدوات 20$؟ وما حالة Paddle وPayPal وWise في بلدك بتقارير السكان المحليين؟":"Can a local card pay for $20 dev tools? Check live local reports on Paddle, PayPal, Wise & Stripe in your country.",isAr?"افحص الرادار الحيّ ←":"Check Live Radar →"],
-    [pageUrl("/ships",{country:cur.iso,lang:getLang()}),isAr?"🛡️ جدار الإثبات في المستوى الصعب":"🛡️ Hard Mode Hall of Proof",isAr?"مطورون أطلقوا منتجات حقيقية رغم غياب Stripe وقيود البطاقات والصرف. أضف مشروعك واحصل على شارة SVG.":"Builders shipping real products despite missing Stripe, card blocks & FX friction. Add your ship and get an SVG badge.",isAr?"ادخل جدار الإثبات ←":"Enter Hall of Proof →"]
+    [pageUrl("/escape",{a:cur.iso,lang:getLang()}),isAr?"مخطّط الخروج والبدائل":"Escape Route Planner",isAr?"اكتشف محطات بناء سهلة خارج أمريكا وأوروبا الغربية، واختبر خطة الانطلاق من الصفر (أدوات AI + Stripe + التنقّل).":"Map Easy Mode launchpads beyond the US & Western Europe, and run the 4-step Start-From-Zero friction test.",isAr?"افتح المخطّط ←":"Open Escape Planner →"],
+    [pageUrl("/escape",{a:cur.iso,lang:getLang()})+"#radar",isAr?"رادار الدفع والبطاقات الحيّ":"Live Payout & Card Radar",isAr?"هل تعمل البطاقة المحلية لشراء أدوات 20$؟ وما حالة Paddle وPayPal وWise في بلدك بتقارير السكان المحليين؟":"Can a local card pay for $20 dev tools? Check live local reports on Paddle, PayPal, Wise & Stripe in your country.",isAr?"افحص الرادار الحيّ ←":"Check Live Radar →"],
+    [pageUrl("/ships",{country:cur.iso,lang:getLang()}),isAr?"جدار الإثبات في المستوى الصعب":"Hard Mode Hall of Proof",isAr?"مطورون أطلقوا منتجات حقيقية رغم غياب Stripe وقيود البطاقات والصرف. أضف مشروعك واحصل على شارة SVG.":"Builders shipping real products despite missing Stripe, card blocks & FX friction. Add your ship and get an SVG badge.",isAr?"ادخل جدار الإثبات ←":"Enter Hall of Proof →"]
   ].map(([href,t,p,g])=>'<a class="hub-card" href="'+href+'"><h3>'+t+'</h3><p>'+p+'</p><span class="go">'+g+'</span></a>').join("");
 
   $("qKicker").textContent=isAr?"يانصيب الولادة: الجهد ليس العامل الوحيد":"THE OVARIAN LOTTERY · EFFORT IS NOT THE ONLY VARIABLE";
