@@ -16,7 +16,7 @@ const RAW=[
 ["MEX","🇲🇽","Mexico","المكسيك",100,"Direct Stripe","Stripe مباشر",3.02,156,2023623,0,"voa","visa",950,-102,23],
 ["BRA","🇧🇷","Brazil","البرازيل",100,"Direct Stripe","Stripe مباشر",3.94,168,2572100,0,"voa","visa",1050,-51,-14],
 ["SAU","🇸🇦","Saudi Arabia","السعودية",30,"Paddle (PayPal not yet verified)","Paddle (PayPal لم يُتحقق منه بعد)",1.15,87,560224,0,"voa","visa",520,45,24],
-["CHN","🇨🇳","China","الصين",60,"No Stripe (mainland) · PayPal receives","بلا Stripe (البر الرئيسي) · PayPal يستقبل",2.92,82,8822056,0,"voa","visa",340,104,35],
+["CHN","🇨🇳","China","الصين",30,"No Stripe (mainland) · Paddle (PayPal not yet verified)","بلا Stripe (البر الرئيسي) · Paddle (PayPal لم يُتحقق منه بعد)",2.92,82,8822056,0,"voa","visa",340,104,35],
 ["IND","🇮🇳","India","الهند",75,"Stripe Invite-Only (Preview)","Stripe بالدعوة فقط (Preview)",15.04,56,23186978,0,"voa","visa",290,79,22],
 ["NGA","🇳🇬","Nigeria","نيجيريا",75,"Stripe via Paystack","Stripe عبر Paystack",32.47,44,7560407,0,"visa","visa",920,8,9.5],
 ["KEN","🇰🇪","Kenya","كينيا",75,"Stripe via Paystack","Stripe عبر Paystack",18.87,69,1521907,0,"voa","visa",740,38,0.5],
@@ -33,7 +33,7 @@ const RAW=[
 ["DZA","🇩🇿","Algeria","الجزائر",30,"No PayPal receive · Paddle only","PayPal لا يستقبل · Paddle فقط",12.55,55,881823,0,"visa","visa",760,3,28],
 ["ARG","🇦🇷","Argentina","الأرجنتين",30,"Paddle only","Paddle فقط",2.97,168,506609,0,"voa","visa",1100,-64,-34],
 ["LBN","🇱🇧","Lebanon","لبنان",30,"No Stripe/PayPal · Paddle only","بلا Stripe/PayPal · Paddle فقط",11.66,43,92653,0,"visa","visa",640,35.8,33.9],
-["RUS","🇷🇺","Russia","روسيا",0,"Sanctions block Stripe, PayPal & Paddle","العقوبات تغلق Stripe وPayPal وPaddle",2.61,111,1270354,1,"voa","visa",640,95,61],
+["RUS","🇷🇺","Russia","روسيا",0,"Sanctions block Stripe, PayPal & Paddle","العقوبات تغلق Stripe وPayPal وPaddle",2.60,113,1270354,1,"voa","visa",640,95,61],
 ["IRN","🇮🇷","Iran","إيران",0,"Sanctions block global rails","العقوبات تغلق كل الطرق",13.88,38,1151057,1,"visa","visa",650,53,32],
 ["VEN","🇻🇪","Venezuela","فنزويلا",0,"No reliable payout rail","لا طريقة دفع مؤكدة",12.58,116,432648,0,"voa","visa",1150,-66,8],
 ["SYR","🇸🇾","Syria","سوريا",0,"Sanctions & platform bans","العقوبات وقوائم المنصات",71.00,26,571460,1,"visa","visa",720,38.5,35]

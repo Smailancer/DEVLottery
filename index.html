@@ -143,20 +143,24 @@
 <div id="appFooter"></div>
 
 <script src="assets/core.js"></script>
+<script src="assets/d3-array.min.js"></script>
+<script src="assets/d3-geo.min.js"></script>
+<script src="assets/topojson-client.min.js"></script>
+<script src="assets/globe.js"></script>
 <script>
 {
 const {C,by,WORLD,TIERS,totalBirths,API_BASE,still,qs,$,nf,pct,cname,ctier,cnote,fh,birthsTxt,pickBirth,pageUrl,getLang,getHome,setHome,sortedOptions,renderWorldMap,mountChrome,dlBlob}=window.DL;
 
 const VERIFIED_QUOTES=[
-  {en:"\"Both my children and I won what I call the ovarian lottery. For starters, the odds against my 1930 birth taking place in the U.S. were at least 30 to 1.\"",
-   ar:"«لقد فزتُ أنا وأبنائي بما أسمّيه يانصيب الولادة (Ovarian Lottery). في البداية فقط، كانت احتمالات أن أولد في الولايات المتحدة عام 1930 أقل من 1 إلى 30.»",
-   whoEn:"Warren Buffett",whoAr:"وارن بافيت",srcEn:"Berkshire Hathaway · Annual Letters & Interviews",srcAr:"بيركشاير هاثاواي · رسائل المساهمين والمقابلات"},
-  {en:"\"I am deeply aware of the fact that I personally would not be where I am if I weren't born incredibly lucky... It is obviously an incredible shame and waste that opportunity is so unevenly distributed.\"",
-   ar:"«أدرك بعمق أنني شخصياً لم أكن لأصل إلى ما أنا عليه لولا أنني وُلدتُ محظوظاً للغاية… من المؤسف حقاً أن تتوزع الفرص بهذا التفاوت الشديد.»",
-   whoEn:"Sam Altman",whoAr:"سام ألتمان",srcEn:"CEO of OpenAI · \"How to Be Successful\" (2019)",srcAr:"الرئيس التنفيذي لـ OpenAI · مقال How to Be Successful (2019)"},
-  {en:"\"I was lucky to be in the right place at the right time. But many others were also in the same place. The difference was that I took action.\"",
-   ar:"«كنتُ محظوظاً بوجودي في المكان المناسب والوقت المناسب. لكن كثيرين غيري كانوا في المكان نفسه؛ الفارق أنني بادرتُ بالعمل.»",
-   whoEn:"Bill Gates",whoAr:"بيل غيتس",srcEn:"Co-founder of Microsoft",srcAr:"الشريك المؤسس لمايكروسوفت"}
+  {en:"\"Both my children and I won what I call the ovarian lottery. (For starters, the odds against my 1930 birth taking place in the U.S. were at least 30 to 1.)\"",
+   ar:"«فزتُ أنا وأبنائي بما أسمّيه يانصيب الولادة. (فبدايةً، كانت احتمالات أن تحدث ولادتي عام 1930 في الولايات المتحدة 1 إلى 30 على الأقل.)»",
+   whoEn:"Warren Buffett",whoAr:"وارن بافيت",srcEn:"My Philanthropic Pledge, Giving Pledge letter (2010)",srcAr:"رسالة تعهّد العطاء (Giving Pledge)، 2010",url:"https://givingpledge.org/pledge/warren-buffett/"},
+  {en:"\"Life's outcomes, while not entirely random, have a huge amount of luck baked into them.\"",
+   ar:"«نتائج الحياة، وإن لم تكن عشوائية تماماً، فيها قدر هائل من الحظ.»",
+   whoEn:"Michael Lewis",whoAr:"مايكل لويس",srcEn:"Author of Moneyball & The Big Short · Princeton Baccalaureate (2012)",srcAr:"مؤلف Moneyball وThe Big Short · خطاب جامعة برينستون (2012)",url:"https://www.princeton.edu/news/2012/06/03/princeton-universitys-2012-baccalaureate-remarks"},
+  {en:"\"Those most worthy of admiration are those who have made the best use of their advantages or, alternatively, coped most courageously with their adversities.\"",
+   ar:"«أجدر الناس بالإعجاب هم من أحسنوا استعمال امتيازاتهم، أو من واجهوا صعوباتهم بأكبر قدر من الشجاعة.»",
+   whoEn:"Ben Bernanke",whoAr:"بن برنانكي",srcEn:"Federal Reserve Chair, Nobel laureate · \"The Ten Suggestions\", Princeton (2013)",srcAr:"رئيس الاحتياطي الفيدرالي الأمريكي السابق وحائز نوبل · خطاب «الاقتراحات العشرة»، برينستون (2013)",url:"https://www.federalreserve.gov/newsevents/speech/bernanke20130602a.htm"}
 ];
 
 const qA=(qs.get("a")||"").toUpperCase(),qB=(qs.get("b")||"").toUpperCase();
@@ -202,7 +206,7 @@ function selectCountry(iso,animate){
   $("toEscape").href=pageUrl("/escape",{a:c.iso,b:ref.iso,lang:getLang()});
   $("share").href="https://x.com/intent/post?text="+encodeURIComponent(shareText(c,ref,lastEscapeN));
   $("copyImg").hidden=!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
-  renderWorldMap($("worldMap"),{activeIso:c.iso,compareIso:ref.iso,onSelect:id=>{lastEscapeN=0;renderEscape();selectCountry(id,true)}});
+  renderGlobe($("worldMap"),{activeIso:c.iso,compareIso:ref.iso,onSelect:id=>{if(busy)return;lastEscapeN=0;renderEscape();selectCountry(id,true)}});
   if(animate){
     for(const el of [$("tBody"),$("tTierBox")]){el.classList.remove("land","slam");void el.offsetWidth}
     $("tBody").classList.add("land");$("tTierBox").classList.add("slam");
@@ -238,8 +242,10 @@ function spinAnim(ms,done){
 }
 $("spin").addEventListener("click",()=>{
   if(busy)return;busy=true;lastEscapeN=0;renderEscape();
-  spinAnim(800,()=>{
-    const c=pickBirth();rolls++;if(c.tierKey==="easy")easy++;
+  const c=pickBirth();
+  globeSpinTo(c.iso,2200);
+  spinAnim(2200,()=>{
+    rolls++;if(c.tierKey==="easy")easy++;
     $("tNo").textContent=String(Math.floor(Math.random()*WORLD)).padStart(9,"0");
     selectCountry(c.iso,true);renderRollSummary();addGlobal(1);busy=false;
   });
@@ -248,7 +254,9 @@ $("chGo").addEventListener("click",()=>{$("challenge").hidden=true;$("untilEasy"
 $("untilEasy").addEventListener("click",()=>{
   if(busy)return;busy=true;lastEscapeN=0;renderEscape();
   let n=0,c;do{c=pickBirth();n++}while(c.tierKey!=="easy");
-  spinAnim(Math.min(500+n*95,2400),()=>{
+  const ms=Math.min(1600+n*90,3400);
+  globeSpinTo(c.iso,ms);
+  spinAnim(ms,()=>{
     rolls+=n;easy++;lastEscapeN=n;
     $("tNo").textContent=String(Math.floor(Math.random()*WORLD)).padStart(9,"0");
     selectCountry(c.iso,true);renderEscape();renderRollSummary();addGlobal(n);busy=false;
@@ -327,7 +335,7 @@ function renderAll(){
   $("mapLegend").innerHTML=TIERS.map(t=>'<span><i class="dot" style="background:'+t.color+'"></i>'+(isAr?t.ar:t.en)+'</span>').join("");
   $("spin").textContent=isAr?"أعد ولادتي عشوائياً 🎲":"Respawn Randomly 🎲";
   $("untilEasy").textContent=isAr?"اسحب حتى «سهل»":"Spin until «Easy»";
-  $("mapHint").textContent=isAr?"انقر على أي نقطة على الخريطة لمعاينتها":"Click any pin on the map to inspect";
+  $("mapHint").textContent=isAr?"اسحب الكرة لتدويرها، وانقر على أي دولة لمعاينتها":"Drag to spin the globe · click any country to inspect";
   $("ticketBrand").textContent=isAr?"جواز البداية":"SPAWN PASSPORT";
   $("ticketNoLbl").textContent=isAr?"تذكرة #":"Ticket #";
   $("rowEarn").textContent=isAr?"الكسب":"EARN";$("rowBuy").textContent=isAr?"الشراء":"BUY";$("rowMove").textContent=isAr?"التنقل":"MOVE";
@@ -353,7 +361,7 @@ function renderAll(){
   $("qKicker").textContent=isAr?"يانصيب الولادة":"THE OVARIAN LOTTERY";
   $("qH2").textContent=isAr?"حتى أنجح الناس في العالم يعترفون بها":"Even the luckiest builders admit it";
   $("qIntro").textContent=isAr?"الاعتراف بميزة خط البداية لا يقلل من قيمة الاجتهاد — أبرز رموز الأعمال والتقنية صرّحوا بذلك علناً.":"Acknowledging where you started doesn't diminish hard work — top founders and investors say so openly.";
-  $("quotesGrid").innerHTML=VERIFIED_QUOTES.map(q=>'<figure class="q-quote"><blockquote>'+(isAr?q.ar:q.en)+'</blockquote><cite><b>'+(isAr?q.whoAr:q.whoEn)+'</b>'+(isAr?q.srcAr:q.srcEn)+'</cite></figure>').join("");
+  $("quotesGrid").innerHTML=VERIFIED_QUOTES.map(q=>'<figure class="q-quote"><blockquote>'+(isAr?q.ar:q.en)+'</blockquote><cite><b>'+(isAr?q.whoAr:q.whoEn)+'</b><a href="'+q.url+'" target="_blank" rel="noopener noreferrer" style="color:inherit">'+(isAr?q.srcAr:q.srcEn)+'</a></cite></figure>').join("");
 
   $("idxH2").textContent=isAr?"مؤشر خط البداية الكامل":"Full Starting Line Index";
   $("idxSub").innerHTML=isAr?'قارن أي دولتين أو تصفّح جميع الـ <span class="num">'+C.length+'</span> دولة.':'Compare any two countries or explore all <span class="num">'+C.length+'</span> countries.';
