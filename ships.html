@@ -300,7 +300,7 @@ function syncFormKindUI(){
     ?(isAr?"ما العقبة التي تواجهها الآن وتحتاج حلاً لها؟":"What wall are you stuck on right now?")
     :(isAr?"ما الذي أطلقته وكيف تجاوزت قيود بلدك؟":"What you shipped and how you worked around local friction");
   $("bfNote").placeholder=isHelp
-    ?(isAr?"مثال: بطاقتي البنكية مرفوضة على مزودي الـ AI، ما أفضل بديل عملي حالياً؟":"e.g. Local bank card rejected by hosting/AI APIs — what reliable workaround works today?")
+    ?(isAr?"مثال: بطاقتي البنكية مرفوضة على مزودي الـ AI، ما أفضل بديل عملي حالياً؟":"e.g. Local bank card rejected by hosting/AI APIs. What reliable workaround works today?")
     :(isAr?"مثال: أطلقت أول SaaS بلا Stripe ووصلت لأول 3 مشتركين عبر Paddle...":"e.g. Shipped my first SaaS without Stripe and landed first 3 paying users via Paddle...");
   $("bfSubmit").textContent=isHelp?(isAr?"انشر طلب المساعدة":"Post Unblock Request"):(isAr?"انشر في ساحة البنائين":"Publish to Builders Wall");
 }

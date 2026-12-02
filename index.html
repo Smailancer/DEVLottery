@@ -54,9 +54,9 @@
 <div id="srAnnounce" class="sr-only" aria-live="polite"></div>
 
 <section class="band"><div class="wrap">
-<span class="kicker" id="kicker">BIRTH LOTTERY · 86% START OUTSIDE EASY MODE</span>
+<span class="kicker" id="kicker">BIRTH LOTTERY FOR DEVELOPERS & INDIE HACKERS · 86% OUTSIDE EASY MODE</span>
 <h1 id="heroH1">What if you were born in…?</h1>
-<div class="hero-q" id="heroQ">Same skills, different starting line — see how birthplace shapes payments, dev-tool costs, and visas.</div>
+<div class="hero-q" id="heroQ">Same code, different starting line. See how birthplace shapes Stripe access, AI & hosting costs, and visas for indie builders.</div>
 <p class="note" style="font-size:15px;max-width:60ch;margin:6px 0 0" id="heroP">Spin the 3D globe using real UN birth odds, or pick any country below.</p>
 <div class="challenge" id="challenge" hidden><span id="chText"></span><button type="button" id="chGo"></button></div>
 
@@ -111,6 +111,12 @@
 <span id="globalWrap" hidden><span id="statGlobalLbl"></span>: <b class="num" id="cGlobal">0</b></span>
 </div>
 <p class="note" id="coverage" style="margin-top:8px"></p>
+
+<div class="race-box" id="raceBox">
+<div class="race-head"><b id="raceTitle"></b><span class="note" id="raceSub"></span></div>
+<div id="raceGraphic"></div>
+<div class="race-leg" id="raceLeg"></div>
+</div>
 
 <div class="hub-grid" id="hubGrid"></div>
 </div></section>
@@ -186,27 +192,27 @@ const VERIFIED_QUOTES=[
    tagEn:"30-to-1 Birth Odds",tagAr:"احتمال 1 إلى 30",
    img:"assets/portrait-buffett.jpg",credit:"Public domain · U.S. International Trade Administration",
    url:"https://givingpledge.org/pledge/warren-buffett/"},
+  {en:"\"It's impossible to overstate the unearned privilege I enjoyed: to be born in the rich United States is a big part of a winning birth lottery ticket.\"",
+   ar:"«من المستحيل المبالغة في حجم الامتياز غير المكتسب الذي حظيتُ به: أن تولد في الولايات المتحدة الغنية هو جزء كبير من تذكرة رابحة في يانصيب الولادة.»",
+   whoEn:"Bill Gates",whoAr:"بيل غيتس",
+   srcEn:"Source Code: My Beginnings, Epilogue (Knopf, 2025)",srcAr:"مذكّرات Source Code: My Beginnings، الخاتمة (2025)",
+   tagEn:"Winning Birth Ticket",tagAr:"تذكرة الولادة الرابحة",
+   img:"assets/portrait-gates.jpg",credit:"Photo: Ricardo Stuckert / Agência Brasil (CC BY 3.0 BR)",
+   url:"https://www.gatesnotes.com/source-code"},
   {en:"\"Mean country income (circumstance) explains 60 percent, and income class (both circumstance and effort) 30 percent of global income position. … which makes the overall share of circumstance unlikely to be less than 75-80 percent.\"",
    ar:"«متوسط دخل البلد (الظرف غير المختار) يفسّر 60% من موقع الفرد في الدخل العالمي، والطبقة الاجتماعية (ظرف وجهد معاً) تفسّر 30%… ما يجعل نصيب الظروف غير المختارة لا يقل عن 75 إلى 80%.»",
-   whoEn:"Branko Milanovic",whoAr:"برانكو ميلانوفيتش",
+   whoEn:"Branko Milanović",whoAr:"برانكو ميلانوفيتش",
    srcEn:"Former Lead Economist, World Bank · \"Where in the World Are You?\" (WPS 4493)",srcAr:"كبير الاقتصاديين السابق بالبنك الدولي · ورقة بحثية (WPS 4493)",
    tagEn:"60% By Birthplace",tagAr:"60% بسبب مكان الولادة",
    img:"assets/portrait-milanovic.jpg",credit:"Photo: Niccolò Caranti (CC BY-SA 4.0)",
    url:"https://documents.worldbank.org/curated/en/420741468159331384/Where-in-the-world-are-you-Assessing-the-importance-of-circumstance-and-effort-in-a-world-of-different-mean-country-incomes-and-almost-no-migration"},
-  {en:"\"Don't be deceived by life's outcomes. Life's outcomes, while not entirely random, have a huge amount of luck baked into them.\"",
-   ar:"«لا تنخدع بنتائج الحياة. نتائج الحياة، وإن لم تكن عشوائية تماماً، فيها قدر هائل من الحظ مدمج فيها.»",
-   whoEn:"Michael Lewis",whoAr:"مايكل لويس",
-   srcEn:"Author of Moneyball & The Big Short · Princeton Baccalaureate (2012)",srcAr:"مؤلف Moneyball وThe Big Short · خطاب جامعة برينستون (2012)",
-   tagEn:"Luck Baked In",tagAr:"حظّ مدمج في النتائج",
-   img:"assets/portrait-lewis.jpg",credit:"Photo: Justin Hoch (CC BY 2.0)",
-   url:"https://www.princeton.edu/news/2012/06/03/princeton-universitys-2012-baccalaureate-remarks"},
-  {en:"\"Those most worthy of admiration are those who have made the best use of their advantages or, alternatively, coped most courageously with their adversities.\"",
-   ar:"«أجدر الناس بالإعجاب هم من أحسنوا استعمال امتيازاتهم، أو من واجهوا صعوباتهم بأكبر قدر من الشجاعة.»",
-   whoEn:"Ben Bernanke",whoAr:"بن برنانكي",
-   srcEn:"Former Federal Reserve Chair, Nobel Laureate · \"The Ten Suggestions\", Princeton (2013)",srcAr:"رئيس الاحتياطي الفيدرالي الأمريكي السابق وحائز نوبل · خطاب «الاقتراحات العشرة»، برينستون (2013)",
-   tagEn:"Courage Under Adversity",tagAr:"الشجاعة أمام الصعاب",
-   img:"assets/portrait-bernanke.jpg",credit:"Public domain · Federal Reserve",
-   url:"https://www.federalreserve.gov/newsevents/speech/bernanke20130602a.htm"}
+  {en:"\"The first kind of luck you might say is blind luck. Where I just got lucky because something completely out of my control happened. That's fortune, that's fate.\"",
+   ar:"«النوع الأول من الحظ هو الحظ الأعمى: حين يحالفك الحظ بسبب شيء خارج تماماً عن سيطرتك. ذلك هو النصيب، وذلك هو القدر.»",
+   whoEn:"Naval Ravikant",whoAr:"نافال رافيكانت",
+   srcEn:"How to Get Rich (without getting lucky) · nav.al",srcAr:"سلسلة كيف تصبح ثرياً · nav.al",
+   tagEn:"Blind Luck & Fate",tagAr:"الحظ الأعمى والقدر",
+   img:"assets/portrait-naval.jpg",credit:"Photo: Elias Bizannes (CC BY-SA 2.0)",
+   url:"https://nav.al/get-lucky"}
 ];
 
 const qA=(qs.get("a")||"").toUpperCase(),qB=(qs.get("b")||"").toUpperCase();
@@ -263,12 +269,91 @@ function selectCountry(iso,animate){
   $("toEscape").href=pageUrl("/escape",{a:c.iso,b:ref.iso,lang:getLang()});
   $("share").href="https://x.com/intent/post?text="+encodeURIComponent(shareText(c,ref,lastEscapeN));
   $("copyImg").hidden=!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
+  renderRace(c,ref);
   renderWorldMap($("worldMap"),{activeIso:c.iso,compareIso:ref.iso,fly:!!animate,onSelect:id=>{lastEscapeN=0;renderEscape();selectCountry(id,true)}});
   if(animate){
     for(const el of [$("tBody"),$("tTierBox")]){el.classList.remove("land","slam");void el.offsetWidth}
     $("tBody").classList.add("land");$("tTierBox").classList.add("slam");
     if(c.blocked){const st=$("tStampText");st.classList.remove("stamp-pop");void st.offsetWidth;st.classList.add("stamp-pop")}
   }
+}
+
+function renderRace(curC,refC){
+  const isAr=getLang()==="ar";
+  const top=refC.score>=curC.score?refC:curC;
+  const bot=top===refC?curC:refC;
+  const gap=Math.abs(top.score-bot.score);
+  $("raceTitle").textContent=isAr?"تصوّر خط البداية: نفس السباق، مسافات وأثقال مختلفة":"THE STARTING LINE: SAME RACE, DIFFERENT BURDEN";
+  $("raceSub").textContent=gap===0
+    ?(isAr?"خط بداية متقارب بين الدولتين.":"Similar starting line between both countries.")
+    :(isAr?top.flag+" "+top.ar+" يبدأ متقدماً بـ "+gap+" نقطة أمام "+bot.flag+" "+bot.ar+" نحو هدف إطلاق منتج وقبض أول دولار."
+      :top.flag+" "+top.en+" starts "+gap+" pts ahead of "+bot.flag+" "+bot.en+" toward shipping and getting paid.");
+
+  const trackL=74,trackR=862,trackW=trackR-trackL;
+  const xFor=s=>Math.round(trackL+(Math.max(0,Math.min(96,s))/100)*trackW);
+  const hurdlesFor=c=>{
+    const out=[];
+    if(c.earn===0)out.push(isAr?"عقوبات":"SANCTIONS");
+    else if(c.earn===75)out.push(isAr?"قيود Stripe":"STRIPE LIMITS");
+    else if(c.earn<100)out.push(isAr?"بلا Stripe":"NO STRIPE");
+    if(c.hours>5)out.push("$20="+fh(c.hours));
+    if(c.visa<100)out.push(isAr?"جدار فيزا":"VISA WALL");
+    return out;
+  };
+  const drawLane=(c,yBase)=>{
+    const x=xFor(c.score),col=c.tierAccent,hList=hurdlesFor(c);
+    const packW=c.hours<=1.2?0:Math.min(34,Math.max(14,Math.round(10+Math.log1p(c.hours)*6)));
+    const packH=c.hours<=1.2?0:Math.min(28,Math.max(14,Math.round(11+Math.log1p(c.hours)*4.5)));
+    const avail=trackR-x-54;
+    const hSvg=hList.map((lbl,idx)=>{
+      if(avail<65)return "";
+      const hx=Math.round(x+44+avail*((idx+0.6)/(hList.length+0.4)));
+      return '<g>'
+        +'<line x1="'+hx+'" y1="'+(yBase-26)+'" x2="'+hx+'" y2="'+yBase+'" stroke="var(--line)" stroke-width="2.5"/>'
+        +'<rect x="'+(hx-34)+'" y="'+(yBase-42)+'" width="68" height="17" fill="#111111" stroke="'+col+'" stroke-width="1.5"/>'
+        +'<text x="'+hx+'" y="'+(yBase-30)+'" fill="#F3F0E8" font-family="IBM Plex Mono,IBM Plex Sans Arabic,monospace" font-size="9.5" font-weight="700" text-anchor="middle">'+lbl+'</text>'
+        +'</g>';
+    }).join("");
+    const packSvg=packW
+      ?'<g><rect x="'+(x-14-packW)+'" y="'+(yBase-34-packH/2)+'" width="'+packW+'" height="'+packH+'" fill="'+col+'" stroke="var(--line)" stroke-width="2"/>'
+        +'<text x="'+(x-14-packW/2)+'" y="'+(yBase-31)+'" fill="#FFFFFF" font-family="IBM Plex Mono,monospace" font-size="8.5" font-weight="700" text-anchor="middle">'+Math.round(c.hours)+'h</text></g>'
+      :'';
+    const runnerSvg='<g>'
+      +packSvg
+      +'<circle cx="'+(x+3)+'" cy="'+(yBase-44)+'" r="6.5" fill="'+col+'" stroke="var(--line)" stroke-width="2"/>'
+      +'<path d="M '+(x-2)+' '+(yBase-36)+' L '+(x+4)+' '+(yBase-20)+' M '+(x-10)+' '+(yBase-28)+' L '+(x+12)+' '+(yBase-31)+' M '+(x+4)+' '+(yBase-20)+' L '+(x-7)+' '+(yBase-3)+' M '+(x+4)+' '+(yBase-20)+' L '+(x+14)+' '+(yBase-4)+'" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round" fill="none"/>'
+      +'</g>';
+    const tagTxt=c.iso+" · "+c.score+"/100";
+    const pillX=Math.max(trackL+44,Math.min(trackR-58,x));
+    return '<g>'
+      +'<rect x="'+trackL+'" y="'+(yBase-54)+'" width="'+trackW+'" height="54" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>'
+      +'<rect x="'+trackL+'" y="'+(yBase-54)+'" width="'+Math.max(4,x-trackL)+'" height="54" fill="'+col+'" opacity="0.14"/>'
+      +'<line x1="'+x+'" y1="'+(yBase-54)+'" x2="'+x+'" y2="'+yBase+'" stroke="'+col+'" stroke-width="2.5" stroke-dasharray="4 3"/>'
+      +hSvg+runnerSvg
+      +'<rect x="'+(pillX-46)+'" y="'+(yBase-74)+'" width="92" height="19" fill="'+col+'" stroke="var(--line)" stroke-width="1.5"/>'
+      +'<text x="'+pillX+'" y="'+(yBase-61)+'" fill="'+(c.tierKey==="easy"?"#111111":"#FFFFFF")+'" font-family="IBM Plex Mono,monospace" font-size="11" font-weight="700" text-anchor="middle">'+tagTxt+'</text>'
+      +'<text x="12" y="'+(yBase-23)+'" fill="var(--ink)" font-family="IBM Plex Mono,IBM Plex Sans Arabic,monospace" font-size="12" font-weight="700">'+c.flag+' '+c.iso+'</text>'
+      +'</g>';
+  };
+
+  const ticks=[0,25,50,75,100].map(v=>{
+    const tx=Math.round(trackL+(v/100)*trackW);
+    return '<line x1="'+tx+'" y1="22" x2="'+tx+'" y2="210" stroke="var(--line)" stroke-opacity="0.18" stroke-dasharray="3 4"/>'
+      +'<text x="'+tx+'" y="226" fill="var(--mute)" font-family="IBM Plex Mono,monospace" font-size="11" font-weight="700" text-anchor="middle">'+v+'m</text>';
+  }).join("");
+  const checkers=Array.from({length:12},(_,i)=>'<rect x="'+(trackR+(i%2)*8)+'" y="'+(24+i*15)+'" width="8" height="15" fill="'+(i%2===0?"#111111":"#F2C230")+'"/>').join("");
+  const finLbl=isAr?"أطلق واقبض":"SHIP & EARN";
+  $("raceGraphic").innerHTML='<svg class="race-svg" viewBox="0 0 960 234" role="img" aria-label="Starting line comparison race">'
+    +ticks
+    +drawLane(top,96)
+    +drawLane(bot,196)
+    +'<g>'+checkers+'<rect x="'+trackR+'" y="24" width="16" height="180" fill="none" stroke="var(--line)" stroke-width="1.5"/>'
+    +'<text x="'+(trackR+54)+'" y="110" fill="var(--ink)" font-family="Space Grotesk,Cairo,sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">'+finLbl+'</text>'
+    +'<text x="'+(trackR+54)+'" y="128" fill="var(--mute)" font-family="IBM Plex Mono,monospace" font-size="11" font-weight="700" text-anchor="middle">100/100</text></g>'
+    +'</svg>';
+  $("raceLeg").innerHTML=isAr
+    ?'<span>المركز على المضمار = درجة خط البداية (0 إلى 100)</span><span>·</span><span>الثقل على الظهر = ساعات العمل لدفع أداة بـ 20$/شهر</span><span>·</span><span>الحواجز = القيود الفعلية (Stripe، تكلفة الأدوات، التأشيرات)</span>'
+    :'<span>Lane position = Starting Line score (0 to 100)</span><span>·</span><span>Backpack weight = work hours for a $20/mo dev tool</span><span>·</span><span>Hurdles = real walls (Stripe, tool cost, visa limits)</span>';
 }
 
 function renderEscape(){
@@ -396,12 +481,12 @@ function renderAll(){
   const isAr=getLang()==="ar";
   /* Share of births (in the indexed countries) outside Easy Mode (computed, not hard-coded) */
   const notEasy=Math.round(100-C.filter(c=>c.tierKey==="easy").reduce((t,c)=>t+c.births,0)/totalBirths*100);
-  document.title=isAr?"DEV Lottery · يانصيب الولادة ومؤشر خط البداية للمطوّرين":"DEV Lottery · Birth Lottery & Developer Starting Line Index";
-  $("kicker").textContent=isAr?"يانصيب الولادة · "+notEasy+"% يبدؤون خارج الوضع السهل":"BIRTH LOTTERY · "+notEasy+"% START OUTSIDE EASY MODE";
+  document.title=isAr?"DEV Lottery · يانصيب الولادة للمطوّرين وبناة المنتجات":"DEV Lottery · Birth Lottery for Developers & Indie Hackers";
+  $("kicker").textContent=isAr?"يانصيب الولادة للمطوّرين وبناة المنتجات · "+notEasy+"% خارج الوضع السهل":"BIRTH LOTTERY FOR DEVELOPERS & INDIE HACKERS · "+notEasy+"% OUTSIDE EASY MODE";
   $("heroH1").textContent=isAr?"ماذا لو وُلدتَ في…؟":"What if you were born in…?";
-  $("heroQ").textContent=isAr?"المهارات نفسها، لكن خط البداية مختلف. اكتشف كيف يحدّد مكان الولادة الدفع وتكلفة الأدوات والتأشيرات.":"Same skills, different starting line — see how birthplace shapes payments, dev-tool costs, and visas.";
+  $("heroQ").textContent=isAr?"نفس الكود، لكن خط البداية مختلف. اكتشف كيف يحدّد مكان الولادة الوصول لـ Stripe وتكلفة أدوات البرمجة والتأشيرات لبناة المنتجات.":"Same code, different starting line. See how birthplace shapes Stripe access, AI & hosting costs, and visas for indie builders.";
   $("heroP").textContent=isAr?"أدِر الكرة الأرضية وفق أرقام المواليد الحقيقية، أو اختر أي دولة أدناه.":"Spin the 3D globe using real UN birth odds, or pick any country below.";
-  $("homeLbl").textContent=isAr?"بلدك الحقيقي:":"Your passport:";
+  $("homeLbl").textContent=isAr?"بلدك الحقيقي:":"Your real passport:";
   const opts=sortedOptions();
   $("homeSel").innerHTML='<option value="">'+(isAr?"اختر بلدك":"Select country")+'</option>'+opts;
   $("homeSel").value=getHome();

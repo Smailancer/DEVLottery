@@ -396,13 +396,14 @@ function renderWorldMap(container, opts){
     g.strokeStyle=col.rim;g.lineWidth=2.5;
     g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.stroke();
 
-    // 3D Flight Arcs (colored by active country's difficulty tier!)
+    // 3D Flight Arcs (comparison arc uses the COMPARISON country's tier color!)
     const actC=by[st.activeIso];
     if(Array.isArray(st.arcIsos)){
       for(const iso of st.arcIsos)drawArc3D(actC,by[iso],rotLo,cRla,sRla,col.arcAlt,false,1.6);
     }
-    if(st.compareIso&&by[st.compareIso]&&!st.anim?.spinning){
-      drawArc3D(actC,by[st.compareIso],rotLo,cRla,sRla,actC?actC.tierAccent:"#F2C230",true,3);
+    const cmpC=st.compareIso?by[st.compareIso]:null;
+    if(cmpC&&!st.anim?.spinning){
+      drawArc3D(actC,cmpC,rotLo,cRla,sRla,cmpC.tierAccent||"#F2C230",true,3);
     }
 
     // 3D Country Pins (depth-sorted back-to-front)
