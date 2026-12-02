@@ -267,26 +267,90 @@ function renderPageHtml(req, template) {
   const base = resolveBaseUrl(req);
   let html = template.replace(/https:\/\/devlottery\.workproof\.one/g, base);
   const u = new URL(req.url || "/", "http://localhost");
+  const isAr = u.searchParams.get("lang") === "ar";
   const a = COUNTRIES[(u.searchParams.get("a") || "").toUpperCase()];
   const b = COUNTRIES[(u.searchParams.get("b") || "").toUpperCase()];
+  const fmtH = (h, ar) => ar ? (h < 1 ? Math.round(h * 60) + " دقيقة" : h.toFixed(1) + " ساعة") : (h < 1 ? Math.round(h * 60) + " min" : h.toFixed(1) + "h");
+  const tierAr = { Easy: "سهل", Normal: "عادي", Hard: "صعب", Nightmare: "كابوس" };
+
+  let title = null, desc = null;
   if (a && b && a !== b) {
-    const isAr = u.searchParams.get("lang") === "ar";
     const hi = a.hours >= b.hours ? a : b, lo = hi === a ? b : a, mult = hi.hours / lo.hours;
     const mStr = mult >= 1.95 ? Math.round(mult) + "x" : mult.toFixed(1) + "x";
-    const title = isAr
+    title = isAr
       ? `${a.flag} ${a.ar} (${a.score}/100) مقابل ${b.flag} ${b.ar} (${b.score}/100) · DEV Lottery`
       : `${a.flag} ${a.en} (${a.score}/100 · ${a.tier}) vs ${b.flag} ${b.en} (${b.score}/100 · ${b.tier}) · DEV Lottery`;
-    const desc = isAr
+    desc = isAr
       ? `نفس الكود ونفس الاجتهاد، لكن خط البداية في ${hi.ar} أصعب بـ ${mStr} من ${lo.ar}. اختبر جواز سفرك.`
       : `Same code, same hustle. ${hi.en}'s starting line is ${mStr} harder than ${lo.en}. Test your passport.`;
+  } else if (a) {
+    title = isAr
+      ? `${a.flag} ${a.ar}: ${a.score}/100 (${tierAr[a.tier] || a.tier}) · DEV Lottery`
+      : `${a.flag} ${a.en}: ${a.score}/100 (${a.tier} Mode) · DEV Lottery`;
+    desc = isAr
+      ? `خط البداية للمطور في ${a.ar}: ${a.noteAr} · اشتراك 20$ يكلّف ${fmtH(a.hours, true)} · ${a.visa} وجهة بلا تأشيرة.`
+      : `Developer starting line in ${a.en}: ${a.noteEn} · $20/mo tool = ${fmtH(a.hours, false)} of work · ${a.visa} visa-free destinations.`;
+  } else if (isAr) {
+    if (u.pathname.startsWith("/escape")) {
+      title = "DEV Lottery · مخطّط الخروج ورادار بوابات الدفع الحيّ";
+      desc = "اختبر خطة الانطلاق من الصفر على جواز سفرك، واستكشف محطات Stripe المباشر، وتابع حالة البطاقات وبوابات الدفع في بلدك.";
+    } else if (u.pathname.startsWith("/ships")) {
+      title = "DEV Lottery · جدار الإثبات في المستوى الصعب";
+      desc = "بدون شرط Stripe. مطوّرون أطلقوا منتجات حقيقية رغم قيود الدفع والبطاقات والتأشيرات، مع شارات SVG حية لـ GitHub.";
+    } else {
+      title = "DEV Lottery · ماذا لو وُلدتَ في…؟ مؤشر خط البداية للمطوّرين";
+      desc = "معظم منصات البنائين صُمّمت للمستوى السهل. أدِر الكرة الأرضية وفق مواليد العالم الحقيقية واكشف الفارق الخفي بين الجوازات.";
+    }
+  }
+
+  if (title && desc) {
+    const reqUrl = base + u.pathname + u.search;
     html = html
       .replace(/<title>[^<]*<\/title>/, `<title>${escAttr(title)}</title>`)
+      .replace(/(name="description"\s+content=")[^"]*"/, `$1${escAttr(desc)}"`)
       .replace(/(property="og:title"\s+content=")[^"]*"/, `$1${escAttr(title)}"`)
       .replace(/(name="twitter:title"\s+content=")[^"]*"/, `$1${escAttr(title)}"`)
       .replace(/(property="og:description"\s+content=")[^"]*"/, `$1${escAttr(desc)}"`)
-      .replace(/(name="twitter:description"\s+content=")[^"]*"/, `$1${escAttr(desc)}"`);
+      .replace(/(name="twitter:description"\s+content=")[^"]*"/, `$1${escAttr(desc)}"`)
+      .replace(/(property="og:url"\s+content=")[^"]*"/, `$1${escAttr(reqUrl)}"`);
+  }
+  if (isAr) {
+    html = html
+      .replace('lang="en" dir="ltr"', 'lang="ar" dir="rtl"')
+      .replace('property="og:locale" content="en_US"', 'property="og:locale" content="ar_AR"');
   }
   return html;
+}
+
+function renderSitemapXml(base) {
+  const today = new Date().toISOString().slice(0, 10);
+  const corePages = [
+    { p: "/", prio: "1.0", freq: "weekly" },
+    { p: "/escape", prio: "0.9", freq: "weekly" },
+    { p: "/ships", prio: "0.9", freq: "daily" }
+  ];
+  const entries = corePages.map(({ p, prio, freq }) =>
+    `  <url>\n` +
+    `    <loc>${base}${p}</loc>\n` +
+    `    <xhtml:link rel="alternate" hreflang="en" href="${base}${p}?lang=en"/>\n` +
+    `    <xhtml:link rel="alternate" hreflang="ar" href="${base}${p}?lang=ar"/>\n` +
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${base}${p}"/>\n` +
+    `    <lastmod>${today}</lastmod>\n` +
+    `    <changefreq>${freq}</changefreq>\n` +
+    `    <priority>${prio}</priority>\n` +
+    `  </url>`
+  );
+  for (const c of COUNTRIES_LIST) {
+    entries.push(
+      `  <url>\n` +
+      `    <loc>${base}/?a=${c.iso}</loc>\n` +
+      `    <lastmod>${today}</lastmod>\n` +
+      `    <changefreq>monthly</changefreq>\n` +
+      `    <priority>0.7</priority>\n` +
+      `  </url>`
+    );
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join("\n")}\n</urlset>\n`;
 }
 
 function renderBadgeSvg(info) {
@@ -339,6 +403,32 @@ const server = http.createServer((req, res) => {
   const urlPath = parsedUrl.pathname;
   const ip = getIp(req);
 
+  if (req.method === "GET" && urlPath === "/robots.txt") {
+    const base = resolveBaseUrl(req);
+    res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+    return res.end(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n`);
+  }
+  if (req.method === "GET" && urlPath === "/sitemap.xml") {
+    const base = resolveBaseUrl(req);
+    res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+    return res.end(renderSitemapXml(base));
+  }
+  if (req.method === "GET" && urlPath === "/site.webmanifest") {
+    res.writeHead(200, { "Content-Type": "application/manifest+json; charset=utf-8", "Cache-Control": "public, max-age=86400" });
+    return res.end(JSON.stringify({
+      name: "DEV Lottery · Starting Line Index",
+      short_name: "DEV Lottery",
+      description: "Same hustle. Different spawn point. Interactive 3D Starting Line Index for developers outside Easy Mode.",
+      start_url: "/",
+      display: "standalone",
+      background_color: "#111111",
+      theme_color: "#F2C230",
+      icons: [
+        { src: "/assets/icon.svg", sizes: "any", type: "image/svg+xml" },
+        { src: "/assets/favicon.svg", sizes: "any", type: "image/svg+xml" }
+      ]
+    }));
+  }
   if (req.method === "GET" && urlPath === "/health") return sendJson(res, 200, { ok: true, engine: store.engine, countries: COUNTRIES_LIST.length });
   if (req.method === "GET" && urlPath === "/api/countries") return sendJson(res, 200, { totalWorldBirths: WORLD, count: COUNTRIES_LIST.length, countries: COUNTRIES_LIST });
   if (req.method === "GET" && (urlPath === "/api/count" || urlPath === "/count")) return sendJson(res, 200, store.getCounts());
