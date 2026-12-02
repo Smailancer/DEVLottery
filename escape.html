@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEV Lottery · Escape Route Planner & Live Payout Radar</title>
-<meta name="description" content="Same code, 21x harder start. Test the 4-step Start-From-Zero simulator on your passport, map direct-Stripe launchpads beyond the US & Western Europe, and check live local payout & card reports.">
+<title>DEV Lottery · Live Local Payout Radar & Passport Reality</title>
+<meta name="description" content="Check live developer reports on local bank cards, Paddle, PayPal, Stripe, and Wise in your country, compare any two passports side by side, and see why leaving is itself a privilege.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="theme-color" content="#111111">
 <link rel="canonical" href="https://devlottery.workproof.one/escape">
@@ -13,8 +13,8 @@
 <link rel="alternate" hreflang="x-default" href="https://devlottery.workproof.one/escape">
 <link rel="manifest" href="/site.webmanifest">
 <meta property="og:site_name" content="DEV Lottery">
-<meta property="og:title" content="DEV Lottery · Escape Route Planner & Live Payout Radar">
-<meta property="og:description" content="Test the Start-From-Zero playbook from your passport, compare direct-Stripe launchpads worldwide, and check live local Paddle, PayPal, Stripe & bank card reports.">
+<meta property="og:title" content="DEV Lottery · Live Local Payout Radar & Passport Reality">
+<meta property="og:description" content="Check live local builder reports on bank cards, Paddle, PayPal & Stripe, export a split VS passport receipt, and see the real visa and currency wall.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://devlottery.workproof.one/escape">
 <meta property="og:locale" content="en_US">
@@ -23,18 +23,18 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="DEV Lottery Escape Route Planner 3D flight arcs and Start-From-Zero passport friction comparison">
+<meta property="og:image:alt" content="DEV Lottery Live Payout Radar and Passport Reality comparison">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="DEV Lottery · Same Code. 21x Harder Start.">
-<meta name="twitter:description" content="Test the 4-step Start-From-Zero simulator on your passport, map direct-Stripe launchpads, and check live local payout & card status.">
+<meta name="twitter:title" content="DEV Lottery · Live Local Payout Radar & Passport Reality">
+<meta name="twitter:description" content="Check what payment rails and local cards actually work in your country right now, and compare passport friction side by side.">
 <meta name="twitter:image" content="https://devlottery.workproof.one/assets/og-escape.png">
-<meta name="twitter:image:alt" content="DEV Lottery Escape Route Planner 3D flight arcs and Start-From-Zero passport friction comparison">
+<meta name="twitter:image:alt" content="DEV Lottery Live Payout Radar and Passport Reality comparison">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="apple-touch-icon" href="assets/icon.svg">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-  {"@type":"WebApplication","name":"DEV Lottery Escape Route Planner & Live Payout Radar","url":"https://devlottery.workproof.one/escape","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","image":"https://devlottery.workproof.one/assets/og-escape.png","description":"Passport friction simulator comparing dev-tool cost, Stripe availability, visa walls, and live community payout reports across 35 countries."},
-  {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"DEV Lottery","item":"https://devlottery.workproof.one/"},{"@type":"ListItem","position":2,"name":"Escape Planner & Radar","item":"https://devlottery.workproof.one/escape"}]}
+  {"@type":"WebApplication","name":"DEV Lottery Live Payout Radar & Passport Reality","url":"https://devlottery.workproof.one/escape","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","image":"https://devlottery.workproof.one/assets/og-escape.png","description":"Live community payment & local card radar alongside real passport visa and currency-runway comparisons across 35 countries."},
+  {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"DEV Lottery","item":"https://devlottery.workproof.one/"},{"@type":"ListItem","position":2,"name":"Payout Radar","item":"https://devlottery.workproof.one/escape"}]}
 ]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,61 +46,10 @@
 <div id="appNav"></div>
 <div id="appTicker"></div>
 
-<section class="band"><div class="wrap">
-<span class="kicker" id="escKicker">ESCAPE ROUTE PLANNER & SIMULATOR</span>
-<h1 id="escH1">Where you start, and where you can leap.</h1>
-<p class="note" style="font-size:16px;max-width:72ch;margin:10px 0 0" id="escIntro">The US and Western Europe aren't the only Easy Mode launchpads. Map direct-Stripe hubs worldwide and test the 4-step indie hacker playbook side by side.</p>
-
-<div class="box">
-<div class="box-top">
-<div class="pickers">
-<label for="simA" id="lblA" style="font-weight:700"></label><select id="simA"></select>
-<label for="simB" id="lblB" style="font-weight:700"></label><select id="simB"></select>
-</div>
-<div class="actions" style="margin:0">
-<button type="button" class="primary" id="runSimBtn" style="min-height:46px;font-size:17px"></button>
-</div>
-</div>
-
-<div class="map-wrap" id="escapeMap" style="margin-top:16px;border:2px solid var(--line)"></div>
-
-<div style="margin-top:16px">
-<b id="altHeading" style="font-size:15px"></b>
-<div class="alt-grid" id="altGrid"></div>
-</div>
-
-<div class="sim-steps" id="simSteps"></div>
-
-<div class="sim-verdict" id="simVerdict">
-<div>
-<h3 id="simVerdictTitle"></h3>
-<p id="simVerdictSub"></p>
-</div>
-<div class="actions" style="margin:0">
-<button type="button" id="vsDlBtn"></button>
-<button type="button" id="vsCopyBtn"></button>
-<a class="btn" id="vsShareBtn" href="https://x.com/intent/post" target="_blank" rel="noopener noreferrer"></a>
-</div>
-</div>
-
-<div class="box" style="margin-top:16px;box-shadow:none;background:var(--bg);padding:14px 16px;border-style:dashed;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
-<span id="respectText" style="font-size:15px"></span>
-<button type="button" id="respectBtn" aria-pressed="false"></button>
-</div>
-</div>
-</div></section>
-
-<section id="reality" class="band" style="border-top:2px solid var(--line)"><div class="wrap">
-<span class="kicker" id="realKicker"></span>
-<h2 id="realH2"></h2>
-<p class="note" style="font-size:16px;max-width:74ch;margin:10px 0 0" id="realIntro"></p>
-<div class="reality-grid" id="realityGrid"></div>
-</div></section>
-
-<section id="radar" class="band" style="border-top:2px solid var(--line)"><div class="wrap">
-<span class="kicker" id="radKicker"></span>
-<h2 id="radH2"></h2>
-<p class="note" style="max-width:70ch;margin:8px 0 0" id="radIntro"></p>
+<section id="radar" class="band"><div class="wrap">
+<span class="kicker" id="radKicker">LIVE PAYOUT & CARD RADAR</span>
+<h1 id="radH2">What actually works in your country right now?</h1>
+<p class="note" style="font-size:16px;max-width:70ch;margin:10px 0 0" id="radIntro">Most playbooks assume your local bank card buys dev tools and Stripe pays out. Here local developers log what works today, and what broke or froze.</p>
 
 <div class="box">
 <div class="box-top">
@@ -129,20 +78,52 @@
 </div>
 </div></section>
 
+<section id="reality" class="band" style="border-top:2px solid var(--line)"><div class="wrap">
+<span class="kicker" id="realKicker"></span>
+<h2 id="realH2"></h2>
+<p class="note" style="font-size:16px;max-width:74ch;margin:10px 0 0" id="realIntro"></p>
+
+<div class="box">
+<div class="box-top">
+<div class="pickers">
+<label for="simA" id="lblA" style="font-weight:700"></label><select id="simA"></select>
+<label for="simB" id="lblB" style="font-weight:700"></label><select id="simB"></select>
+</div>
+</div>
+
+<div class="reality-grid" id="realityGrid"></div>
+
+<div class="sim-verdict" id="simVerdict">
+<div>
+<h3 id="simVerdictTitle"></h3>
+<p id="simVerdictSub"></p>
+</div>
+<div class="actions" style="margin:0">
+<button type="button" id="vsDlBtn"></button>
+<button type="button" id="vsCopyBtn"></button>
+<a class="btn" id="vsShareBtn" href="https://x.com/intent/post" target="_blank" rel="noopener noreferrer"></a>
+</div>
+</div>
+
+<div class="box" style="margin-top:16px;box-shadow:none;background:var(--bg);padding:14px 16px;border-style:dashed;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+<span id="respectText" style="font-size:15px"></span>
+<button type="button" id="respectBtn" aria-pressed="false"></button>
+</div>
+</div>
+</div></section>
+
 <div id="appFooter"></div>
 
-<script src="assets/geo.js"></script>
 <script src="assets/core.js"></script>
 <script>
 {
-const {C,by,ALT_HUBS,API_BASE,still,qs,$,nf,esc,cname,ctier,cnote,fh,fdays,pageUrl,getLang,getHome,setHome,sortedOptions,renderWorldMap,mountChrome,stepEval,dlBlob}=window.DL;
+const {C,by,API_BASE,qs,$,nf,esc,cname,ctier,cnote,fh,fdays,pageUrl,getLang,getHome,setHome,sortedOptions,mountChrome,stepEval,dlBlob}=window.DL;
 
 const qA=(qs.get("a")||"").toUpperCase(),qB=(qs.get("b")||"").toUpperCase();
 const NON_EASY=C.filter(c=>c.tierKey!=="easy");
 const randNonEasy=()=>NON_EASY[Math.floor(Math.random()*NON_EASY.length)]||by.IND;
 let aIso=by[qA]?qA:(getHome()||randNonEasy().iso);
 let bIso=by[qB]?qB:(aIso==="USA"?"SGP":"USA");
-let simDone=[true,true,true,true];
 let gSalutes=null,respected=false;
 try{respected=localStorage.getItem("devlottery-respect")==="1"}catch{}
 
@@ -209,57 +190,6 @@ function renderRadar(){
   }
 }
 
-function renderEscapeMapAndHubs(){
-  const a=by[aIso],b=by[bIso],isAr=getLang()==="ar";
-  const hubs=ALT_HUBS.filter(iso=>iso!==a.iso&&by[iso]);
-  renderWorldMap($("escapeMap"),{activeIso:a.iso,compareIso:b.iso,arcIsos:hubs,onSelect:iso=>{
-    if(iso===aIso)return;
-    bIso=iso;$("simB").value=bIso;renderSim();renderEscapeMapAndHubs();
-  }});
-  $("altGrid").innerHTML=hubs.map(iso=>{
-    const x=by[iso],diff=x.score-a.score;
-    return '<button type="button" class="alt-card'+(iso===bIso?" selected":"")+'" data-alt="'+iso+'">'
-      +'<div style="display:flex;justify-content:space-between;align-items:center"><b>'+x.flag+' '+cname(x)+'</b><span class="num" style="font-weight:700">'+x.score+'/100</span></div>'
-      +'<span class="jump">'+(diff>0?"+"+diff+(isAr?" نقطة عن بلدك":" pts jump"):(isAr?"مستوى سهل · Stripe مباشر":"Easy Mode · Direct Stripe"))+'</span>'
-      +'<small class="note" style="color:inherit;opacity:.8">'+fh(x.hours)+(isAr?" لـ 20$ · ":" for $20 · ")+x.visa+(isAr?" وجهة":" visa-free")+'</small>'
-      +'</button>';
-  }).join("");
-}
-
-function renderSim(){
-  const a=by[aIso],b=by[bIso],isAr=getLang()==="ar";
-  const steps=isAr?[
-    ["01","حزمة 4 أدوات بناء ($80/شهر = 4 × وحدة 20$)","Cursor + Claude + استضافة + نطاق (4 أضعاف وحدة الـ 20$ الأساسية في المؤشر)"],
-    ["02","اربط Stripe واقبض أول 1$","«فقط ضع رابط Stripe على صفحة الهبوط»"],
-    ["03","تذكرة ذهاب لبالي لبدء البناء","«احجز تذكرة إلى شرق آسيا وانطلق من الصفر»"],
-    ["04","احضر YC أو مؤتمراً في سان فرانسيسكو","لقاء المستثمرين والمؤسسين وجهاً لوجه"]
-  ]:[
-    ["01","4-Tool Indie Stack ($80/mo = 4 × $20 unit)","Cursor + Claude + Hosting + Domain (4× the $20/mo baseline shown on the index)"],
-    ["02","Connect Stripe for your first $1","\"Just slap a Stripe Checkout link on your landing page\""],
-    ["03","Buy a ticket to Bali & grind","\"Just fly to Southeast Asia and build from zero\""],
-    ["04","Fly to San Francisco for YC / Tech Conf","Meet founders, customers & investors in person"]
-  ];
-  $("simSteps").innerHTML=steps.map((s,i)=>{
-    const done=simDone[i],ea=stepEval(i,a),eb=stepEval(i,b);
-    return '<div class="q-card'+(done?' done':'')+'"><div class="q-head"><div><span class="q-num">'+s[0]+'</span><h3 class="q-title" style="margin-top:6px">'+s[1]+'</h3><p class="q-desc">'+s[2]+'</p></div>'
-      +(done?'':'<button type="button" class="mini-btn" data-step="'+i+'">'+(isAr?"جرّب":"Test")+'</button>')+'</div>'
-      +(done?'<div class="q-res"><div class="q-col"><small>'+a.flag+' '+cname(a)+'</small><span class="q-badge '+ea.cls+'">'+ea.badge+'</span><div>'+ea.txt+'</div></div><div class="q-col"><small>'+b.flag+' '+cname(b)+'</small><span class="q-badge '+eb.cls+'">'+eb.badge+'</span><div>'+eb.txt+'</div></div></div>':'')+'</div>';
-  }).join("");
-
-  const hi=a.hours>=b.hours?a:b,lo=hi===a?b:a,mult=hi.hours/lo.hours,mStr=mult>=1.95?Math.round(mult)+"x":mult.toFixed(1)+"x";
-  $("simVerdict").hidden=!simDone.every(Boolean);
-  $("simVerdictTitle").textContent=a===b?(isAr?"اختر دولتين مختلفتين للمقارنة.":"Pick two different passports to compare.")
-    :(isAr?"نفس الكود. نفس الاجتهاد. خط البداية في "+hi.flag+" "+hi.ar+" أصعب بـ "+mStr+" من "+lo.flag+" "+lo.ar+".":"Same code. Same hustle. "+hi.flag+" "+hi.en+"'s \"zero\" is "+mStr+" harder than "+lo.flag+" "+lo.en+".");
-  $("simVerdictSub").textContent=isAr?"الدرجة: "+a.ar+" ("+a.score+"/100 · "+a.tierAr+") مقابل "+b.ar+" ("+b.score+"/100 · "+b.tierAr+").":"Starting Line Score: "+a.en+" ("+a.score+"/100 · "+a.tierEn+") vs "+b.en+" ("+b.score+"/100 · "+b.tierEn+").";
-  const shareUrl=location.origin+location.pathname+"?lang="+getLang()+"&a="+a.iso+"&b="+b.iso;
-  const vsTxt=isAr?"اختبرتُ خطة «الانطلاق من الصفر» على #DEVLottery:\n"+a.flag+" "+a.ar+" ("+a.score+"/100) مقابل "+b.flag+" "+b.ar+" ("+b.score+"/100)\n• حزمة AI ($80): "+fh(a.hours*4)+" مقابل "+fh(b.hours*4)+"\n• الدفع: "+cnote(a)+"\n"+shareUrl
-    :"Tested the \"Start From Zero\" playbook on #DEVLottery:\n"+a.flag+" "+a.en+" ("+a.score+"/100) vs "+b.flag+" "+b.en+" ("+b.score+"/100)\n• $80/mo AI stack: "+fh(a.hours*4)+" vs "+fh(b.hours*4)+"\n• Payments: "+a.noteEn+"\n"+shareUrl;
-  $("vsShareBtn").href="https://x.com/intent/post?text="+encodeURIComponent(vsTxt);
-  $("vsCopyBtn").hidden=!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
-  updateRespectUI();
-  renderReality();
-}
-
 function renderReality(){
   const a=by[aIso],b=by[bIso],isAr=getLang()==="ar";
   const runwayA=((5000/20)*a.hours/160),runwayB=((5000/20)*b.hours/160);
@@ -272,30 +202,41 @@ function renderReality(){
       +'<h3>'+(isAr?"01 · لماذا يهاجر المطورون بدل «إصلاح البلد»؟":"01 · Why builders leave instead of \"just fixing home\"")+'</h3>'
       +'<ul class="reality-list">'
       +(isAr
-        ?'<li><b>لا يمكنك كمطوّر فرد برمجة حلّ لعقبات سيادية:</b> المبرمج في '+a.flag+' '+a.ar+' ('+cnote(a)+') لا يستطيع وحده إدخال Stripe، ولا إلغاء قيود الصرف والبطاقات الدولية، ولا أن يفتح وحده '+Math.max(0,b.visa-a.visa)+' وجهة بلا تأشيرة يملكها جواز '+b.ar+'.</li>'
+        ?'<li><b>لا يمكنك كمطوّر فرد برمجة حلّ لعقبات سيادية:</b> المبرمج في '+a.flag+' '+a.ar+' ('+cnote(a)+') لا يستطيع وحده إدخال Stripe، ولا إلغاء قيود الصرف والبطاقات الدولية، ولا التفاوض على 130 اتفاقية تأشيرة.</li>'
          +'<li><b>المطالبة بإصلاح الدولة قبل أول 20$:</b> مطالبة مطوّر شاب بـ«تطوير بلده أولاً» قبل أن يتمكن حتى من قبض ثمن تطبيق عالمي هي تحميل شخص واحد مسؤولية عقود من السياسات المصرفية والمالية.</li>'
          +'<li><b>الرحيل ليس كرهاً للوطن:</b> كثير من المطورين يهاجرون لأن البقاء يعني استنزاف عمرهم في الالتفاف على الحظر المصرفي بدل بناء المنتجات. وعندما ينجحون في الخارج، تعود التحويلات والخبرة والوظائف عن بُعد إلى بلدهم.</li>'
-        :'<li><b>One developer cannot code away sovereign walls:</b> A solo builder in '+a.flag+' '+a.en+' ('+a.noteEn+') cannot personally make Stripe launch, lift capital controls, or unlock the '+Math.max(0,b.visa-a.visa)+' extra visa-free destinations a '+b.en+' passport already has.</li>'
+        :'<li><b>One developer cannot code away sovereign walls:</b> A solo builder in '+a.flag+' '+a.en+' ('+a.noteEn+') cannot personally make Stripe launch, lift capital controls, or negotiate 130+ visa-free treaties.</li>'
          +'<li><b>Fixing macro-policy before earning $20:</b> Telling a developer to "develop your country first" before they can even legally receive a $20 SaaS payment asks one person to solve decades of banking policy before shipping v1.</li>'
-         +'<li><b>Leaving isn\'t abandoning home:</b> Many builders emigrate because staying means spending years fighting currency & payout walls instead of serving users, and diaspora founders send capital, mentorship, and remote jobs back home.</li>')
+         +'<li><b>Leaving isn\'t abandoning home:</b> Many builders emigrate because staying means spending years fighting currency & payout walls instead of serving users. Diaspora founders send capital, mentorship, and remote jobs back home.</li>')
       +'</ul>'
     +'</article>'
     +'<article class="reality-card is-dark">'
-      +'<h3>'+(isAr?"02 · «ببساطة ارحل!»: الرحيل بحدّ ذاته امتياز":"02 · \"Just leave!\": Leaving itself is a privilege")+'</h3>'
+      +'<h3>'+(isAr?"02 · «ببساطة ارحل!» والرحيل بحدّ ذاته امتياز":"02 · \"Just leave!\" Leaving itself is a privilege")+'</h3>'
       +'<div class="reality-stats">'
         +'<div class="reality-stat"><small>'+(isAr?"ادخار 5,000$ للهجرة (بدخل خط الأساس)":"Saving a $5,000 move runway (baseline GNI)")+'</small><b class="num">'+fmtMos(runwayA)+'</b><div style="font-size:12px;opacity:.85">'+a.flag+' '+cname(a)+' vs '+b.flag+' '+cname(b)+': <span class="num">'+fmtMos(runwayB)+'</span></div></div>'
         +'<div class="reality-stat"><small>'+(isAr?"جدار التأشيرات (وجهات بلا فيزا)":"The Visa Wall (visa-free destinations)")+'</small><b class="num">'+a.visa+'</b><div style="font-size:12px;opacity:.85">'+a.flag+' '+cname(a)+' vs '+b.flag+' '+cname(b)+': <span class="num">'+b.visa+'</span></div></div>'
       +'</div>'
       +'<ul class="reality-list">'
       +(isAr
-        ?'<li><b>جدار الفيزا:</b> ليس كل جواز يحجز تذكرة ويرحل غداً. الهجرة القانونية تعني طوابير سفارات، وكشوف حساب بالعملة الصعبة، ورسوم غير مستردة (185$ لتأشيرة أمريكا + حتى 250$ «رسم النزاهة» الجديد)، ونسب رفض عالية.</li>'
+        ?'<li><b>جدار الفيزا:</b> ليس كل جواز يحجز تذكرة ويرحل غداً. الهجرة القانونية تعني طوابير سفارات، وكشوف حساب بالعملة الصعبة، ورسوم غير مستردة (185$ لتأشيرة أمريكا، وبعض الجنسيات تواجه ضماناً مالياً إضافياً)، ونسب رفض عالية.</li>'
          +'<li><b>فخّ تفاوت العملات:</b> جمع مبلغ بداية متواضع (5,000$ للتذكرة والضمان وأول شهرين) يساوي <span class="num">'+fmtMos(runwayA)+'</span> من العمل بدخل الأساس المحلي في '+a.ar+' مقابل <span class="num">'+fmtMos(runwayB)+'</span> في '+b.ar+'.</li>'
          +'<li><b>الحلقة المغلقة:</b> لكي ترحل تحتاج دخلاً بالعملة الصعبة؛ ولكي تكسب بالعملة الصعبة تحتاج بوابات الدفع التي لا يملكها جوازك أصلاً.</li>'
-        :'<li><b>The Visa Wall:</b> Not every passport can book a flight tomorrow. Moving legally means embassy queues, hard-currency bank proof, non-refundable fees ($185 US visa + up to $250 new "integrity fee"), and high refusal risk.</li>'
+        :'<li><b>The Visa Wall:</b> Not every passport can book a flight tomorrow. Moving legally means embassy queues, hard-currency bank proof, non-refundable fees ($185 US visa, plus a refundable bond for some nationalities), and high refusal risk.</li>'
          +'<li><b>The Currency Gap:</b> Saving a modest $5,000 relocation runway (flight + deposit + 2 months rent) equals <span class="num">'+fmtMos(runwayA)+'</span> of local baseline income in '+a.en+' vs <span class="num">'+fmtMos(runwayB)+'</span> in '+b.en+'.</li>'
          +'<li><b>The Catch-22:</b> To afford leaving you need hard-currency income; to earn hard-currency income you need the global payment rails your passport is locked out of.</li>')
       +'</ul>'
     +'</article>';
+
+  const hi=a.hours>=b.hours?a:b,lo=hi===a?b:a,mult=hi.hours/lo.hours,mStr=mult>=1.95?Math.round(mult)+"x":mult.toFixed(1)+"x";
+  $("simVerdictTitle").textContent=a===b?(isAr?"اختر دولتين مختلفتين للمقارنة.":"Pick two different passports to compare.")
+    :(isAr?"نفس الكود. نفس الاجتهاد. خط البداية في "+hi.flag+" "+hi.ar+" أصعب بـ "+mStr+" من "+lo.flag+" "+lo.ar+".":"Same code. Same hustle. "+hi.flag+" "+hi.en+"'s \"zero\" is "+mStr+" harder than "+lo.flag+" "+lo.en+".");
+  $("simVerdictSub").textContent=isAr?"الدرجة: "+a.ar+" ("+a.score+"/100 · "+a.tierAr+") مقابل "+b.ar+" ("+b.score+"/100 · "+b.tierAr+").":"Starting Line Score: "+a.en+" ("+a.score+"/100 · "+a.tierEn+") vs "+b.en+" ("+b.score+"/100 · "+b.tierEn+").";
+  const shareUrl=location.origin+location.pathname+"?lang="+getLang()+"&a="+a.iso+"&b="+b.iso;
+  const vsTxt=isAr?"قارنتُ خط البداية على #DEVLottery:\n"+a.flag+" "+a.ar+" ("+a.score+"/100) مقابل "+b.flag+" "+b.ar+" ("+b.score+"/100)\n• حزمة 4 أدوات ($80): "+fh(a.hours*4)+" مقابل "+fh(b.hours*4)+"\n• الدفع: "+cnote(a)+"\n"+shareUrl
+    :"Compared developer starting lines on #DEVLottery:\n"+a.flag+" "+a.en+" ("+a.score+"/100) vs "+b.flag+" "+b.en+" ("+b.score+"/100)\n• $80/mo 4-tool stack: "+fh(a.hours*4)+" vs "+fh(b.hours*4)+"\n• Payments: "+a.noteEn+"\n"+shareUrl;
+  $("vsShareBtn").href="https://x.com/intent/post?text="+encodeURIComponent(vsTxt);
+  $("vsCopyBtn").hidden=!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
+  updateRespectUI();
 }
 
 function updateRespectUI(){
@@ -321,9 +262,9 @@ async function vsBlob(){
   g.fillStyle=P;g.fillRect(0,0,W,H);g.strokeStyle=I;g.lineWidth=4;g.strokeRect(24,24,W-48,H-48);
   g.fillStyle=I;g.fillRect(24,24,W-48,74);
   g.fillStyle=G;g.font=isAr?'800 26px "Cairo", "IBM Plex Sans Arabic", sans-serif':'700 26px "Space Grotesk", sans-serif';g.textAlign=isAr?"right":"left";g.direction=isAr?"rtl":"ltr";
-  g.fillText(isAr?"DEV LOTTERY · إيصال الانطلاق من الصفر":"DEV LOTTERY · START FROM ZERO RECEIPT",isAr?W-52:52,70);
+  g.fillText(isAr?"DEV LOTTERY · مقارنة خط البداية":"DEV LOTTERY · STARTING LINE RECEIPT",isAr?W-52:52,70);
   g.fillStyle=P;g.font=isAr?'600 20px "IBM Plex Sans Arabic", sans-serif':'600 19px "IBM Plex Mono", monospace';g.textAlign=isAr?"left":"right";
-  g.fillText(isAr?"المهارات نفسها. نقطة البداية مختلفة.":"SAME HUSTLE. DIFFERENT SPAWN POINT.",isAr?52:W-52,69);
+  g.fillText(isAr?"نفس الكود. نقطة البداية مختلفة.":"SAME CODE. DIFFERENT STARTING LINE.",isAr?52:W-52,69);
   const drawSide=(c,ox)=>{
     const cw=536,cy=120,ch=444,look={easy:[G,I],normal:[K,I],hard:["#D95D14","#FFFFFF"],nightmare:[R,"#FFFFFF"]}[c.tierKey];
     g.fillStyle=K;g.fillRect(ox,cy,cw,ch);g.strokeStyle=I;g.lineWidth=3;g.strokeRect(ox,cy,cw,ch);
@@ -358,44 +299,36 @@ $("vsCopyBtn").addEventListener("click",async()=>{try{const b=await vsBlob();awa
 
 function renderAll(){
   const isAr=getLang()==="ar";
-  document.title=isAr?"DEV Lottery · مخطّط الخروج ورادار بوابات الدفع الحيّ":"DEV Lottery · Escape Route Planner & Live Payout Radar";
-  $("escKicker").textContent=isAr?"مخطّط الخروج ومحاكي الانطلاق من الصفر":"ESCAPE ROUTE PLANNER & SIMULATOR";
-  $("escH1").textContent=isAr?"من أين تبدأ، وإلى أين يمكنك القفز؟":"Where you start, and where you can leap.";
-  $("escIntro").textContent=isAr?"قارن أي جوازي سفر جنباً إلى جنب: تكلفة أدوات البناء، توفر Stripe، قيود التأشيرات، ومحطات البناء الأسهل خارج أمريكا وأوروبا الغربية.":"Compare any two passports side by side: dev-tool costs, Stripe access, visas, and easier global launchpads beyond the US & Western Europe.";
-  $("lblA").textContent=isAr?"جواز سفرك الحقيقي":"Your Real Passport";$("lblB").textContent=isAr?"مقابل / الوجهة":"vs. / Target Hub";
-  $("runSimBtn").textContent=isAr?"أعد تشغيل الخطوات الأربع ←":"Replay All 4 Steps →";
-  $("altHeading").textContent=isAr?"محطات بناء «سهل» خارج أمريكا وأوروبا الغربية (انقر للمقارنة على الخريطة):":"Easy Mode launchpads beyond US & Western Europe (click to map & compare):";
-  $("vsDlBtn").textContent=isAr?"نزّل بطاقة المقارنة PNG":"Download VS Card PNG";
-  $("vsCopyBtn").textContent=isAr?"انسخ البطاقة":"Copy VS Card";
-  $("vsShareBtn").textContent=isAr?"شارك الإيصال على X":"Post Receipt on X";
-
+  document.title=isAr?"DEV Lottery · رادار بوابات الدفع الحيّ وواقع الهجرة":"DEV Lottery · Live Local Payout Radar & Passport Reality";
   $("radKicker").textContent=isAr?"رادار الدفع والبطاقات الحيّ (ما يتجاهله الوضع السهل)":"LIVE PAYOUT & CARD RADAR (WHAT EASY MODE IGNORES)";
   $("radH2").textContent=isAr?"ما الذي يعمل فعلاً في بلدك هذا الشهر؟":"What actually works in your country right now?";
-  $("radIntro").textContent=isAr?"معظم الأدلة تفترض أن بطاقتك تشتري الأدوات وأن Stripe يرسل المال. هنا يوثّق المطوّرون المحليون ما يعمل فعلاً وما توقف أو جُمّد مؤخراً.":"Most playbooks assume your bank card buys dev tools and Stripe pays out. Here local builders log what actually works, and what broke or froze this month.";
+  $("radIntro").textContent=isAr?"معظم الأدلة تفترض أن بطاقتك تشتري الأدوات وأن Stripe يرسل المال. هنا يوثّق المطوّرون المحليون ما يعمل فعلاً وما توقف أو جُمّد مؤخراً.":"Most playbooks assume your local bank card buys dev tools and Stripe pays out. Here local builders log what actually works, and what broke or froze this month.";
   $("radPickLbl").textContent=isAr?"حالة البوابات والبطاقات في:":"Payment & card status in:";
-  $("toShipsLink").textContent=isAr?"مشاريع مطوري هذا البلد ←":"Builders from this country →";
+  $("toShipsLink").textContent=isAr?"مطوّرو هذا البلد ←":"Builders from this country →";
   $("rfTitle").textContent=isAr?"أضف تأكيداً حياً لحالة بطاقة أو بوابة دفع":"Report a live card or payout status update";
   $("rfRailLbl").textContent=isAr?"البوابة / البطاقة":"Payment Rail / Card";$("rfStatLbl").textContent=isAr?"الحالة الحالية":"Current Status";
   $("rfNoteLbl").textContent=isAr?"ملاحظة مختصرة (مثلاً: البطاقة المحلية مرفوضة على OpenAI، أو Paddle سحب عبر Wise)":"Short note (e.g. Local bank card declined on APIs, or Paddle paid out to Wise in 2d)";
   $("rfNote").placeholder=isAr?"مثال: Paddle قبل مشروعي وسحبت عبر Wise بدون مشاكل...":"e.g. Paddle approved my SaaS and settled cleanly...";
   $("rfSubmit").textContent=isAr?"نشر التحديث الحيّ":"Publish Live Update";
 
+  $("lblA").textContent=isAr?"جواز سفرك الحقيقي":"Your Real Passport";$("lblB").textContent=isAr?"مقارنة مع":"Compare with";
+  $("vsDlBtn").textContent=isAr?"نزّل بطاقة المقارنة PNG":"Download VS Card PNG";
+  $("vsCopyBtn").textContent=isAr?"انسخ البطاقة":"Copy VS Card";
+  $("vsShareBtn").textContent=isAr?"شارك الإيصال على X":"Post Receipt on X";
+
   const opts=sortedOptions();
-  $("simA").innerHTML=opts;$("simB").innerHTML=opts;$("radSel").innerHTML=opts;
-  $("simA").value=aIso;$("simB").value=bIso;$("radSel").value=aIso;
+  $("radSel").innerHTML=opts;$("simA").innerHTML=opts;$("simB").innerHTML=opts;
+  $("radSel").value=aIso;$("simA").value=aIso;$("simB").value=bIso;
   $("rfRail").innerHTML=RAILS.map(r=>'<option value="'+r+'">'+railLabel(r,isAr)+'</option>').join("");
   $("rfStat").innerHTML=[["working",isAr?"🟢 يعمل بنجاح":"🟢 Working"],["limited",isAr?"🟡 يعمل بقيود":"🟡 Limited / Friction"],["blocked",isAr?"🔴 متوقف / مرفوض":"🔴 Blocked / Rejected"]].map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join("");
 
-  renderEscapeMapAndHubs();renderSim();loadRadar(aIso);
+  renderReality();loadRadar(aIso);
 }
 
-const syncA=iso=>{aIso=iso;setHome(iso);if(bIso===aIso)bIso=aIso==="NLD"?"ARE":"NLD";$("simA").value=aIso;$("simB").value=bIso;$("radSel").value=aIso;renderEscapeMapAndHubs();renderSim();loadRadar(aIso)};
+const syncA=iso=>{aIso=iso;setHome(iso);if(bIso===aIso)bIso=aIso==="USA"?"SGP":"USA";$("simA").value=aIso;$("simB").value=bIso;$("radSel").value=aIso;renderReality();loadRadar(aIso)};
 $("simA").addEventListener("change",()=>syncA($("simA").value));
 $("radSel").addEventListener("change",()=>syncA($("radSel").value));
-$("simB").addEventListener("change",()=>{bIso=$("simB").value;renderEscapeMapAndHubs();renderSim()});
-$("altGrid").addEventListener("click",e=>{const b=e.target.closest("button[data-alt]");if(!b)return;bIso=b.dataset.alt;$("simB").value=bIso;renderEscapeMapAndHubs();renderSim()});
-$("simSteps").addEventListener("click",e=>{const b=e.target.closest("button[data-step]");if(!b)return;simDone[+b.dataset.step]=true;renderSim()});
-$("runSimBtn").addEventListener("click",()=>{simDone=[false,false,false,false];renderSim();[0,1,2,3].forEach(i=>setTimeout(()=>{simDone[i]=true;renderSim()},still?0:i*160))});
+$("simB").addEventListener("change",()=>{bIso=$("simB").value;renderReality()});
 document.addEventListener("click",e=>{const tk=e.target.closest("#appTicker button[data-iso]");if(tk)syncA(tk.dataset.iso)});
 
 $("radarForm").addEventListener("submit",async e=>{

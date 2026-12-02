@@ -523,8 +523,8 @@ function mountChrome(activePage, onLangChange){
   if(navEl){
     const tabs=[
       ["home",pageUrl("/"),isAr?"الخريطة واليانصيب":"Map & Lottery"],
-      ["escape",pageUrl("/escape"),isAr?"مخطّط الخروج والرادار":"Escape & Radar"],
-      ["ships",pageUrl("/ships"),isAr?"ساحة البنائين":"Hard Mode Ships"]
+      ["escape",pageUrl("/escape"),isAr?"رادار الدفع والواقع":"Payout Radar"],
+      ["ships",pageUrl("/ships"),isAr?"ساحة البنائين":"Builders Wall"]
     ];
     navEl.innerHTML='<nav aria-label="'+(isAr?"الأقسام":"Navigation")+'"><div class="wrap">'
       +'<div class="nav-head">'

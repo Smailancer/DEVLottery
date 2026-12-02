@@ -112,12 +112,6 @@
 </div>
 <p class="note" id="coverage" style="margin-top:8px"></p>
 
-<div class="race-box" id="raceBox">
-<div class="race-head"><b id="raceTitle"></b><span class="note" id="raceSub"></span></div>
-<div id="raceGraphic"></div>
-<div class="race-leg" id="raceLeg"></div>
-</div>
-
 <div class="hub-grid" id="hubGrid"></div>
 </div></section>
 
@@ -269,91 +263,12 @@ function selectCountry(iso,animate){
   $("toEscape").href=pageUrl("/escape",{a:c.iso,b:ref.iso,lang:getLang()});
   $("share").href="https://x.com/intent/post?text="+encodeURIComponent(shareText(c,ref,lastEscapeN));
   $("copyImg").hidden=!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
-  renderRace(c,ref);
   renderWorldMap($("worldMap"),{activeIso:c.iso,compareIso:ref.iso,fly:!!animate,onSelect:id=>{lastEscapeN=0;renderEscape();selectCountry(id,true)}});
   if(animate){
     for(const el of [$("tBody"),$("tTierBox")]){el.classList.remove("land","slam");void el.offsetWidth}
     $("tBody").classList.add("land");$("tTierBox").classList.add("slam");
     if(c.blocked){const st=$("tStampText");st.classList.remove("stamp-pop");void st.offsetWidth;st.classList.add("stamp-pop")}
   }
-}
-
-function renderRace(curC,refC){
-  const isAr=getLang()==="ar";
-  const top=refC.score>=curC.score?refC:curC;
-  const bot=top===refC?curC:refC;
-  const gap=Math.abs(top.score-bot.score);
-  $("raceTitle").textContent=isAr?"تصوّر خط البداية: نفس السباق، مسافات وأثقال مختلفة":"THE STARTING LINE: SAME RACE, DIFFERENT BURDEN";
-  $("raceSub").textContent=gap===0
-    ?(isAr?"خط بداية متقارب بين الدولتين.":"Similar starting line between both countries.")
-    :(isAr?top.flag+" "+top.ar+" يبدأ متقدماً بـ "+gap+" نقطة أمام "+bot.flag+" "+bot.ar+" نحو هدف إطلاق منتج وقبض أول دولار."
-      :top.flag+" "+top.en+" starts "+gap+" pts ahead of "+bot.flag+" "+bot.en+" toward shipping and getting paid.");
-
-  const trackL=74,trackR=862,trackW=trackR-trackL;
-  const xFor=s=>Math.round(trackL+(Math.max(0,Math.min(96,s))/100)*trackW);
-  const hurdlesFor=c=>{
-    const out=[];
-    if(c.earn===0)out.push(isAr?"عقوبات":"SANCTIONS");
-    else if(c.earn===75)out.push(isAr?"قيود Stripe":"STRIPE LIMITS");
-    else if(c.earn<100)out.push(isAr?"بلا Stripe":"NO STRIPE");
-    if(c.hours>5)out.push("$20="+fh(c.hours));
-    if(c.visa<100)out.push(isAr?"جدار فيزا":"VISA WALL");
-    return out;
-  };
-  const drawLane=(c,yBase)=>{
-    const x=xFor(c.score),col=c.tierAccent,hList=hurdlesFor(c);
-    const packW=c.hours<=1.2?0:Math.min(34,Math.max(14,Math.round(10+Math.log1p(c.hours)*6)));
-    const packH=c.hours<=1.2?0:Math.min(28,Math.max(14,Math.round(11+Math.log1p(c.hours)*4.5)));
-    const avail=trackR-x-54;
-    const hSvg=hList.map((lbl,idx)=>{
-      if(avail<65)return "";
-      const hx=Math.round(x+44+avail*((idx+0.6)/(hList.length+0.4)));
-      return '<g>'
-        +'<line x1="'+hx+'" y1="'+(yBase-26)+'" x2="'+hx+'" y2="'+yBase+'" stroke="var(--line)" stroke-width="2.5"/>'
-        +'<rect x="'+(hx-34)+'" y="'+(yBase-42)+'" width="68" height="17" fill="#111111" stroke="'+col+'" stroke-width="1.5"/>'
-        +'<text x="'+hx+'" y="'+(yBase-30)+'" fill="#F3F0E8" font-family="IBM Plex Mono,IBM Plex Sans Arabic,monospace" font-size="9.5" font-weight="700" text-anchor="middle">'+lbl+'</text>'
-        +'</g>';
-    }).join("");
-    const packSvg=packW
-      ?'<g><rect x="'+(x-14-packW)+'" y="'+(yBase-34-packH/2)+'" width="'+packW+'" height="'+packH+'" fill="'+col+'" stroke="var(--line)" stroke-width="2"/>'
-        +'<text x="'+(x-14-packW/2)+'" y="'+(yBase-31)+'" fill="#FFFFFF" font-family="IBM Plex Mono,monospace" font-size="8.5" font-weight="700" text-anchor="middle">'+Math.round(c.hours)+'h</text></g>'
-      :'';
-    const runnerSvg='<g>'
-      +packSvg
-      +'<circle cx="'+(x+3)+'" cy="'+(yBase-44)+'" r="6.5" fill="'+col+'" stroke="var(--line)" stroke-width="2"/>'
-      +'<path d="M '+(x-2)+' '+(yBase-36)+' L '+(x+4)+' '+(yBase-20)+' M '+(x-10)+' '+(yBase-28)+' L '+(x+12)+' '+(yBase-31)+' M '+(x+4)+' '+(yBase-20)+' L '+(x-7)+' '+(yBase-3)+' M '+(x+4)+' '+(yBase-20)+' L '+(x+14)+' '+(yBase-4)+'" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round" fill="none"/>'
-      +'</g>';
-    const tagTxt=c.iso+" · "+c.score+"/100";
-    const pillX=Math.max(trackL+44,Math.min(trackR-58,x));
-    return '<g>'
-      +'<rect x="'+trackL+'" y="'+(yBase-54)+'" width="'+trackW+'" height="54" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>'
-      +'<rect x="'+trackL+'" y="'+(yBase-54)+'" width="'+Math.max(4,x-trackL)+'" height="54" fill="'+col+'" opacity="0.14"/>'
-      +'<line x1="'+x+'" y1="'+(yBase-54)+'" x2="'+x+'" y2="'+yBase+'" stroke="'+col+'" stroke-width="2.5" stroke-dasharray="4 3"/>'
-      +hSvg+runnerSvg
-      +'<rect x="'+(pillX-46)+'" y="'+(yBase-74)+'" width="92" height="19" fill="'+col+'" stroke="var(--line)" stroke-width="1.5"/>'
-      +'<text x="'+pillX+'" y="'+(yBase-61)+'" fill="'+(c.tierKey==="easy"?"#111111":"#FFFFFF")+'" font-family="IBM Plex Mono,monospace" font-size="11" font-weight="700" text-anchor="middle">'+tagTxt+'</text>'
-      +'<text x="12" y="'+(yBase-23)+'" fill="var(--ink)" font-family="IBM Plex Mono,IBM Plex Sans Arabic,monospace" font-size="12" font-weight="700">'+c.flag+' '+c.iso+'</text>'
-      +'</g>';
-  };
-
-  const ticks=[0,25,50,75,100].map(v=>{
-    const tx=Math.round(trackL+(v/100)*trackW);
-    return '<line x1="'+tx+'" y1="22" x2="'+tx+'" y2="210" stroke="var(--line)" stroke-opacity="0.18" stroke-dasharray="3 4"/>'
-      +'<text x="'+tx+'" y="226" fill="var(--mute)" font-family="IBM Plex Mono,monospace" font-size="11" font-weight="700" text-anchor="middle">'+v+'m</text>';
-  }).join("");
-  const checkers=Array.from({length:12},(_,i)=>'<rect x="'+(trackR+(i%2)*8)+'" y="'+(24+i*15)+'" width="8" height="15" fill="'+(i%2===0?"#111111":"#F2C230")+'"/>').join("");
-  const finLbl=isAr?"أطلق واقبض":"SHIP & EARN";
-  $("raceGraphic").innerHTML='<svg class="race-svg" viewBox="0 0 960 234" role="img" aria-label="Starting line comparison race">'
-    +ticks
-    +drawLane(top,96)
-    +drawLane(bot,196)
-    +'<g>'+checkers+'<rect x="'+trackR+'" y="24" width="16" height="180" fill="none" stroke="var(--line)" stroke-width="1.5"/>'
-    +'<text x="'+(trackR+54)+'" y="110" fill="var(--ink)" font-family="Space Grotesk,Cairo,sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">'+finLbl+'</text>'
-    +'<text x="'+(trackR+54)+'" y="128" fill="var(--mute)" font-family="IBM Plex Mono,monospace" font-size="11" font-weight="700" text-anchor="middle">100/100</text></g>'
-    +'</svg>';
-  $("raceLeg").innerHTML=isAr
-    ?'<span>المركز على المضمار = درجة خط البداية (0 إلى 100)</span><span>·</span><span>الثقل على الظهر = ساعات العمل لدفع أداة بـ 20$/شهر</span><span>·</span><span>الحواجز = القيود الفعلية (Stripe، تكلفة الأدوات، التأشيرات)</span>'
-    :'<span>Lane position = Starting Line score (0 to 100)</span><span>·</span><span>Backpack weight = work hours for a $20/mo dev tool</span><span>·</span><span>Hurdles = real walls (Stripe, tool cost, visa limits)</span>';
 }
 
 function renderEscape(){
@@ -503,7 +418,7 @@ function renderAll(){
   $("rowMoveDesc").textContent=isAr?"وجهات بلا تأشيرة":"Visa-free destinations";
   $("tierLbl").textContent=isAr?"المستوى":"Difficulty";$("scoreLbl").textContent=isAr?"نقطة البداية":"Starting Line";
   $("tStampText").textContent=isAr?"محظور":"BLOCKED";
-  $("toEscape").textContent=isAr?"خطة الخروج ←":"Escape Route →";
+  $("toEscape").textContent=isAr?"رادار الدفع ←":"Payout Radar →";
   $("imgBtn").textContent=isAr?"صورة PNG":"PNG Ticket";$("copyImg").textContent=isAr?"انسخ الصورة":"Copy PNG";
   $("share").textContent=isAr?"شارك على X":"Post on X";
   $("statGlobalLbl").textContent=isAr?"تذاكر سُحبت حول العالم":"Tickets spun worldwide";
@@ -511,11 +426,10 @@ function renderAll(){
 
   if(chN){const f=by[chIso];$("chGo").textContent=isAr?"اقبل التحدي":"Accept Challenge";$("chText").textContent=isAr?(f?"صديقك من "+f.ar:"صديقك")+" احتاج "+birthsTxt(chN)+" حتى «سهل». كم ستحتاج أنت؟":(f?"Your friend from "+f.en:"A friend")+" needed "+birthsTxt(chN)+" to hit «Easy». Can you beat them?"}
 
-  /* 3 Clear Bridge Cards to the focused pages */
+  /* 2 Clear, Non-Duplicated Bridge Cards */
   $("hubGrid").innerHTML=[
-    [pageUrl("/escape",{a:cur.iso,lang:getLang()}),isAr?"مخطّط الخروج والبدائل":"Escape Route Planner",isAr?"اكتشف محطات بناء سهلة خارج أمريكا وأوروبا الغربية، واختبر خطة الانطلاق من الصفر (أدوات AI + Stripe + التنقّل).":"Map Easy Mode launchpads beyond the US & Western Europe, and run the 4-step Start-From-Zero friction test.",isAr?"افتح المخطّط ←":"Open Escape Planner →"],
-    [pageUrl("/escape",{a:cur.iso,lang:getLang()})+"#radar",isAr?"رادار الدفع والبطاقات الحيّ":"Live Payout & Card Radar",isAr?"هل تعمل البطاقة المحلية لشراء أدوات 20$؟ وما حالة Paddle وPayPal وWise في بلدك بتقارير السكان المحليين؟":"Can a local card pay for $20 dev tools? Check live local reports on Paddle, PayPal, Wise & Stripe in your country.",isAr?"افحص الرادار الحيّ ←":"Check Live Radar →"],
-    [pageUrl("/ships",{country:cur.iso,lang:getLang()}),isAr?"جدار الإثبات في المستوى الصعب":"Hard Mode Hall of Proof",isAr?"مطورون أطلقوا منتجات حقيقية رغم غياب Stripe وقيود البطاقات والصرف. أضف مشروعك واحصل على شارة SVG.":"Builders shipping real products despite missing Stripe, card blocks & FX friction. Add your ship and get an SVG badge.",isAr?"ادخل جدار الإثبات ←":"Enter Hall of Proof →"]
+    [pageUrl("/escape",{a:cur.iso,lang:getLang()}),isAr?"رادار الدفع والواقع الميداني":"Live Payout Radar & Reality",isAr?"هل تعمل البطاقة المحلية لشراء أدوات 20$؟ وما حالة Paddle وPayPal وStripe في بلدك؟ مع بطاقة مقارنة PNG قابلة للمشاركة.":"Check live builder reports on local cards, Paddle, PayPal & Stripe in your country, plus why leaving is itself a privilege.",isAr?"افتح الرادار ←":"Open Payout Radar →"],
+    [pageUrl("/ships",{country:cur.iso,lang:getLang()}),isAr?"ساحة البنائين في المستوى الصعب":"Hard Mode Builders Wall",isAr?"مطوّرون يطلقون منتجاتهم رغم قيود الدفع والصرف، مع طرق القبض التي نجحت معهم وشارات SVG حية لـ GitHub.":"Indie builders shipping products despite payment and currency friction, with working payout recipes and live GitHub SVG badges.",isAr?"ادخل ساحة البنائين ←":"Enter Builders Wall →"]
   ].map(([href,t,p,g])=>'<a class="hub-card" href="'+href+'"><h3>'+t+'</h3><p>'+p+'</p><span class="go">'+g+'</span></a>').join("");
 
   $("qKicker").textContent=isAr?"يانصيب الولادة: الجهد ليس العامل الوحيد":"THE OVARIAN LOTTERY · EFFORT IS NOT THE ONLY VARIABLE";
@@ -529,7 +443,7 @@ function renderAll(){
   $("idxH2").textContent=isAr?"مؤشر خط البداية الكامل":"Full Starting Line Index";
   $("idxSub").innerHTML=isAr?'قارن أي دولتين أو تصفّح جميع الـ <span class="num">'+C.length+'</span> دولة.':'Compare any two countries or explore all <span class="num">'+C.length+'</span> countries.';
   $("cmpA").textContent=isAr?"قارن":"Compare";$("cmpB").textContent=isAr?"مع":"with";
-  $("cmpEscapeLink").textContent=isAr?"اختبر في مخطّط الخروج ←":"Open in Escape Planner →";
+  $("cmpEscapeLink").textContent=isAr?"افحص في رادار الدفع ←":"Check in Payout Radar →";
   $("copyLinkBtn").textContent=isAr?"انسخ الرابط":"Copy Link";
   $("viewCardsBtn").textContent=isAr?"بطاقات":"Cards";$("viewTableBtn").textContent=isAr?"جدول":"Table";
   $("tblCap").textContent=isAr?"بيانات نوفمبر 2026. الدرجة = 40% كسب + 40% شراء + 20% تنقل.":"Data snapshot: Nov 2026. Score = 40% Earn + 40% Buy + 20% Move.";

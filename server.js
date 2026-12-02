@@ -377,11 +377,11 @@ function renderPageHtml(req, template) {
       : `Developer starting line in ${a.en}: ${a.noteEn} · $20/mo tool = ${fmtH(a.hours, false)} of work · ${a.visa} visa-free destinations.`;
   } else if (isAr) {
     if (u.pathname.startsWith("/escape")) {
-      title = "DEV Lottery · مخطّط الخروج ورادار بوابات الدفع الحيّ";
-      desc = "اختبر خطة الانطلاق من الصفر على جواز سفرك، واستكشف محطات Stripe المباشر، وتابع حالة البطاقات وبوابات الدفع في بلدك.";
+      title = "DEV Lottery · رادار الدفع الحيّ وواقع الجوازات";
+      desc = "تابع حالة البطاقات وبوابات الدفع في بلدك من تقارير المطورين، وقارن واقع جواز سفرك ولماذا الهجرة نفسها امتياز.";
     } else if (u.pathname.startsWith("/ships")) {
-      title = "DEV Lottery · جدار الإثبات في المستوى الصعب";
-      desc = "بدون شرط Stripe. مطوّرون أطلقوا منتجات حقيقية رغم قيود الدفع والبطاقات والتأشيرات، مع شارات SVG حية لـ GitHub.";
+      title = "DEV Lottery · ساحة البنائين في المستوى الصعب";
+      desc = "بدون شرط Stripe. مطوّرون أطلقوا منتجات حقيقية مع وصفات الدفع والبطاقات العاملة في بلدانهم وشارات SVG حية لـ GitHub.";
     } else {
       title = "DEV Lottery · ماذا لو وُلدتَ في…؟ مؤشر خط البداية للمطوّرين";
       desc = "معظم منصات البنائين صُمّمت للمستوى السهل. أدِر الكرة الأرضية وفق مواليد العالم الحقيقية واكشف الفارق الخفي بين الجوازات.";
