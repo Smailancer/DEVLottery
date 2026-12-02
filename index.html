@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DEV Lottery · What If You Were Born In…? Starting Line Index</title>
-<meta name="description" content="Most builder platforms are built for Easy Mode. DEV Lottery maps the real starting line for the other 86% across 35 countries, with UN birth odds, live local payout status, and a Hard Mode Hall of Proof.">
+<meta name="description" content="86% of indexed births start outside Easy Mode. Spin the 3D globe using real UN birth odds to compare global payment access, dev-tool costs, and passport mobility across 35 countries.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="theme-color" content="#111111">
 <link rel="canonical" href="https://devlottery.workproof.one/">
@@ -14,7 +14,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta property="og:site_name" content="DEV Lottery">
 <meta property="og:title" content="DEV Lottery · What If You Were Born In…?">
-<meta property="og:description" content="Same hustle. Different spawn point. Spin the 3D globe using real UN birth odds and see the hidden friction between starting lines across 35 countries.">
+<meta property="og:description" content="Same skills, different starting line. Spin the 3D globe using real UN birth odds to see how birthplace shapes payments, dev-tool costs, and visas across 35 countries.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://devlottery.workproof.one/">
 <meta property="og:locale" content="en_US">
@@ -23,12 +23,12 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="DEV Lottery 3D globe comparing Netherlands (98/100 Easy Mode) vs Algeria (33/100 Hard Mode) starting lines">
+<meta property="og:image:alt" content="DEV Lottery 3D globe comparing United States (98/100 Easy Mode) vs India (49/100 Hard Mode) starting lines">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="DEV Lottery · What If You Were Born In…?">
-<meta name="twitter:description" content="Built for the other 86% shipping outside Easy Mode. Spin the 3D globe with real UN birth odds, check local payout rails, and join the Hard Mode Hall of Proof.">
+<meta name="twitter:description" content="Birth Lottery: 86% of indexed births start outside Easy Mode. Spin the 3D globe with real UN birth odds, check local payout rails, and join Hard Mode builders.">
 <meta name="twitter:image" content="https://devlottery.workproof.one/assets/og-image.png">
-<meta name="twitter:image:alt" content="DEV Lottery 3D globe comparing Netherlands (98/100 Easy Mode) vs Algeria (33/100 Hard Mode) starting lines">
+<meta name="twitter:image:alt" content="DEV Lottery 3D globe comparing United States (98/100 Easy Mode) vs India (49/100 Hard Mode) starting lines">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="apple-touch-icon" href="assets/icon.svg">
 <script type="application/ld+json">
@@ -54,10 +54,10 @@
 <div id="srAnnounce" class="sr-only" aria-live="polite"></div>
 
 <section class="band"><div class="wrap">
-<span class="kicker" id="kicker">BUILT FOR THE OTHER 86% · BIRTHPLACE LOTTERY</span>
+<span class="kicker" id="kicker">BIRTH LOTTERY · 86% START OUTSIDE EASY MODE</span>
 <h1 id="heroH1">What if you were born in…?</h1>
-<div class="hero-q" id="heroQ">Same hustle, different spawn point. Most builder platforms are built for Easy Mode; this one tracks the starting line for the other 86%.</div>
-<p class="note" style="font-size:16px;max-width:66ch;margin:8px 0 0" id="heroP">Spin the 3D globe using real UN birth odds, measure the hidden friction between passports, check live local payout status, and join builders shipping anyway.</p>
+<div class="hero-q" id="heroQ">Same skills, different starting line — see how birthplace shapes payments, dev-tool costs, and visas.</div>
+<p class="note" style="font-size:15px;max-width:60ch;margin:6px 0 0" id="heroP">Spin the 3D globe using real UN birth odds, or pick any country below.</p>
 <div class="challenge" id="challenge" hidden><span id="chText"></span><button type="button" id="chGo"></button></div>
 
 <div class="stage">
@@ -210,14 +210,14 @@ const VERIFIED_QUOTES=[
 ];
 
 const qA=(qs.get("a")||"").toUpperCase(),qB=(qs.get("b")||"").toUpperCase();
-let cur=by[qA]||by[getHome()]||by.DZA;
+let cur=by[qA]||by[getHome()]||pickBirth();
 let rolls=0,easy=0,lastEscapeN=0,busy=false,gCount=null,pending=0,flushT=0;
 let fTier="all",sk="score",dir=-1,chN=0,chIso="";
 
 {const m=location.hash.match(/^#challenge-([A-Z]{3})-(\d{1,4})$/);
  if(m){chIso=m[1];chN=+m[2];$("challenge").hidden=false}}
 
-function refFor(c){const h=by[getHome()];if(h&&h!==c)return h;return c&&c.iso==="NLD"?by.DZA:by.NLD}
+function refFor(c){const h=by[getHome()];if(h&&h!==c)return h;if(c&&c.tierKey==="easy")return by.IND;return c&&c.iso==="USA"?by.IND:by.USA}
 
 /* Global draw counter */
 function showGlobal(n){if(!Number.isFinite(n))return;gCount=n;$("cGlobal").textContent=nf(n);$("globalWrap").hidden=false;$("statsBar").hidden=false}
@@ -246,7 +246,7 @@ function selectCountry(iso,animate){
   $("tOdds").textContent=isAr?"نصيبها من مواليد العالم: "+pct(c.share)+" (في العينة: "+pct(c.sampleShare)+")":"World birth share: "+pct(c.share)+" (in sample: "+pct(c.sampleShare)+")";
   $("tEarn").innerHTML=c.earn+'<small class="denom">/100</small>';
   $("tEarnNote").textContent=cnote(c);
-  const buyCtx=c.hours<1?(isAr?"أقل من ساعة عمل":"under 1 work hour"):(c.hours>=8?(isAr?"≈ "+(c.hours/8).toFixed(1)+" يوم عمل":"≈ "+(c.hours/8).toFixed(1)+" work days"):(isAr?"من يوم عمل واحد":"of a work day"));
+  const buyCtx=c.hours<1?(isAr?"أقل من ساعة عمل":"under 1 work hour"):(c.hours>=8?(isAr?"≈ "+(c.hours/8).toFixed(1)+" يوم عمل":"≈ "+(c.hours/8).toFixed(1)+" work days"):(isAr?"≈ "+Math.round(c.hours/8*100)+"% من يوم عمل":"≈ "+Math.round(c.hours/8*100)+"% of a work day"));
   $("rowBuyDesc").textContent=(isAr?"أداة بـ 20$/شهر · ":"$20/mo tool · ")+buyCtx;
   $("tHours").textContent=fh(c.hours);
   $("rowMoveDesc").textContent=isAr?"وجهة بلا فيزا من أصل 192":"Visa-free out of 192 destinations";
@@ -396,16 +396,16 @@ function renderAll(){
   const isAr=getLang()==="ar";
   /* Share of births (in the indexed countries) outside Easy Mode (computed, not hard-coded) */
   const notEasy=Math.round(100-C.filter(c=>c.tierKey==="easy").reduce((t,c)=>t+c.births,0)/totalBirths*100);
-  document.title=isAr?"DEV Lottery · مؤشر خط البداية للمطوّرين في المستوى الصعب":"DEV Lottery · The Starting Line Index for Hard Mode Builders";
-  $("kicker").textContent=isAr?"مبنيّ للـ "+notEasy+"% الباقين · يانصيب خط البداية":"BUILT FOR THE OTHER "+notEasy+"% · BIRTHPLACE LOTTERY";
+  document.title=isAr?"DEV Lottery · يانصيب الولادة ومؤشر خط البداية للمطوّرين":"DEV Lottery · Birth Lottery & Developer Starting Line Index";
+  $("kicker").textContent=isAr?"يانصيب الولادة · "+notEasy+"% يبدؤون خارج الوضع السهل":"BIRTH LOTTERY · "+notEasy+"% START OUTSIDE EASY MODE";
   $("heroH1").textContent=isAr?"ماذا لو وُلدتَ في…؟":"What if you were born in…?";
-  $("heroQ").textContent=isAr?"المهارات نفسها ونقطة البداية مختلفة. معظم منصات البنائين صُمّمت للمستوى السهل؛ هذه المنصة تقيس خط البداية للـ "+notEasy+"% الباقين.":"Same hustle, different spawn point. Most builder platforms are built for Easy Mode; this one tracks the starting line for the other "+notEasy+"%.";
-  $("heroP").textContent=isAr?"أدِر الكرة الأرضية وفق مواليد العالم الحقيقية، واكشف الاحتكاك الخفي بين الجوازات، وتابع رادار الدفع الحيّ، وانضم لمطوّرين يطلقون منتجاتهم رغم كل القيود.":"Spin the 3D globe using real UN birth odds, measure the hidden friction between passports, check live local payout status, and join builders shipping anyway.";
+  $("heroQ").textContent=isAr?"المهارات نفسها، لكن خط البداية مختلف. اكتشف كيف يحدّد مكان الولادة الدفع وتكلفة الأدوات والتأشيرات.":"Same skills, different starting line — see how birthplace shapes payments, dev-tool costs, and visas.";
+  $("heroP").textContent=isAr?"أدِر الكرة الأرضية وفق أرقام المواليد الحقيقية، أو اختر أي دولة أدناه.":"Spin the 3D globe using real UN birth odds, or pick any country below.";
   $("homeLbl").textContent=isAr?"بلدك الحقيقي:":"Your passport:";
   const opts=sortedOptions();
   $("homeSel").innerHTML='<option value="">'+(isAr?"اختر بلدك":"Select country")+'</option>'+opts;
   $("homeSel").value=getHome();
-  const keepPA=$("pA").value||(by[qA]?qA:(getHome()||"DZA")),keepPB=$("pB").value||(by[qB]?qB:(keepPA==="NLD"?"DZA":"NLD"));
+  const keepPA=$("pA").value||(by[qA]?qA:(getHome()||cur.iso)),keepPB=$("pB").value||(by[qB]?qB:refFor(by[keepPA]||cur).iso);
   $("pA").innerHTML=opts;$("pB").innerHTML=opts;$("pA").value=keepPA;$("pB").value=keepPB;
   $("mapLegend").innerHTML=TIERS.map(t=>'<span><i class="dot" style="background:'+t.color+'"></i>'+(isAr?t.ar:t.en)+'</span>').join("");
   $("spin").textContent=isAr?"أعد ولادتي عشوائياً ":"Respawn Randomly ";

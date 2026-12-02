@@ -138,8 +138,10 @@
 const {C,by,ALT_HUBS,API_BASE,still,qs,$,nf,esc,cname,ctier,cnote,fh,fdays,pageUrl,getLang,getHome,setHome,sortedOptions,renderWorldMap,mountChrome,stepEval,dlBlob}=window.DL;
 
 const qA=(qs.get("a")||"").toUpperCase(),qB=(qs.get("b")||"").toUpperCase();
-let aIso=by[qA]?qA:(getHome()||"DZA");
-let bIso=by[qB]?qB:(aIso==="NLD"?"ARE":"NLD");
+const NON_EASY=C.filter(c=>c.tierKey!=="easy");
+const randNonEasy=()=>NON_EASY[Math.floor(Math.random()*NON_EASY.length)]||by.IND;
+let aIso=by[qA]?qA:(getHome()||randNonEasy().iso);
+let bIso=by[qB]?qB:(aIso==="USA"?"SGP":"USA");
 let simDone=[true,true,true,true];
 let gSalutes=null,respected=false;
 try{respected=localStorage.getItem("devlottery-respect")==="1"}catch{}
@@ -359,7 +361,7 @@ function renderAll(){
   document.title=isAr?"DEV Lottery · مخطّط الخروج ورادار بوابات الدفع الحيّ":"DEV Lottery · Escape Route Planner & Live Payout Radar";
   $("escKicker").textContent=isAr?"مخطّط الخروج ومحاكي الانطلاق من الصفر":"ESCAPE ROUTE PLANNER & SIMULATOR";
   $("escH1").textContent=isAr?"من أين تبدأ، وإلى أين يمكنك القفز؟":"Where you start, and where you can leap.";
-  $("escIntro").textContent=isAr?"ليست أمريكا وأوروبا الغربية الخيار الوحيد. استكشف محطات البناء السهلة ذات Stripe المباشر على الخريطة، واختبر خطة الـ Indie Hacker مقارنة ببلدك.":"The US and Western Europe aren't the only Easy Mode launchpads. Map direct-Stripe hubs worldwide and test the 4-step indie hacker playbook side by side.";
+  $("escIntro").textContent=isAr?"قارن أي جوازي سفر جنباً إلى جنب: تكلفة أدوات البناء، توفر Stripe، قيود التأشيرات، ومحطات البناء الأسهل خارج أمريكا وأوروبا الغربية.":"Compare any two passports side by side: dev-tool costs, Stripe access, visas, and easier global launchpads beyond the US & Western Europe.";
   $("lblA").textContent=isAr?"جواز سفرك":"Your Passport";$("lblB").textContent=isAr?"مقابل / الوجهة":"vs. / Target Hub";
   $("runSimBtn").textContent=isAr?"أعد تشغيل الخطوات الأربع ←":"Replay All 4 Steps →";
   $("altHeading").textContent=isAr?"محطات بناء «سهل» خارج أمريكا وأوروبا الغربية (انقر للمقارنة على الخريطة):":"Easy Mode launchpads beyond US & Western Europe (click to map & compare):";

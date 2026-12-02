@@ -23,6 +23,8 @@ const MAX_BUILDERS = 500;
 const MAX_RADAR = 1000;
 const MAX_VOTES_PER_IP = 5; // one network (home/office WiFi) can cast at most this many votes per target
 const VALID_TAGS = new Set(["payouts", "tools", "relocation", "shipping"]);
+const VALID_KINDS = new Set(["ship", "help"]);
+const VALID_MILESTONES = new Set(["building", "first_user", "first_dollar", "mrr_100", "relocated", "stuck"]);
 const VALID_HURDLES = new Set(["no_stripe", "no_card", "fx_loss", "kyc_freeze", "weak_passport", "alt_payout"]);
 const VALID_RAILS = new Set(["Local Card (Buy $20 Tools)", "Paddle", "PayPal", "Stripe / Paystack", "Wise / Payoneer", "Stripe Atlas (US LLC)"]);
 const VALID_STATUS = new Set(["working", "limited", "blocked"]);
@@ -109,6 +111,10 @@ if (DatabaseSync) {
       handle TEXT NOT NULL DEFAULT '',
       iso TEXT NOT NULL,
       tag TEXT NOT NULL DEFAULT 'shipping',
+      kind TEXT NOT NULL DEFAULT 'ship',
+      milestone TEXT NOT NULL DEFAULT 'building',
+      payout_rail TEXT NOT NULL DEFAULT '',
+      card_rail TEXT NOT NULL DEFAULT '',
       project TEXT NOT NULL DEFAULT '',
       url TEXT NOT NULL DEFAULT '',
       note TEXT NOT NULL,
@@ -116,6 +122,16 @@ if (DatabaseSync) {
       votes INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS builder_replies (
+      id TEXT PRIMARY KEY,
+      builder_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      handle TEXT NOT NULL DEFAULT '',
+      note TEXT NOT NULL,
+      helpful INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_replies_builder ON builder_replies(builder_id);
     CREATE TABLE IF NOT EXISTS votes_log (
       target TEXT NOT NULL,
       ip_hash TEXT NOT NULL,
@@ -133,6 +149,10 @@ if (DatabaseSync) {
     INSERT OR IGNORE INTO meta (key, val) VALUES ('draws', 0), ('salutes', 0);
   `);
   try { sq.exec("ALTER TABLE builders ADD COLUMN hurdles TEXT NOT NULL DEFAULT ''"); } catch {}
+  try { sq.exec("ALTER TABLE builders ADD COLUMN kind TEXT NOT NULL DEFAULT 'ship'"); } catch {}
+  try { sq.exec("ALTER TABLE builders ADD COLUMN milestone TEXT NOT NULL DEFAULT 'building'"); } catch {}
+  try { sq.exec("ALTER TABLE builders ADD COLUMN payout_rail TEXT NOT NULL DEFAULT ''"); } catch {}
+  try { sq.exec("ALTER TABLE builders ADD COLUMN card_rail TEXT NOT NULL DEFAULT ''"); } catch {}
   try { sq.exec("ALTER TABLE votes_log ADD COLUMN ip_key TEXT NOT NULL DEFAULT ''"); } catch {}
   sq.exec("CREATE INDEX IF NOT EXISTS idx_votes_ip ON votes_log(target, ip_key)");
 
@@ -143,8 +163,8 @@ if (DatabaseSync) {
   const qMeta = sq.prepare("SELECT key, val FROM meta");
   const uDraws = sq.prepare("UPDATE meta SET val = val + ? WHERE key='draws'");
   const uSalute = sq.prepare("UPDATE meta SET val = MAX(0, val + ?) WHERE key='salutes'");
-  const qBuilders = sq.prepare("SELECT id,name,handle,iso,tag,project,url,note,hurdles,votes,created_at AS createdAt FROM builders ORDER BY votes DESC, rowid DESC LIMIT ?");
-  const iBuilder = sq.prepare("INSERT INTO builders (id,name,handle,iso,tag,project,url,note,hurdles,votes,created_at) VALUES (?,?,?,?,?,?,?,?,?,0,?)");
+  const qBuilders = sq.prepare("SELECT id,name,handle,iso,tag,kind,milestone,payout_rail AS payoutRail,card_rail AS cardRail,project,url,note,hurdles,votes,created_at AS createdAt FROM builders ORDER BY votes DESC, rowid DESC LIMIT ?");
+  const iBuilder = sq.prepare("INSERT INTO builders (id,name,handle,iso,tag,kind,milestone,payout_rail,card_rail,project,url,note,hurdles,votes,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,0,?)");
   const qExists = sq.prepare("SELECT votes FROM builders WHERE id = ?");
   const uVote = sq.prepare("UPDATE builders SET votes = MAX(0, votes + ?) WHERE id = ?");
   const iVoteLog = sq.prepare("INSERT OR IGNORE INTO votes_log (target, ip_hash, ip_key) VALUES (?, ?, ?)");
@@ -153,6 +173,12 @@ if (DatabaseSync) {
   const dVoteLog = sq.prepare("DELETE FROM votes_log WHERE target = ? AND ip_hash = ?");
   const dBuilder = sq.prepare("DELETE FROM builders WHERE id = ?");
   const dBuilderVotes = sq.prepare("DELETE FROM votes_log WHERE target = ?");
+  const dBuilderReplies = sq.prepare("DELETE FROM builder_replies WHERE builder_id = ?");
+  const qAllReplies = sq.prepare("SELECT id,builder_id AS builderId,name,handle,note,helpful,created_at AS createdAt FROM builder_replies ORDER BY helpful DESC, rowid ASC");
+  const iReply = sq.prepare("INSERT INTO builder_replies (id,builder_id,name,handle,note,helpful,created_at) VALUES (?,?,?,?,?,0,?)");
+  const qReplyExists = sq.prepare("SELECT helpful FROM builder_replies WHERE id = ?");
+  const uReplyHelpful = sq.prepare("UPDATE builder_replies SET helpful = MAX(0, helpful + ?) WHERE id = ?");
+  const dReply = sq.prepare("DELETE FROM builder_replies WHERE id = ?");
   const qRadar = sq.prepare("SELECT id,iso,rail,status,note,created_at AS createdAt FROM radar_reports WHERE iso = ? ORDER BY rowid DESC LIMIT 40");
   const iRadar = sq.prepare("INSERT INTO radar_reports (id,iso,rail,status,note,created_at) VALUES (?,?,?,?,?,?)");
 
@@ -168,8 +194,21 @@ if (DatabaseSync) {
       else { if (dVoteLog.run("salute", v.voter).changes) uSalute.run(-1); }
       return this.getCounts();
     },
-    listBuilders() { return qBuilders.all(MAX_BUILDERS).map((r) => ({ ...r, hurdles: parseHurdles(r.hurdles) })); },
-    addBuilder(b) { iBuilder.run(b.id, b.name, b.handle, b.iso, b.tag, b.project, b.url, b.note, (b.hurdles || []).join(","), b.createdAt); return b; },
+    listBuilders() {
+      const byB = new Map();
+      for (const rep of qAllReplies.all()) {
+        if (!byB.has(rep.builderId)) byB.set(rep.builderId, []);
+        byB.get(rep.builderId).push(rep);
+      }
+      return qBuilders.all(MAX_BUILDERS).map((r) => {
+        const replies = byB.get(r.id) || [];
+        return { ...r, hurdles: parseHurdles(r.hurdles), replies, replyCount: replies.length };
+      });
+    },
+    addBuilder(b) {
+      iBuilder.run(b.id, b.name, b.handle, b.iso, b.tag, b.kind, b.milestone, b.payoutRail, b.cardRail, b.project, b.url, b.note, (b.hurdles || []).join(","), b.createdAt);
+      return { ...b, replies: [], replyCount: 0 };
+    },
     voteBuilder(id, v, delta) {
       const row = qExists.get(id);
       if (!row) return null;
@@ -177,16 +216,31 @@ if (DatabaseSync) {
       else { if (dVoteLog.run(id, v.voter).changes) uVote.run(-1, id); }
       return qExists.get(id).votes;
     },
-    deleteBuilder(id) { dBuilderVotes.run(id); return dBuilder.run(id).changes > 0; },
+    deleteBuilder(id) { dBuilderVotes.run(id); dBuilderReplies.run(id); return dBuilder.run(id).changes > 0; },
+    addReply(builderId, rep) {
+      if (!qExists.get(builderId)) return null;
+      iReply.run(rep.id, builderId, rep.name, rep.handle, rep.note, rep.createdAt);
+      return rep;
+    },
+    helpfulReply(id, v, delta) {
+      const row = qReplyExists.get(id);
+      if (!row) return null;
+      const key = "rep:" + id;
+      if (delta > 0) { if (addVote(key, v)) uReplyHelpful.run(1, id); }
+      else { if (dVoteLog.run(key, v.voter).changes) uReplyHelpful.run(-1, id); }
+      return qReplyExists.get(id).helpful;
+    },
+    deleteReply(id) { dBuilderVotes.run("rep:" + id); return dReply.run(id).changes > 0; },
     listRadar(iso) { return qRadar.all(iso); },
     addRadar(r) { iRadar.run(r.id, r.iso, r.rail, r.status, r.note, r.createdAt); return r; },
     close() { try { sq.close(); } catch {} }
   };
 } else {
-  let db = { draws: 0, salutes: 0, builders: [], radar: [], votesLog: {} };
+  let db = { draws: 0, salutes: 0, builders: [], replies: [], radar: [], votesLog: {} };
   try {
     const loaded = JSON.parse(fs.readFileSync(JSON_FILE, "utf8"));
     db = { ...db, ...loaded };
+    if (!Array.isArray(db.replies)) db.replies = [];
   } catch {}
   let dirty = false;
   function flushNow() {
@@ -213,8 +267,13 @@ if (DatabaseSync) {
       else if (delta < 0 && db.votesLog[k]) { jsonDropVote("salute", k); db.salutes = Math.max(0, db.salutes - 1); dirty = true; }
       return this.getCounts();
     },
-    listBuilders() { return [...db.builders].sort((a, b) => (b.votes || 0) - (a.votes || 0)); },
-    addBuilder(b) { db.builders.unshift(b); if (db.builders.length > MAX_BUILDERS) db.builders.length = MAX_BUILDERS; dirty = true; flushNow(); return b; },
+    listBuilders() {
+      return [...db.builders].sort((a, b) => (b.votes || 0) - (a.votes || 0)).map((b) => {
+        const replies = db.replies.filter((r) => r.builderId === b.id).sort((x, y) => (y.helpful || 0) - (x.helpful || 0));
+        return { kind: "ship", milestone: "building", payoutRail: "", cardRail: "", ...b, replies, replyCount: replies.length };
+      });
+    },
+    addBuilder(b) { db.builders.unshift(b); if (db.builders.length > MAX_BUILDERS) db.builders.length = MAX_BUILDERS; dirty = true; flushNow(); return { ...b, replies: [], replyCount: 0 }; },
     voteBuilder(id, v, delta) {
       const b = db.builders.find((x) => x.id === id);
       if (!b) return null;
@@ -223,7 +282,33 @@ if (DatabaseSync) {
       else if (delta < 0 && db.votesLog[k]) { jsonDropVote(id, k); b.votes = Math.max(0, (Number(b.votes) || 0) - 1); dirty = true; }
       return Number(b.votes) || 0;
     },
-    deleteBuilder(id) { const n = db.builders.length; db.builders = db.builders.filter((x) => x.id !== id); dirty = true; flushNow(); return db.builders.length < n; },
+    deleteBuilder(id) {
+      const n = db.builders.length;
+      db.builders = db.builders.filter((x) => x.id !== id);
+      db.replies = db.replies.filter((r) => r.builderId !== id);
+      dirty = true; flushNow();
+      return db.builders.length < n;
+    },
+    addReply(builderId, rep) {
+      if (!db.builders.some((x) => x.id === builderId)) return null;
+      db.replies.push({ ...rep, builderId });
+      dirty = true; flushNow();
+      return rep;
+    },
+    helpfulReply(id, v, delta) {
+      const r = db.replies.find((x) => x.id === id);
+      if (!r) return null;
+      const k = "rep:" + id + ":" + v.voter;
+      if (delta > 0 && !db.votesLog[k] && jsonAddVote("rep:" + id, k, v)) { r.helpful = (Number(r.helpful) || 0) + 1; dirty = true; }
+      else if (delta < 0 && db.votesLog[k]) { jsonDropVote("rep:" + id, k); r.helpful = Math.max(0, (Number(r.helpful) || 0) - 1); dirty = true; }
+      return Number(r.helpful) || 0;
+    },
+    deleteReply(id) {
+      const n = db.replies.length;
+      db.replies = db.replies.filter((r) => r.id !== id);
+      dirty = true; flushNow();
+      return db.replies.length < n;
+    },
     listRadar(iso) { return db.radar.filter((r) => r.iso === iso).slice(0, 40); },
     addRadar(r) { db.radar.unshift(r); if (db.radar.length > MAX_RADAR) db.radar.length = MAX_RADAR; dirty = true; flushNow(); return r; },
     close() { flushNow(); }
@@ -509,6 +594,49 @@ const server = http.createServer((req, res) => {
     return sendJson(res, removed ? 200 : 404, { ok: removed });
   }
 
+  const rm = req.method === "POST" && urlPath.match(/^\/api\/builders\/([a-zA-Z0-9_-]{4,32})\/replies$/);
+  if (rm) {
+    const count = postCooldown.get(ip) || 0;
+    if (count >= 10) return sendJson(res, 429, { error: "too many replies, try again in a minute" });
+    return readBody(req, 1536, (err, body) => {
+      if (err) return sendJson(res, 413, { error: "payload too large" });
+      let p = {}; try { p = JSON.parse(body); } catch { return sendJson(res, 400, { error: "invalid json" }); }
+      const name = cleanStr(p.name, 48);
+      const handle = cleanStr(p.handle, 40).replace(/^@+/, "");
+      const note = cleanStr(p.note, 240);
+      if (!name || !note) return sendJson(res, 400, { error: "name and reply are required" });
+      postCooldown.set(ip, count + 1);
+      const reply = store.addReply(rm[1], {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        builderId: rm[1], name, handle, note, helpful: 0,
+        createdAt: new Date().toISOString().slice(0, 10)
+      });
+      if (!reply) return sendJson(res, 404, { error: "builder not found" });
+      return sendJson(res, 201, { reply });
+    });
+  }
+
+  const hm = req.method === "POST" && urlPath.match(/^\/api\/replies\/([a-zA-Z0-9_-]{4,32})\/helpful$/);
+  if (hm) {
+    const used = hits.get(ip) || 0;
+    if (used + 1 > MAX_HITS_PER_MIN) return sendJson(res, 429, { error: "slow down" });
+    hits.set(ip, used + 1);
+    return readBody(req, 128, (err, body) => {
+      if (err) return sendJson(res, 413, { error: "payload too large" });
+      let parsed = {}; try { parsed = JSON.parse(body); } catch {}
+      const helpful = store.helpfulReply(hm[1], hashVoter(req), parsed.delta === -1 ? -1 : 1);
+      if (helpful === null) return sendJson(res, 404, { error: "reply not found" });
+      return sendJson(res, 200, { id: hm[1], helpful });
+    });
+  }
+
+  const drm = req.method === "DELETE" && urlPath.match(/^\/api\/replies\/([a-zA-Z0-9_-]{4,32})$/);
+  if (drm) {
+    if (!safeAdminCheck(req)) return sendJson(res, 401, { error: "unauthorized" });
+    const removed = store.deleteReply(drm[1]);
+    return sendJson(res, removed ? 200 : 404, { ok: removed });
+  }
+
   if (req.method === "POST" && urlPath === "/api/builders") {
     const count = postCooldown.get(ip) || 0;
     if (count >= 5) return sendJson(res, 429, { error: "too many submissions, try again in a minute" });
@@ -519,6 +647,10 @@ const server = http.createServer((req, res) => {
       const handle = cleanStr(p.handle, 40).replace(/^@+/, "");
       const iso = cleanStr(p.iso, 3).toUpperCase();
       const tag = VALID_TAGS.has(p.tag) ? p.tag : "shipping";
+      const kind = VALID_KINDS.has(p.kind) ? p.kind : "ship";
+      const milestone = VALID_MILESTONES.has(p.milestone) ? p.milestone : (kind === "help" ? "stuck" : "building");
+      const payoutRail = cleanStr(p.payoutRail, 60);
+      const cardRail = cleanStr(p.cardRail, 60);
       const project = cleanStr(p.project, 60);
       const url = cleanUrl(p.url);
       const note = cleanStr(p.note, 240);
@@ -527,7 +659,7 @@ const server = http.createServer((req, res) => {
       postCooldown.set(ip, count + 1);
       const builder = store.addBuilder({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        name, handle, iso, tag, project, url, note, hurdles, votes: 0,
+        name, handle, iso, tag, kind, milestone, payoutRail, cardRail, project, url, note, hurdles, votes: 0,
         createdAt: new Date().toISOString().slice(0, 10)
       });
       return sendJson(res, 201, { builder });

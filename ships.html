@@ -47,9 +47,9 @@
 <div id="appTicker"></div>
 
 <section class="band"><div class="wrap">
-<span class="kicker" id="shKicker">HARD MODE HALL OF PROOF · NO STRIPE REQUIRED</span>
+<span class="kicker" id="shKicker">HARD MODE BUILDERS COMMUNITY · NO STRIPE REQUIRED</span>
 <h1 id="shH1">Built on Hard Mode. Shipped anyway.</h1>
-<p class="note" style="font-size:16px;max-width:72ch;margin:10px 0 0" id="shIntro">Most builder platforms celebrate Easy Mode launches. Here, shipping through real-world friction is the badge of honor, backed by passport data with zero arbitrary multipliers.</p>
+<p class="note" style="font-size:16px;max-width:72ch;margin:10px 0 0" id="shIntro">Share what you shipped, document the exact payment & card stack that worked in your country, or post an obstacle so fellow builders can help unblock you.</p>
 
 <div class="podium" id="podium" hidden></div>
 
@@ -62,13 +62,20 @@
 <form class="box" id="bForm">
 <h2 id="bFormTitle" style="font-size:24px"></h2>
 <p class="note" style="margin:6px 0 0" id="bFormSub"></p>
+<div class="mode-sw" role="group" id="bfKindSw">
+<button type="button" data-kind="ship" aria-pressed="true" id="bfKindShip"></button>
+<button type="button" data-kind="help" aria-pressed="false" id="bfKindHelp"></button>
+</div>
 <div class="b-fields">
-<label><span id="bfNameLbl"></span><input id="bfName" required maxlength="48" placeholder="Smail"></label>
-<label><span id="bfHandleLbl"></span><input id="bfHandle" maxlength="40" placeholder="@smailancer"></label>
+<label><span id="bfNameLbl"></span><input id="bfName" required maxlength="48"></label>
+<label><span id="bfHandleLbl"></span><input id="bfHandle" maxlength="40" placeholder="@handle"></label>
 <label><span id="bfCountryLbl"></span><select id="bfCountry" required></select></label>
+<label id="bfMsWrap"><span id="bfMsLbl"></span><select id="bfMilestone"></select></label>
 <label hidden><span id="bfTagLbl"></span><select id="bfTag"></select></label>
-<label><span id="bfProjectLbl"></span><input id="bfProject" maxlength="60" placeholder="DEV Lottery"></label>
-<label class="full"><span id="bfUrlLbl"></span><input id="bfUrl" type="url" maxlength="200" placeholder="https://..."></label>
+<label id="bfProjWrap"><span id="bfProjectLbl"></span><input id="bfProject" maxlength="60"></label>
+<label id="bfUrlWrap"><span id="bfUrlLbl"></span><input id="bfUrl" type="url" maxlength="200" placeholder="https://..."></label>
+<label id="bfPayWrap"><span id="bfPayLbl"></span><input id="bfPayoutRail" maxlength="60"></label>
+<label id="bfCardWrap"><span id="bfCardLbl"></span><input id="bfCardRail" maxlength="60"></label>
 <div class="full">
 <span id="bfHurdlesLbl" style="display:block;font-size:14px;font-weight:700;margin-bottom:4px"></span>
 <div class="hurdle-picks" id="bfHurdles"></div>
@@ -128,6 +135,14 @@ const HURDLE_LABEL={
   weak_passport:{en:"Visa Wall",ar:"قيود التأشيرات"},
   alt_payout:{en:"Paddle / Crypto Payout",ar:"قبض عبر MoR أو كريبتو"}
 };
+const MILESTONE_LABEL={
+  building:{en:"Building",ar:"قيد البناء",cls:""},
+  first_user:{en:"First User",ar:"أول مستخدم",cls:""},
+  first_dollar:{en:"First $1",ar:"أول 1$",cls:"ms-gold"},
+  mrr_100:{en:"$100+ MRR",ar:"+100$ شهرياً",cls:"ms-gold"},
+  relocated:{en:"Relocated",ar:"انتقل لقاعدة أسهل",cls:""},
+  stuck:{en:"Need Help",ar:"أحتاج حلاً",cls:"ms-help"}
+};
 
 let adminToken="";
 try{adminToken=sessionStorage.getItem("devlottery-admin")||""}catch{}
@@ -142,11 +157,12 @@ try{
   if(!voterId){voterId=(crypto.randomUUID?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2,12)));localStorage.setItem("devlottery-vid",voterId)}
 }catch{voterId="v_"+Date.now().toString(36)}
 
-let communityBuilders=[],bFilter="all",votedIds=new Set();
+let communityBuilders=[],bFilter="all",votedIds=new Set(),helpfulIds=new Set(),openReplies=new Set(),formKind="ship";
 const qCountry=(qs.get("country")||"").toUpperCase();
 let countryFilter=by[qCountry]?qCountry:"";
 try{const loc=JSON.parse(localStorage.getItem("devlottery-builders")||"[]");if(Array.isArray(loc))communityBuilders=loc}catch{}
 try{const v=JSON.parse(localStorage.getItem("devlottery-votes")||"[]");if(Array.isArray(v))votedIds=new Set(v)}catch{}
+try{const h=JSON.parse(localStorage.getItem("devlottery-helpful")||"[]");if(Array.isArray(h))helpfulIds=new Set(h)}catch{}
 
 function compareShips(a,b){
   const vd=(Number(b.votes)||0)-(Number(a.votes)||0);
@@ -159,24 +175,59 @@ function hurdleChipsHtml(hurdles,isAr){
   if(!list.length)return "";
   return '<div class="hurdle-chips">'+list.map(k=>'<span class="hurdle-chip">'+esc(isAr?HURDLE_LABEL[k].ar:HURDLE_LABEL[k].en)+'</span>').join("")+'</div>';
 }
+function milestonePillHtml(b,isAr){
+  const key=b.kind==="help"?"stuck":(MILESTONE_LABEL[b.milestone]?b.milestone:"building");
+  const m=MILESTONE_LABEL[key];
+  return '<span class="ms-pill '+m.cls+'">'+(key==="stuck"?"🆘 ":"")+(isAr?m.ar:m.en)+'</span>';
+}
+function recipeHtml(b,isAr){
+  if(!b.payoutRail&&!b.cardRail)return "";
+  const parts=[];
+  if(b.payoutRail)parts.push('<div><span>'+(isAr?"القبض: ":"Paid via: ")+'</span><b>'+esc(b.payoutRail)+'</b></div>');
+  if(b.cardRail)parts.push('<div><span>'+(isAr?"شراء الأدوات: ":"Tools via: ")+'</span><b>'+esc(b.cardRail)+'</b></div>');
+  return '<div class="recipe-box">'+parts.join("")+'</div>';
+}
 
 function renderPodium(){
   const isAr=getLang()==="ar";
-  const ranked=[...communityBuilders].filter(b=>by[b.iso]).sort(compareShips).slice(0,3);
+  const ranked=[...communityBuilders].filter(b=>by[b.iso]&&b.kind!=="help").sort(compareShips).slice(0,3);
   $("podium").hidden=!ranked.length;
   if(!ranked.length)return;
   $("podium").innerHTML=ranked.map((b,i)=>{
     const c=by[b.iso];
-    const medal=i===0?"🥇 #1":i===1?"🥈 #2":"🥉 #3";
+    const medal=i===0?"#1":i===1?"#2":"#3";
     return '<article class="p-card'+(i===0?' rank-1':'')+'">'
       +'<div style="display:flex;justify-content:space-between;align-items:center"><b>'+medal+' · '+(isAr?'الأكثر دعماً':'Top Supported')+'</b><span class="num" style="font-weight:700">▲ '+(Number(b.votes)||0)+'</span></div>'
       +'<div class="b-name">'+esc(b.project||b.name)+'</div>'
-      +'<div style="font-size:14px">'+c.flag+' '+cname(c)+' <span class="num">'+c.score+'/100</span> · <span class="tier t-'+c.tierKey+'" style="font-size:11px">'+ctier(c)+'</span></div>'
+      +'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px">'+c.flag+' '+cname(c)+' <span class="num">'+c.score+'/100</span> '+milestonePillHtml(b,isAr)+'</div>'
+      +recipeHtml(b,isAr)
       +hurdleChipsHtml(b.hurdles,isAr)
       +'<p class="b-note" style="font-size:13px">'+esc(b.note)+'</p>'
       +'<div class="note" style="margin-top:auto">'+esc(b.name)+(b.url?' · <a href="'+esc(b.url)+'" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:700">'+(isAr?'افتح المشروع ↗':'Visit ↗')+'</a>':'')+'</div>'
       +'</article>';
   }).join("");
+}
+
+function renderRepliesBox(b,isAr){
+  if(!openReplies.has(b.id))return "";
+  const reps=Array.isArray(b.replies)?b.replies:[];
+  const listHtml=reps.length
+    ?reps.map(r=>{
+      const isH=helpfulIds.has(r.id);
+      const rHandle=r.handle?' <a class="b-handle" href="https://x.com/'+encodeURIComponent(r.handle)+'" target="_blank" rel="noopener noreferrer">@'+esc(r.handle)+'</a>':'';
+      return '<div class="reply-item"><div class="reply-top"><span><b>'+esc(r.name)+'</b>'+rHandle+' <span class="note">· '+esc(r.createdAt||"")+'</span></span>'
+        +'<span style="display:inline-flex;gap:5px;align-items:center">'+(adminToken?'<button type="button" class="del-btn" data-del-rep="'+esc(r.id)+'" data-parent="'+esc(b.id)+'" title="Delete">✕</button>':'')
+        +'<button type="button" class="help-btn" data-helpful="'+esc(r.id)+'" data-parent="'+esc(b.id)+'" aria-pressed="'+(isH?"true":"false")+'">'+(isAr?"✓ نجح معي":"✓ Worked")+' <span class="num">'+(Number(r.helpful)||0)+'</span></button></span></div>'
+        +'<div>'+esc(r.note)+'</div></div>';
+    }).join("")
+    :'<p class="note" style="margin:0;font-size:13px">'+(isAr?"لا توجد ردود بعد. شارك حلاً أو نصيحة عملية أدناه!":"No replies yet. Share a workaround or tip below!")+'</p>';
+  return '<div class="replies-box">'+listHtml
+    +'<form class="reply-form" data-reply-form="'+esc(b.id)+'">'
+    +'<input name="name" required maxlength="48" placeholder="'+(isAr?"اسمك":"Your name")+'">'
+    +'<input name="handle" maxlength="40" placeholder="@handle">'
+    +'<input class="r-full" name="note" required maxlength="240" placeholder="'+(isAr?"اكتب حلاً مجرّباً أو نصيحة مختصرة...":"Share a real workaround, rail, or tip...")+'">'
+    +'<button type="submit" class="mini-btn r-full">'+(isAr?"أرسل الرد":"Post Reply")+'</button>'
+    +'</form></div>';
 }
 
 function renderBuilders(){
@@ -187,36 +238,46 @@ function renderBuilders(){
     const c=by[b.iso];if(!c)return false;
     if(countryFilter&&b.iso!==countryFilter)return false;
     if(bFilter==="all")return true;
+    if(bFilter==="ship")return !b.ref&&b.kind!=="help";
+    if(bFilter==="help")return !b.ref&&b.kind==="help";
     if(bFilter==="ref")return !!b.ref;
     return !b.ref&&c.tierKey===bFilter;
   });
   if(!list.length){
-    $("bGrid").innerHTML='<p class="note" style="grid-column:1/-1">'+(isAr?"لا توجد مشاريع مطابقة لهذا الفلتر بعد. كن أول من يوثّق مشروعه أدناه!":"No ships match this filter yet. Be the first to add yours below!")+'</p>';
+    $("bGrid").innerHTML='<p class="note" style="grid-column:1/-1">'+(isAr?"لا توجد منشورات مطابقة لهذا الفلتر بعد. كن أول من يشارك أدناه!":"No posts match this filter yet. Be the first to share below!")+'</p>';
     return;
   }
   $("bGrid").innerHTML=list.map(b=>{
     const c=by[b.iso];
+    const isHelp=!b.ref&&b.kind==="help";
     const title=b.ref?(isAr?b.nameAr:b.nameEn):esc(b.name);
     const hLink=b.handle?'<a class="b-handle" href="https://x.com/'+encodeURIComponent(b.handle)+'" target="_blank" rel="noopener noreferrer">@'+esc(b.handle)+'</a>':'';
     const note=b.ref?(isAr?b.noteAr:b.noteEn).replace("{h}",fh(c.hours)).replace("{v}",c.visa):esc(b.note);
     const proj=b.project?(b.url?'<a href="'+esc(b.url)+'" target="_blank" rel="noopener noreferrer">'+esc(b.project)+' ↗</a>':'<b>'+esc(b.project)+'</b>'):'';
     const isVoted=b.id&&votedIds.has(b.id);
+    const repCnt=Array.isArray(b.replies)?b.replies.length:(Number(b.replyCount)||0);
+    const repOpen=b.id&&openReplies.has(b.id);
+    const repBtn=b.ref?""
+      :'<button type="button" class="vote-btn" data-toggle-rep="'+esc(b.id)+'" aria-expanded="'+(repOpen?"true":"false")+'">'+(isHelp?(isAr?"💬 ساعده":"💬 Help out"):(isAr?"💬 ردود":"💬 Replies"))+' <span class="num">'+repCnt+'</span></button>';
     const voteBtn=b.ref?'<span class="note num">'+fh(c.hours)+(isAr?' لـ 20$':' / $20')+' · '+c.visa+(isAr?' وجهة':' visa-free')+'</span>'
-      :'<span style="display:inline-flex;gap:6px;align-items:center">'+(adminToken?'<button type="button" class="del-btn" data-del="'+esc(b.id)+'" title="Delete">✕</button>':'')
-      +'<button type="button" class="vote-btn" data-vote="'+esc(b.id)+'" aria-pressed="'+(isVoted?"true":"false")+'">'+(isAr?"▲ تحية / دعم":"▲ Upvote")+' <span class="num">'+(Number(b.votes)||0)+'</span></button></span>';
-    return '<article class="b-card'+(b.ref?' is-ref':'')+'">'
+      :'<span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap">'+(adminToken?'<button type="button" class="del-btn" data-del="'+esc(b.id)+'" title="Delete">✕</button>':'')
+      +repBtn
+      +'<button type="button" class="vote-btn" data-vote="'+esc(b.id)+'" aria-pressed="'+(isVoted?"true":"false")+'">'+(isAr?"▲ دعم":"▲ Upvote")+' <span class="num">'+(Number(b.votes)||0)+'</span></button></span>';
+    return '<article class="b-card'+(b.ref?' is-ref':'')+(isHelp?' is-help':'')+'">'
       +'<div class="b-head"><div><div class="b-name">'+title+'</div>'+hLink+'</div>'
       +(b.ref?'<span class="b-ref-tag">'+(isAr?"مرجع · سهل":"Easy Baseline")+'</span>':'<span class="tier t-'+c.tierKey+'" style="font-size:12px">'+ctier(c)+' · '+c.score+'/100</span>')+'</div>'
-      +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px"><span><b>'+c.flag+' '+cname(c)+'</b> <span class="note num">'+fh(c.hours)+(isAr?' لـ 20$':' / $20')+'</span></span>'+'</div>'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:14px"><span><b>'+c.flag+' '+cname(c)+'</b> <span class="note num">'+fh(c.hours)+(isAr?' لـ 20$':' / $20')+'</span></span>'+(b.ref?'':milestonePillHtml(b,isAr))+'</div>'
+      +(b.ref?'':recipeHtml(b,isAr))
       +(b.ref?'':hurdleChipsHtml(b.hurdles,isAr))
       +'<p class="b-note">'+note+'</p>'
       +'<div class="b-foot"><span>'+proj+'</span>'+voteBtn+'</div>'
+      +(b.ref?'':renderRepliesBox(b,isAr))
       +'</article>';
   }).join("");
 }
 
 function renderBadgeWidget(){
-  const c=by[$("badgeSel").value]||by.DZA;
+  const c=by[$("badgeSel").value]||by.IND;
   const tc={easy:["EASY MODE","#F2C230","#111111","#787266","#111111"],normal:["NORMAL MODE","#FBF9F3","#111111","#787266","#111111"],hard:["HARD MODE","#D95D14","#FFFFFF","#F2C230","#F2C230"],nightmare:["NIGHTMARE MODE","#C8201A","#FFFFFF","#F2C230","#F2C230"]}[c.tierKey];
   const rightText="SHIPPING FROM "+tc[0]+" · "+c.iso+" "+c.score+"/100";
   const lw=112,rw=Math.max(240,rightText.length*7.6+24),w=Math.round(lw+rw);
@@ -228,33 +289,60 @@ function renderBadgeWidget(){
   $("copyBadgeHtml").dataset.val='<a href="'+linkUrl+'" target="_blank" rel="noopener"><img src="'+badgeUrl+'" alt="DEV Lottery: '+rightText+'"></a>';
 }
 
+function syncFormKindUI(){
+  const isAr=getLang()==="ar",isHelp=formKind==="help";
+  $("bfKindShip").setAttribute("aria-pressed",!isHelp);
+  $("bfKindHelp").setAttribute("aria-pressed",isHelp);
+  $("bfMsWrap").hidden=isHelp;
+  $("bfPayWrap").hidden=isHelp;
+  $("bfCardWrap").hidden=isHelp;
+  $("bfNoteLbl").textContent=isHelp
+    ?(isAr?"ما العقبة التي تواجهها الآن وتحتاج حلاً لها؟":"What wall are you stuck on right now?")
+    :(isAr?"ما الذي أطلقته وكيف تجاوزت قيود بلدك؟":"What you shipped and how you worked around local friction");
+  $("bfNote").placeholder=isHelp
+    ?(isAr?"مثال: بطاقتي البنكية مرفوضة على مزودي الـ AI، ما أفضل بديل عملي حالياً؟":"e.g. Local bank card rejected by hosting/AI APIs — what reliable workaround works today?")
+    :(isAr?"مثال: أطلقت أول SaaS بلا Stripe ووصلت لأول 3 مشتركين عبر Paddle...":"e.g. Shipped my first SaaS without Stripe and landed first 3 paying users via Paddle...");
+  $("bfSubmit").textContent=isHelp?(isAr?"انشر طلب المساعدة":"Post Unblock Request"):(isAr?"انشر في ساحة البنائين":"Publish to Builders Wall");
+}
+
 function renderAll(){
   const isAr=getLang()==="ar";
-  document.title=isAr?"DEV Lottery · جدار الإثبات في المستوى الصعب":"DEV Lottery · Hard Mode Hall of Proof & Builders Wall";
-  $("shKicker").textContent=isAr?"جدار الإثبات في المستوى الصعب · بدون شرط Stripe":"HARD MODE HALL OF PROOF · NO STRIPE REQUIRED";
+  document.title=isAr?"DEV Lottery · مجتمع البنائين في المستوى الصعب":"DEV Lottery · Hard Mode Builders Community & Hall of Proof";
+  $("shKicker").textContent=isAr?"مجتمع البنائين في المستوى الصعب · بدون شرط Stripe":"HARD MODE BUILDERS COMMUNITY · NO STRIPE REQUIRED";
   $("shH1").textContent=isAr?"وُلد في المستوى الصعب. وأطلق منتجه رغم ذلك.":"Built on Hard Mode. Shipped anyway.";
-  $("shIntro").textContent=isAr?"معظم المنصات تحتفي بمن بدؤوا في الوضع السهل. هنا، تجاوز القيود الحقيقية هو وسام الجدارة، ببيانات جواز سفر موثّقة وبلا مضاعفات اعتباطية.":"Most builder platforms celebrate Easy Mode launches. Here, shipping through real-world friction is the badge of honor, backed by passport data, zero arbitrary multipliers.";
-  const items=[["all",isAr?"الكل":"All"],["nightmare",isAr?"كابوس":"Nightmare"],["hard",isAr?"صعب":"Hard"],["normal",isAr?"عادي":"Normal"],["easy",isAr?"سهل":"Easy"],["ref",isAr?"مرجع الوضع السهل":"Easy Baseline"]];
+  $("shIntro").textContent=isAr?"شارك ما أطلقته، ووثّق طريقة القبض والبطاقة التي نجحت في بلدك، أو اطرح عقبة تواجهك ليساعدك مطوّرون مرّوا بها.":"Share what you shipped, document the exact payment & card stack that worked in your country, or post an obstacle so fellow builders can help unblock you.";
+  const items=[["all",isAr?"الكل":"All"],["ship",isAr?"مشاريع":"Ships"],["help",isAr?"أحتاج حلاً":"Need Help"],["nightmare",isAr?"كابوس":"Nightmare"],["hard",isAr?"صعب":"Hard"],["normal",isAr?"عادي":"Normal"],["easy",isAr?"سهل":"Easy"],["ref",isAr?"مرجع الوضع السهل":"Easy Baseline"]];
   $("bFilters").innerHTML=items.map(([k,l])=>'<button type="button" data-bf="'+k+'" aria-pressed="'+(k===bFilter)+'">'+l+'</button>').join("");
   const opts=sortedOptions();
-  const defIso=countryFilter||getHome()||"DZA";
+  const defIso=countryFilter||getHome()||"IND";
   $("bCountryFilter").innerHTML='<option value="">'+(isAr?"كل الدول":"All countries")+'</option>'+opts;$("bCountryFilter").value=countryFilter;
   $("bfCountry").innerHTML=opts;$("bfCountry").value=defIso;
   $("badgeSel").innerHTML=opts;$("badgeSel").value=defIso;
   $("bfTag").innerHTML=Object.entries(TAG_LABEL).map(([k,v])=>'<option value="'+k+'">'+(isAr?v.ar:v.en)+'</option>').join("");
+  const keepMs=$("bfMilestone").value||"building";
+  $("bfMilestone").innerHTML=["building","first_user","first_dollar","mrr_100","relocated"].map(k=>'<option value="'+k+'">'+(isAr?MILESTONE_LABEL[k].ar:MILESTONE_LABEL[k].en)+'</option>').join("");
+  $("bfMilestone").value=keepMs;
 
   const checkedHurdles=new Set([...document.querySelectorAll('#bfHurdles input:checked')].map(i=>i.value));
-  $("bfHurdlesLbl").textContent=isAr?"العوائق الحقيقية التي تجاوزتها (اختياري)":"Real friction hurdles you overcame (optional)";
+  $("bfHurdlesLbl").textContent=isAr?"العوائق الحقيقية التي تواجهها أو تجاوزتها (اختياري)":"Real friction hurdles (optional)";
   $("bfHurdles").innerHTML=Object.entries(HURDLE_LABEL).map(([k,v])=>'<label class="hurdle-opt"><input type="checkbox" value="'+k+'"'+(checkedHurdles.has(k)?' checked':'')+'><span>'+(isAr?v.ar:v.en)+'</span></label>').join("");
 
-  $("bFormTitle").textContent=isAr?"وثّق مشروعك في جدار الإثبات":"Add your ship to the Hall of Proof";
-  $("bFormSub").textContent=isAr?"لا يشترط Stripe ولا أرقام إيرادات خيالية. اذكر بلدك والعقبات التي تجاوزتها والحل الذي نجح معك.":"No Stripe required. Share your starting line, the friction you worked around, and what actually worked.";
-  $("bfNameLbl").textContent=isAr?"الاسم":"Your name";$("bfHandleLbl").textContent=isAr?"حساب X أو GitHub (اختياري)":"X / GitHub handle (optional)";
-  $("bfCountryLbl").textContent=isAr?"الدولة":"Country";$("bfTagLbl").textContent=isAr?"التصنيف":"Topic";
-  $("bfProjectLbl").textContent=isAr?"اسم المشروع":"Project name";$("bfUrlLbl").textContent=isAr?"رابط المشروع (اختياري)":"Project URL (optional)";
-  $("bfNoteLbl").textContent=isAr?"قصتك أو الحل الذي تجاوزت به القيود":"What you shipped and how you worked around local friction";
-  $("bfNote").placeholder=isAr?"مثال: أطلقت أول SaaS من الجزائر بلا بطاقة دولية محلية واستقبلت أول 3 مشتركين عبر Paddle...":"e.g. Shipped my first SaaS from Algeria without Stripe or a local int'l card, landed first 3 users via Paddle...";
-  $("bfSubmit").textContent=isAr?"انشر في جدار الإثبات":"Publish to Hall of Proof";
+  $("bFormTitle").textContent=isAr?"شارك مشروعك أو اطلب مساعدة المجتمع":"Share a ship or ask the community for help";
+  $("bFormSub").textContent=isAr?"لا يشترط Stripe. وثّق وسيلة الدفع والبطاقة التي نجحت معك ليستفيد مطوّرو بلدك.":"No Stripe required. Share the payout & card recipe that worked for you so peers in your country can replicate it.";
+  $("bfKindShip").textContent=isAr?"شارك مشروعاً / إنجازاً":"Share a Ship / Milestone";
+  $("bfKindHelp").textContent=isAr?"🆘 أحتاج حلاً لعقبة":"🆘 Need Help / Unblock Me";
+  $("bfNameLbl").textContent=isAr?"الاسم":"Your name";$("bfName").placeholder=isAr?"اسمك":"Your name";
+  $("bfHandleLbl").textContent=isAr?"حساب X أو GitHub (اختياري)":"X / GitHub handle (optional)";
+  $("bfCountryLbl").textContent=isAr?"الدولة":"Country";
+  $("bfMsLbl").textContent=isAr?"مرحلة المشروع":"Milestone stage";
+  $("bfTagLbl").textContent=isAr?"التصنيف":"Topic";
+  $("bfProjectLbl").textContent=isAr?"اسم المشروع (اختياري)":"Project name (optional)";$("bfProject").placeholder=isAr?"اسم مشروعك":"My SaaS";
+  $("bfUrlLbl").textContent=isAr?"رابط المشروع (اختياري)":"Project URL (optional)";
+  $("bfPayLbl").textContent=isAr?"كيف تقبض مالك؟ (اختياري)":"How you get paid (optional)";
+  $("bfPayoutRail").placeholder=isAr?"مثال: Paddle → Wise أو Paystack أو USDC":"e.g. Paddle → Wise, Paystack, US LLC, USDC";
+  $("bfCardLbl").textContent=isAr?"كيف تدفع أدواتك؟ (اختياري)":"How you pay for tools (optional)";
+  $("bfCardRail").placeholder=isAr?"مثال: بطاقة Wise أو Paysera أو بطاقة افتراضية":"e.g. Wise card, virtual USD card, local bank card";
+  syncFormKindUI();
 
   $("badgeTitle").textContent=isAr?"ضمّن شارة «Shipping from Mode» في GitHub":"Embed your live «Shipping from Mode» SVG badge";
   $("badgeSub").textContent=isAr?"أضف الشارة الحية لملف README في GitHub أو Obsidian أو موقعك الشخصي.":"Add your live SVG difficulty badge to your GitHub README, Obsidian notes, or personal site.";
@@ -267,6 +355,7 @@ function renderAll(){
 
 if(API_BASE)fetch(API_BASE+"/builders").then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.builders)){communityBuilders=j.builders;renderPodium();renderBuilders()}}).catch(()=>{});
 
+$("bfKindSw").addEventListener("click",e=>{const b=e.target.closest("button[data-kind]");if(!b)return;formKind=b.dataset.kind;syncFormKindUI()});
 $("bFilters").addEventListener("click",e=>{const b=e.target.closest("button[data-bf]");if(!b)return;bFilter=b.dataset.bf;for(const x of $("bFilters").children)x.setAttribute("aria-pressed",x===b);renderBuilders()});
 $("bCountryFilter").addEventListener("change",()=>{countryFilter=$("bCountryFilter").value;renderBuilders()});
 $("badgeSel").addEventListener("change",renderBadgeWidget);
@@ -275,6 +364,35 @@ $("copyBadgeHtml").addEventListener("click",()=>{navigator.clipboard?.writeText(
 document.addEventListener("click",e=>{const tk=e.target.closest("#appTicker button[data-iso]");if(tk){countryFilter=tk.dataset.iso;$("bCountryFilter").value=countryFilter;renderBuilders()}});
 
 $("bGrid").addEventListener("click",async e=>{
+  const tog=e.target.closest("button[data-toggle-rep]");
+  if(tog){
+    const id=tog.dataset.toggleRep;
+    if(openReplies.has(id))openReplies.delete(id);else openReplies.add(id);
+    renderBuilders();return;
+  }
+  const delRep=e.target.closest("button[data-del-rep]");
+  if(delRep&&adminToken){
+    const rid=delRep.dataset.delRep,pid=delRep.dataset.parent;
+    if(!confirm(getLang()==="ar"?"حذف هذا الرد؟":"Delete this reply?"))return;
+    if(API_BASE){try{const r=await fetch(API_BASE+"/replies/"+encodeURIComponent(rid),{method:"DELETE",headers:{"Authorization":"Bearer "+adminToken}});if(!r.ok){alert("Unauthorized ("+r.status+")");return}}catch{return}}
+    const parent=communityBuilders.find(x=>x.id===pid);
+    if(parent&&Array.isArray(parent.replies))parent.replies=parent.replies.filter(r=>r.id!==rid);
+    renderBuilders();return;
+  }
+  const hBtn=e.target.closest("button[data-helpful]");
+  if(hBtn){
+    const rid=hBtn.dataset.helpful,pid=hBtn.dataset.parent;
+    const parent=communityBuilders.find(x=>x.id===pid);
+    const rep=parent&&Array.isArray(parent.replies)?parent.replies.find(r=>r.id===rid):null;
+    if(!rep)return;
+    const was=helpfulIds.has(rid),delta=was?-1:1;
+    if(was)helpfulIds.delete(rid);else helpfulIds.add(rid);
+    rep.helpful=Math.max(0,(Number(rep.helpful)||0)+delta);
+    try{localStorage.setItem("devlottery-helpful",JSON.stringify([...helpfulIds]))}catch{}
+    renderBuilders();
+    if(API_BASE){try{const r=await fetch(API_BASE+"/replies/"+encodeURIComponent(rid)+"/helpful",{method:"POST",headers:{"Content-Type":"application/json","X-Voter-Id":voterId},body:JSON.stringify({delta})});if(r.ok){const j=await r.json();rep.helpful=j.helpful;renderBuilders()}}catch{}}
+    return;
+  }
   const del=e.target.closest("button[data-del]");
   if(del&&adminToken){
     const id=del.dataset.del;
@@ -294,20 +412,54 @@ $("bGrid").addEventListener("click",async e=>{
   if(API_BASE){try{const r=await fetch(API_BASE+"/builders/"+encodeURIComponent(id)+"/vote",{method:"POST",headers:{"Content-Type":"application/json","X-Voter-Id":voterId},body:JSON.stringify({delta})});if(r.ok){const j=await r.json();item.votes=j.votes;renderPodium();renderBuilders()}}catch{}}
 });
 
+$("bGrid").addEventListener("submit",async e=>{
+  const form=e.target.closest("form[data-reply-form]");
+  if(!form)return;
+  e.preventDefault();
+  const bid=form.dataset.replyForm;
+  const parent=communityBuilders.find(x=>x.id===bid);
+  if(!parent)return;
+  const fd=new FormData(form);
+  const payload={name:String(fd.get("name")||"").trim(),handle:String(fd.get("handle")||"").trim().replace(/^@+/,""),note:String(fd.get("note")||"").trim()};
+  if(!payload.name||!payload.note)return;
+  let saved=null;
+  if(API_BASE){try{const r=await fetch(API_BASE+"/builders/"+encodeURIComponent(bid)+"/replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(r.ok){const j=await r.json();saved=j.reply}}catch{}}
+  if(!saved)saved={...payload,id:Date.now().toString(36),builderId:bid,helpful:0,createdAt:new Date().toISOString().slice(0,10)};
+  if(!Array.isArray(parent.replies))parent.replies=[];
+  parent.replies.push(saved);
+  parent.replyCount=parent.replies.length;
+  try{localStorage.setItem("devlottery-builders",JSON.stringify(communityBuilders.slice(0,50)))}catch{}
+  renderBuilders();
+});
+
 $("bForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const hurdles=[...document.querySelectorAll('#bfHurdles input:checked')].map(i=>i.value);
-  const payload={name:$("bfName").value.trim(),handle:$("bfHandle").value.trim().replace(/^@+/,""),iso:$("bfCountry").value,tag:$("bfTag").value||"shipping",project:$("bfProject").value.trim(),url:$("bfUrl").value.trim(),note:$("bfNote").value.trim(),hurdles};
+  const payload={
+    name:$("bfName").value.trim(),
+    handle:$("bfHandle").value.trim().replace(/^@+/,""),
+    iso:$("bfCountry").value,
+    tag:$("bfTag").value||"shipping",
+    kind:formKind,
+    milestone:formKind==="help"?"stuck":($("bfMilestone").value||"building"),
+    payoutRail:formKind==="help"?"":$("bfPayoutRail").value.trim(),
+    cardRail:formKind==="help"?"":$("bfCardRail").value.trim(),
+    project:$("bfProject").value.trim(),
+    url:$("bfUrl").value.trim(),
+    note:$("bfNote").value.trim(),
+    hurdles
+  };
   if(!payload.name||!payload.iso||!payload.note)return;
   $("bMsg").textContent=getLang()==="ar"?"جارٍ النشر…":"Publishing…";
   let saved=null;
   if(API_BASE){try{const r=await fetch(API_BASE+"/builders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(r.ok){const j=await r.json();saved=j.builder}}catch{}}
-  if(!saved)saved={...payload,id:Date.now().toString(36),votes:0,createdAt:new Date().toISOString().slice(0,10)};
+  if(!saved)saved={...payload,id:Date.now().toString(36),votes:0,replies:[],replyCount:0,createdAt:new Date().toISOString().slice(0,10)};
   communityBuilders.unshift(saved);
+  if(formKind==="help")openReplies.add(saved.id);
   try{localStorage.setItem("devlottery-builders",JSON.stringify(communityBuilders.slice(0,50)))}catch{}
   $("bForm").reset();$("bfCountry").value=payload.iso;$("bfTag").value=payload.tag;
   bFilter="all";countryFilter="";$("bCountryFilter").value="";renderAll();
-  $("bMsg").textContent=getLang()==="ar"?"تم النشر في جدار الإثبات ✓":"Published to Hall of Proof ✓";
+  $("bMsg").textContent=getLang()==="ar"?"تم النشر بنجاح ✓":"Published ✓";
   setTimeout(()=>{$("bMsg").textContent=""},3500);
 });
 

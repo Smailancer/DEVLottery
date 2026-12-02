@@ -10,11 +10,11 @@
 
 **Same hustle. Different spawn point.**
 
-Most builder platforms are built for Easy Mode. DEV Lottery tracks the starting line for the other 86% (share of births in the 35 indexed countries outside Easy Mode). It is built as a fast, zero-dependency, bilingual (`EN / AR`) full-stack web app across **3 focused pages**:
+86% of births across the 35 indexed countries start outside Easy Mode. DEV Lottery maps that starting line as a fast, zero-dependency, bilingual (`EN / AR`) full-stack web app across **3 focused pages**:
 
-1. **`/`: 3D Spawn Globe & Birth Lottery (`index.html`)**: Interactive 3D orthographic globe with Natural Earth coastlines colored by difficulty (`Easy`, `Normal`, `Hard`, `Nightmare`), random UN birth-weighted respawn, live Passport Card, verified quotes (Warren Buffett, Michael Lewis, Ben Bernanke), and the full 35-country index.
+1. **`/`: 3D Spawn Globe & Birth Lottery (`index.html`)**: Interactive 3D orthographic globe with Natural Earth coastlines colored by difficulty (`Easy`, `Normal`, `Hard`, `Nightmare`), random UN birth-weighted respawn, live Passport Card, verified quotes (Warren Buffett, Branko Milanovic, Michael Lewis, Ben Bernanke), and the full 35-country index.
 2. **`/escape`: Escape Route Planner & Live Payout/Card Radar (`escape.html`)**: Interactive 3D flight-arc globe highlighting Easy Mode launchpads beyond the US & Western Europe (`UAE`, `Singapore`, `Poland`, `Japan`, `Mexico`, `Brazil`), the 4-step **Start From Zero Simulator** with **Split VS Card PNG** export, and a **Live Community Payout & Card Radar** (`Local Card (Buy $20 Tools)`, `Paddle`, `PayPal`, `Stripe / Paystack`, `Wise / Payoneer`, `Stripe Atlas`) persisted in SQLite.
-3. **`/ships`: Hard Mode Hall of Proof (`ships.html`)**: Community wall celebrating builders shipping real products despite real-world friction (`No Stripe`, `No Local Int'l Card`, `Parallel FX / Fees`, `KYC / Account Freeze`, `Visa Wall`), alongside anonymous factual Easy Mode baselines, deduplicated community upvoting, and live embeddable SVG badges (`/badge/:iso.svg`).
+3. **`/ships`: Hard Mode Builders Community (`ships.html`)**: Community wall where builders share launches (`Building`, `First User`, `First $1`, `$100+ MRR`, `Relocated`), document the exact payout & card recipes that work in their country, post `Need Help / Unblock Me` requests with peer replies & `"Worked"` votes, and grab live embeddable SVG badges (`/badge/:iso.svg`).
 
 > Not affiliated with the U.S. Diversity Visa (DV) program. This site offers no visa services.
 
