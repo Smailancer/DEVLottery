@@ -45,7 +45,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -76,16 +76,16 @@
 </div>
 </div>
 
-<div class="ticket">
+<div class="ticket" id="ticketCard">
 <div class="t-head"><span class="display" style="font-size:20px" id="ticketBrand"></span><span><span id="ticketNoLbl"></span><span class="num" id="tNo">…</span></span></div>
 <div class="t-body" id="tBody">
 <div class="t-sub" id="tBornLabel"></div>
 <div class="t-name" id="tName">…</div>
 <div class="t-sub" id="tOdds"></div>
 <div class="rows">
-<div><b id="rowEarn"></b><span id="tEarnNote"></span><span class="num" id="tEarn">…</span></div>
-<div><b id="rowBuy"></b><span id="rowBuyDesc"></span><span class="num" id="tHours">…</span></div>
-<div><b id="rowMove"></b><span id="rowMoveDesc"></span><span class="num" id="tVisa">…</span></div>
+<div><b id="rowEarn"></b><span id="tEarnNote"></span><span class="num" id="tEarn">…</span><div class="mbar"><i id="bEarn"></i></div></div>
+<div><b id="rowBuy"></b><span id="rowBuyDesc"></span><span class="num" id="tHours">…</span><div class="mbar"><i id="bBuy"></i></div></div>
+<div><b id="rowMove"></b><span id="rowMoveDesc"></span><span class="num" id="tVisa">…</span><div class="mbar"><i id="bMove"></i></div></div>
 </div>
 <div class="t-score">
 <div class="t-tier-box" id="tTierBox"><div class="t-sub" style="color:inherit" id="tierLbl"></div><div class="display" style="font-size:clamp(20px,4vw,26px)" id="tTier">…</div></div>
@@ -240,11 +240,22 @@ function selectCountry(iso,animate){
   const c=by[iso];if(!c)return;
   cur=c;
   const isAr=getLang()==="ar",ref=refFor(c);
+  $("ticketCard").className="ticket tier-"+c.tierKey;
   $("tBornLabel").textContent=rolls?(isAr?"وُلدتَ في":"You spawned in"):(isAr?"ماذا لو وُلدتَ في…؟":"What if you were born in…?");
   $("tName").textContent=c.flag+" "+cname(c);
   $("tOdds").textContent=isAr?"نصيبها من مواليد العالم: "+pct(c.share)+" (في العينة: "+pct(c.sampleShare)+")":"World birth share: "+pct(c.share)+" (in sample: "+pct(c.sampleShare)+")";
-  $("tEarn").textContent=c.earn;$("tEarnNote").textContent=cnote(c);
-  $("tHours").textContent=fh(c.hours);$("tVisa").textContent=c.visa;
+  $("tEarn").innerHTML=c.earn+'<small class="denom">/100</small>';
+  $("tEarnNote").textContent=cnote(c);
+  const buyCtx=c.hours<1?(isAr?"أقل من ساعة عمل":"under 1 work hour"):(c.hours>=8?(isAr?"≈ "+(c.hours/8).toFixed(1)+" يوم عمل":"≈ "+(c.hours/8).toFixed(1)+" work days"):(isAr?"من يوم عمل واحد":"of a work day"));
+  $("rowBuyDesc").textContent=(isAr?"أداة بـ 20$/شهر · ":"$20/mo tool · ")+buyCtx;
+  $("tHours").textContent=fh(c.hours);
+  $("rowMoveDesc").textContent=isAr?"وجهة بلا فيزا من أصل 192":"Visa-free out of 192 destinations";
+  $("tVisa").innerHTML=c.visa+'<small class="denom">/192</small>';
+  const barCls=v=>v>=75?"ok":v>=50?"mid":v>=25?"hard":"bad";
+  $("bEarn").style.width=Math.max(4,c.earn)+"%";$("bEarn").className=barCls(c.earn);
+  $("bBuy").style.width=Math.max(4,c.buyScore)+"%";$("bBuy").className=barCls(c.buyScore);
+  const movePct=Math.round(c.visa/192*100);
+  $("bMove").style.width=Math.max(4,movePct)+"%";$("bMove").className=barCls(movePct);
   $("tTier").textContent=ctier(c);$("tTierBox").className="t-tier-box t-"+c.tierKey;
   $("tScore").textContent=c.score;$("tStamp").hidden=!c.blocked;
   $("sLabel").textContent=by[getHome()]===ref?(isAr?"بلدك الحقيقي":"Your passport"):(isAr?"بالمهارات نفسها في":"Same skills in");
@@ -278,20 +289,31 @@ function renderRollSummary(){
 function spinAnim(targetIso,ms,turns,done){
   const globe=renderWorldMap($("worldMap"),{activeIso:targetIso,compareIso:refFor(by[targetIso]).iso,fly:false});
   if(still){done();return}
+  const target=by[targetIso];
   $("tStamp").hidden=true;
+  $("ticketCard").className="ticket";
   for(const id of ["tTier","tScore","tEarn","tHours","tVisa"])$(id).textContent="…";
+  for(const id of ["bEarn","bBuy","bMove"]){$(id).style.width="0%";$(id).className=""}
   $("tTierBox").className="t-tier-box";
   $("tOdds").textContent=getLang()==="ar"?"الكرة تدور…":"Spinning the globe…";
-  let stopped=false;
+  let stopped=false,prog=0,timer=0;
   const tick=()=>{
     if(stopped)return;
+    if(prog>=0.86&&target){
+      $("tName").textContent=target.flag+" "+cname(target);
+      return;
+    }
     const p=pickBirth();
     $("tName").textContent=p.flag+" "+cname(p);
     $("tNo").textContent=String(Math.floor(Math.random()*WORLD)).padStart(9,"0");
-    setTimeout(tick,75);
+    const delay=Math.round(52+prog*prog*210);
+    timer=setTimeout(tick,delay);
   };
   tick();
-  globe.spinTo(targetIso,ms,turns,()=>{stopped=true;done()});
+  globe.spinTo(targetIso,ms,turns,()=>{stopped=true;clearTimeout(timer);done()},p=>{
+    prog=p;
+    if(p>=0.86&&target&&!stopped){$("tName").textContent=target.flag+" "+cname(target)}
+  });
 }
 $("spin").addEventListener("click",()=>{
   if(busy)return;busy=true;lastEscapeN=0;renderEscape();
@@ -327,14 +349,14 @@ async function ticketBlob(){
   const tx=(t,px,py,font,col,align,dir)=>{g.font=font;g.fillStyle=col;g.direction=dir||(isAr?"rtl":"ltr");g.textAlign=align||(isAr?"right":"left");g.fillText(t,px,py)};
   const mainX=isAr?RX:LX,oppX=isAr?LX:RX,mainAlign=isAr?"right":"left",oppAlign=isAr?"left":"right";
   tx(isAr?"وُلدتَ في":"You spawned in",mainX,y+64,'600 24px "IBM Plex Sans Arabic", sans-serif',M,mainAlign);
-  tx(cur.flag+" "+cname(cur),mainX,y+154,isAr?"84px Lalezar":'700 72px "Space Grotesk", sans-serif',I,mainAlign);
-  const look={easy:[G,I],normal:[K,I],hard:[I,P],nightmare:[R,"#FFFFFF"]}[cur.tierKey];
-  const bf=isAr?"36px Lalezar":'700 30px "Space Grotesk", sans-serif';
+  tx(cur.flag+" "+cname(cur),mainX,y+154,isAr?'800 72px "Cairo", "IBM Plex Sans Arabic", sans-serif':'700 72px "Space Grotesk", sans-serif',I,mainAlign);
+  const look={easy:[G,I],normal:[K,I],hard:["#D95D14","#FFFFFF"],nightmare:[R,"#FFFFFF"]}[cur.tierKey];
+  const bf=isAr?'800 32px "Cairo", "IBM Plex Sans Arabic", sans-serif':'700 30px "Space Grotesk", sans-serif';
   g.font=bf;const tw=g.measureText(ctier(cur)).width+44,bx=isAr?RX-tw:LX;
   g.fillStyle=look[0];g.fillRect(bx,y+184,tw,62);g.strokeRect(bx,y+184,tw,62);
   tx(ctier(cur),bx+tw/2,y+226,bf,look[1],"center");
   tx(cur.score+"/100",isAr?bx-22:bx+tw+22,y+230,'700 48px "IBM Plex Mono", monospace',I,mainAlign,"ltr");
-  const rows=[[isAr?"الكسب":"EARN",cnote(cur),String(cur.earn)],[isAr?"الشراء":"BUY",isAr?"ساعات عمل لاشتراك 20$":"Work hours for $20/mo tool",fh(cur.hours)],[isAr?"التنقل":"MOVE",isAr?"وجهات بلا تأشيرة":"Visa-free destinations",String(cur.visa)]];
+  const rows=[[isAr?"الكسب":"EARN",cnote(cur),cur.earn+"/100"],[isAr?"الشراء":"BUY",isAr?"ساعات عمل لاشتراك 20$":"Work hours for $20/mo tool",fh(cur.hours)],[isAr?"التنقل":"MOVE",isAr?"وجهات بلا فيزا من 192":"Visa-free out of 192",cur.visa+"/192"]];
   rows.forEach((r,k)=>{const ry=y+318+k*68;g.save();g.setLineDash([6,6]);g.lineWidth=2;g.beginPath();g.moveTo(LX,ry-44);g.lineTo(RX,ry-44);g.stroke();g.restore();
     tx(r[0],mainX,ry,'700 26px "IBM Plex Sans Arabic", sans-serif',I,mainAlign);tx(r[1],isAr?RX-120:LX+120,ry,'500 22px "IBM Plex Sans Arabic", sans-serif',M,mainAlign);
     tx(r[2],oppX,ry,'700 30px "IBM Plex Mono","IBM Plex Sans Arabic",monospace',I,oppAlign,isAr?"rtl":"ltr")});

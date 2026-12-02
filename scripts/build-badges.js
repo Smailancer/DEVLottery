@@ -15,7 +15,7 @@ const cl = (x) => Math.max(0, Math.min(1, x));
 const TIERS = [
   { min: 75, tier: "Easy", label: "EASY MODE", bg: "#F2C230", fg: "#111111", outer: "#787266", sep: "#111111" },
   { min: 50, tier: "Normal", label: "NORMAL MODE", bg: "#FBF9F3", fg: "#111111", outer: "#787266", sep: "#111111" },
-  { min: 25, tier: "Hard", label: "HARD MODE", bg: "#2B2924", fg: "#F0EDE5", outer: "#F2C230", sep: "#F2C230" },
+  { min: 25, tier: "Hard", label: "HARD MODE", bg: "#D95D14", fg: "#FFFFFF", outer: "#F2C230", sep: "#F2C230" },
   { min: 0, tier: "Nightmare", label: "NIGHTMARE MODE", bg: "#C8201A", fg: "#FFFFFF", outer: "#F2C230", sep: "#F2C230" },
 ];
 

@@ -39,7 +39,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -318,17 +318,17 @@ async function vsBlob(){
   const P="#F3F0E8",I="#111111",G="#F2C230",R="#C8201A",K="#FBF9F3",M="#5E5A52",isAr=getLang()==="ar";
   g.fillStyle=P;g.fillRect(0,0,W,H);g.strokeStyle=I;g.lineWidth=4;g.strokeRect(24,24,W-48,H-48);
   g.fillStyle=I;g.fillRect(24,24,W-48,74);
-  g.fillStyle=G;g.font=isAr?"30px Lalezar":'700 26px "Space Grotesk", sans-serif';g.textAlign=isAr?"right":"left";g.direction=isAr?"rtl":"ltr";
+  g.fillStyle=G;g.font=isAr?'800 26px "Cairo", "IBM Plex Sans Arabic", sans-serif':'700 26px "Space Grotesk", sans-serif';g.textAlign=isAr?"right":"left";g.direction=isAr?"rtl":"ltr";
   g.fillText(isAr?"DEV LOTTERY · إيصال الانطلاق من الصفر":"DEV LOTTERY · START FROM ZERO RECEIPT",isAr?W-52:52,70);
   g.fillStyle=P;g.font=isAr?'600 20px "IBM Plex Sans Arabic", sans-serif':'600 19px "IBM Plex Mono", monospace';g.textAlign=isAr?"left":"right";
   g.fillText(isAr?"المهارات نفسها. نقطة البداية مختلفة.":"SAME HUSTLE. DIFFERENT SPAWN POINT.",isAr?52:W-52,69);
   const drawSide=(c,ox)=>{
-    const cw=536,cy=120,ch=444,look={easy:[G,I],normal:[K,I],hard:[I,P],nightmare:[R,"#FFFFFF"]}[c.tierKey];
+    const cw=536,cy=120,ch=444,look={easy:[G,I],normal:[K,I],hard:["#D95D14","#FFFFFF"],nightmare:[R,"#FFFFFF"]}[c.tierKey];
     g.fillStyle=K;g.fillRect(ox,cy,cw,ch);g.strokeStyle=I;g.lineWidth=3;g.strokeRect(ox,cy,cw,ch);
     g.fillStyle=look[0];g.fillRect(ox,cy,cw,108);g.strokeRect(ox,cy,cw,108);
     g.fillStyle=look[1];g.direction=isAr?"rtl":"ltr";g.textAlign=isAr?"right":"left";
     const txX=isAr?ox+cw-24:ox+24,tt=c.flag+" "+cname(c);
-    g.font=isAr?(tt.length>15?"38px Lalezar":"46px Lalezar"):(tt.length>15?'700 30px "Space Grotesk", sans-serif':'700 36px "Space Grotesk", sans-serif');
+    g.font=isAr?(tt.length>15?'800 32px "Cairo", sans-serif':'800 38px "Cairo", sans-serif'):(tt.length>15?'700 30px "Space Grotesk", sans-serif':'700 36px "Space Grotesk", sans-serif');
     g.fillText(tt,txX,cy+56,cw-48);
     g.font='700 22px "IBM Plex Mono","IBM Plex Sans Arabic",monospace';g.fillText(ctier(c)+" · "+c.score+"/100",txX,cy+92);
     [[isAr?"حزمة 4 أدوات (80$ = 4×20$)":"4-Tool Stack ($80 = 4×$20)",fh(c.hours*4)+(isAr?" عمل شهرياً":" work/mo"),c.hours*4>30?R:I],

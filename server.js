@@ -51,7 +51,7 @@ const COUNTRIES_LIST = RAW_LIST.map(([iso, flag, en, ar, earn, noteEn, noteAr, h
   const score = Math.round(0.4 * earn + 0.4 * buy + 0.2 * move);
   const tier = score >= 75 ? ["Easy", "EASY MODE", "#F2C230", "#111111"]
     : score >= 50 ? ["Normal", "NORMAL MODE", "#FBF9F3", "#111111"]
-    : score >= 25 ? ["Hard", "HARD MODE", "#2B2924", "#F0EDE5"]
+    : score >= 25 ? ["Hard", "HARD MODE", "#D95D14", "#FFFFFF"]
     : ["Nightmare", "NIGHTMARE MODE", "#C8201A", "#FFFFFF"];
   const obj = {
     iso, flag, en, ar, earn, noteEn, noteAr, hours, visa, births,

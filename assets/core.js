@@ -42,10 +42,10 @@ const RAW=[
 const WORLD=132405927,W={earn:.4,buy:.4,move:.2},V_MIN=23,V_MAX=192,H_MIN=0.38,H_MAX=71;
 const lmin=Math.log1p(H_MIN),lmax=Math.log1p(H_MAX),cl=x=>Math.max(0,Math.min(1,x));
 const TIERS=[
-  {k:"easy",en:"Easy",ar:"سهل",min:75,color:"#F2C230",fg:"#111111"},
-  {k:"normal",en:"Normal",ar:"عادي",min:50,color:"#FBF9F3",fg:"#111111"},
-  {k:"hard",en:"Hard",ar:"صعب",min:25,color:"#2B2924",fg:"#F0EDE5"},
-  {k:"nightmare",en:"Nightmare",ar:"كابوس",min:0,color:"#C8201A",fg:"#FFFFFF"}
+  {k:"easy",en:"Easy",ar:"سهل",min:75,color:"#F2C230",accent:"#F2C230",fg:"#111111"},
+  {k:"normal",en:"Normal",ar:"عادي",min:50,color:"#FBF9F3",accent:"#2E6F95",fg:"#111111"},
+  {k:"hard",en:"Hard",ar:"صعب",min:25,color:"#D95D14",accent:"#D95D14",fg:"#FFFFFF"},
+  {k:"nightmare",en:"Nightmare",ar:"كابوس",min:0,color:"#C8201A",accent:"#C8201A",fg:"#FFFFFF"}
 ];
 
 const C=RAW.map(([iso,flag,en,ar,earn,noteEn,noteAr,hours,visa,births,blocked,baliVisa,usVisa,flightUsd,lon,lat])=>({
@@ -55,9 +55,10 @@ const totalBirths=C.reduce((s,c)=>s+c.births,0);
 for(const c of C){
   const buy=100*(1-cl((Math.log1p(c.hours)-lmin)/(lmax-lmin)));
   const move=100*cl((c.visa-V_MIN)/(V_MAX-V_MIN));
+  c.buyScore=Math.round(buy);
   c.score=Math.round(W.earn*c.earn+W.buy*buy+W.move*move);
   const t=TIERS.find(t=>c.score>=t.min);
-  c.tierKey=t.k;c.tierEn=t.en;c.tierAr=t.ar;c.tierRank=TIERS.indexOf(t);c.tierColor=t.color;
+  c.tierKey=t.k;c.tierEn=t.en;c.tierAr=t.ar;c.tierRank=TIERS.indexOf(t);c.tierColor=t.color;c.tierAccent=t.accent;
   c.share=c.births/WORLD*100;
   c.sampleShare=c.births/totalBirths*100;
 }
@@ -209,11 +210,12 @@ function renderWorldMap(container, opts){
   if(window.ResizeObserver)new ResizeObserver(resize).observe(container);
   resize();
 
-  function flyTo(iso,ms,turns,onDone){
+  function flyTo(iso,ms,turns,onDone,onProgress){
     const c=by[iso];if(!c){if(onDone)onDone();return}
     const targetLat=Math.max(-38,Math.min(48,c.lat));
     if(still){
       st.lon=c.lon;st.lat=targetLat;st.anim=null;st.velLon=0;st.velLat=0;
+      if(onProgress)onProgress(1);
       if(onDone)onDone();
       return;
     }
@@ -224,6 +226,7 @@ function renderWorldMap(container, opts){
       fromLon:st.lon,toLon:st.lon+dLon,
       fromLat:st.lat,toLat:targetLat,
       spinning:(turns||0)>0,
+      onProgress:onProgress||null,
       onDone:onDone||null
     };
   }
@@ -271,9 +274,10 @@ function renderWorldMap(container, opts){
 
     if(st.anim){
       const p=Math.min(1,(now-st.anim.t0)/st.anim.ms);
-      const ease=st.anim.spinning?(1-Math.pow(1-p,4)):(1-Math.pow(1-p,3));
+      const ease=st.anim.spinning?(1-Math.pow(1-p,2.45)):(1-Math.pow(1-p,3));
       st.lon=st.anim.fromLon+(st.anim.toLon-st.anim.fromLon)*ease;
       st.lat=st.anim.fromLat+(st.anim.toLat-st.anim.fromLat)*ease;
+      if(st.anim.onProgress)st.anim.onProgress(p);
       if(p>=1){
         const cb=st.anim.onDone;
         st.lon=((st.lon%360)+540)%360-180;
@@ -373,13 +377,13 @@ function renderWorldMap(container, opts){
     g.save();g.strokeStyle=col.landStroke;g.globalAlpha=.55;g.lineWidth=.7;
     for(const line of GEO_BORDERS)strokeVisible(line,false);
     g.restore();
-    // Landed country: tier tint + gold outline (hidden while the spawn spin is running)
+    // Landed country: tier tint + tier-colored outline (hidden while the spawn spin is running)
     const hiC=by[st.activeIso],hiShape=GEO_CTRY[st.activeIso];
     if(hiC&&hiShape&&!(st.anim&&st.anim.spinning)){
-      g.save();g.globalAlpha=.5;g.fillStyle=hiC.tierColor;
+      g.save();g.globalAlpha=.52;g.fillStyle=hiC.tierAccent;
       for(const poly of hiShape){g.beginPath();let vis=false;for(const ring of poly)if(ringPath(ring))vis=true;if(vis)g.fill("evenodd")}
       g.restore();
-      for(const [w,c] of [[4,col.rim],[2,"#F2C230"]]){g.save();g.lineWidth=w;g.strokeStyle=c;g.lineJoin="round";for(const poly of hiShape)for(const ring of poly)strokeVisible(ring,true);g.restore()}
+      for(const [w,c] of [[4.2,col.rim],[2.2,hiC.tierAccent]]){g.save();g.lineWidth=w;g.strokeStyle=c;g.lineJoin="round";for(const poly of hiShape)for(const ring of poly)strokeVisible(ring,true);g.restore()}
     }
 
     // Subtle 3D atmospheric limb shading inside sphere
@@ -392,13 +396,13 @@ function renderWorldMap(container, opts){
     g.strokeStyle=col.rim;g.lineWidth=2.5;
     g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.stroke();
 
-    // 3D Flight Arcs (lifted slightly above sphere!)
+    // 3D Flight Arcs (colored by active country's difficulty tier!)
     const actC=by[st.activeIso];
     if(Array.isArray(st.arcIsos)){
       for(const iso of st.arcIsos)drawArc3D(actC,by[iso],rotLo,cRla,sRla,col.arcAlt,false,1.6);
     }
     if(st.compareIso&&by[st.compareIso]&&!st.anim?.spinning){
-      drawArc3D(actC,by[st.compareIso],rotLo,cRla,sRla,"#F2C230",true,2.8);
+      drawArc3D(actC,by[st.compareIso],rotLo,cRla,sRla,actC?actC.tierAccent:"#F2C230",true,3);
     }
 
     // 3D Country Pins (depth-sorted back-to-front)
@@ -420,7 +424,7 @@ function renderWorldMap(container, opts){
       const rad=(isAct?7.5:(isHov?7:(isCmp?6.4:5)))*(0.8+0.25*p.z);
       g.save();g.globalAlpha=alpha;
       if(isAct){
-        g.strokeStyle="#F2C230";g.lineWidth=2.2;g.globalAlpha=(1-pulseT)*0.95*alpha;
+        g.strokeStyle=p.c.tierAccent;g.lineWidth=2.4;g.globalAlpha=(1-pulseT)*0.95*alpha;
         g.beginPath();g.arc(p.sx,p.sy,rad+pulseT*18,0,Math.PI*2);g.stroke();
         g.globalAlpha=alpha;
       }
@@ -436,7 +440,7 @@ function renderWorldMap(container, opts){
         const bx=Math.max(8,Math.min(w-tw-8,p.sx-tw/2));
         const byY=Math.max(8,p.sy-rad-th-8);
         g.fillStyle=col.lblBg;g.fillRect(bx,byY,tw,th);
-        g.strokeStyle="#F2C230";g.lineWidth=2;g.strokeRect(bx,byY,tw,th);
+        g.strokeStyle=p.c.tierAccent;g.lineWidth=2.4;g.strokeRect(bx,byY,tw,th);
         g.fillStyle=col.lblFg;g.textAlign="center";g.textBaseline="middle";g.direction=lang==="ar"?"rtl":"ltr";
         g.fillText(tag,bx+tw/2,byY+th/2+0.5);
         g.restore();
@@ -500,9 +504,9 @@ function renderWorldMap(container, opts){
       if("onSelect" in next)st.onSelect=next.onSelect;
       if(next.fly!==false&&next.activeIso&&!st.anim?.spinning)flyTo(next.activeIso,580,0);
     },
-    spinTo(targetIso,ms,turns,onDone){
+    spinTo(targetIso,ms,turns,onDone,onProgress){
       st.activeIso=targetIso;
-      flyTo(targetIso,ms||1600,turns||2,onDone);
+      flyTo(targetIso,ms||1600,turns||2,onDone,onProgress);
     }
   };
   container._globe=api;
@@ -546,7 +550,10 @@ function mountChrome(activePage, onLangChange){
   const tkHost=$("appTicker");
   if(tkHost){
     const items=[...C].sort((a,b)=>b.births-a.births).map(c=>'<button type="button" class="tk-item" data-iso="'+c.iso+'"><b>'+c.flag+' '+cname(c)+'</b><span class="sep">·</span><span class="num">'+nf(c.births)+'</span><span class="sep">·</span><span class="num pc">'+pct(c.share)+'</span></button>').join("");
-    tkHost.innerHTML='<div class="ticker" aria-label="'+(isAr?"مواليد العالم 2024":"World live births 2024")+'"><div class="tk-pin">'+(isAr?"مواليد العالم 2024:":"WORLD BIRTHS 2024:")+' <span class="num">'+nf(WORLD)+'</span></div><div class="tk-view"><div class="tk-track" id="tkTrack">'+items.repeat(2)+'</div></div></div>';
+    const popHtml=isAr
+      ?'<div class="tk-pop" role="tooltip"><b>المصدر: الأمم المتحدة (UN WPP 2024)</b><p>إجمالي المواليد الأحياء عالمياً لعام 2024 هو <span class="num">132,405,927</span>. يغطي DEV Lottery حالياً <span class="num">35</span> دولة تمثّل <span class="num">63.4%</span> من مواليد العالم.</p><a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">population.un.org/wpp ↗</a></div>'
+      :'<div class="tk-pop" role="tooltip"><b>Source: UN World Population Prospects 2024</b><p>Total global live births in 2024: <span class="num">132,405,927</span>. DEV Lottery indexes <span class="num">35</span> countries covering <span class="num">63.4%</span> of world births.</p><a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">population.un.org/wpp ↗</a></div>';
+    tkHost.innerHTML='<div class="ticker" aria-label="'+(isAr?"مواليد العالم 2024":"World live births 2024")+'"><div class="tk-pin" tabindex="0">'+(isAr?"مواليد العالم 2024:":"WORLD BIRTHS 2024:")+' <span class="num">'+nf(WORLD)+'</span><span class="tk-info" aria-hidden="true">ⓘ</span>'+popHtml+'</div><div class="tk-view"><div class="tk-track" id="tkTrack">'+items.repeat(2)+'</div></div></div>';
     initTickerScroll(tkHost.querySelector(".ticker"),$("tkTrack"));
   }
 
@@ -554,6 +561,9 @@ function mountChrome(activePage, onLangChange){
   if(ftEl){
     ftEl.innerHTML='<footer class="band"><div class="wrap note">'
       +'<p style="margin:0 0 6px">'+(isAr?'DEV Lottery v3 · كل رقم له مصدر · تحية لكل من يبني من المستوى الصعب':'DEV Lottery v3 · Every number has a source · Respect to everyone shipping on Hard Mode')+'</p>'
+      +'<p style="margin:0 0 6px">'+(isAr
+        ?'المصادر: <a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">الأمم المتحدة UN WPP 2024 (المواليد)</a> · <a href="https://data.worldbank.org/indicator/NY.GNP.PCAP.CD" target="_blank" rel="noopener noreferrer">البنك الدولي World Bank GNI (الدخل)</a> · <a href="https://www.henleyglobal.com/passport-index" target="_blank" rel="noopener noreferrer">مؤشر Henley 2026 (الجوازات)</a> · <a href="https://stripe.com/global" target="_blank" rel="noopener noreferrer">Stripe</a> / Paddle / PayPal'
+        :'Sources: <a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">UN WPP 2024 (global births)</a> · <a href="https://data.worldbank.org/indicator/NY.GNP.PCAP.CD" target="_blank" rel="noopener noreferrer">World Bank GNI (income)</a> · <a href="https://www.henleyglobal.com/passport-index" target="_blank" rel="noopener noreferrer">Henley Passport Index 2026 (visas)</a> · <a href="https://stripe.com/global" target="_blank" rel="noopener noreferrer">Stripe</a> / Paddle / PayPal docs')+'</p>'
       +'<p style="margin:0">'+(isAr?'لا علاقة لهذا الموقع ببرنامج تأشيرة التنوع الأمريكي (DV Lottery)، ولا يقدّم أي خدمة تأشيرات.':'Not affiliated with the U.S. Diversity Visa (DV Lottery) program. This site offers no visa services.')+'</p>'
       +'</div></footer>';
   }

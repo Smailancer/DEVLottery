@@ -15,11 +15,11 @@ Shared visual contract for contributors and AI coding agents (Claude, Gemini, et
 | `--mute` | `#5E5A52` | `#B3AEA3` | Secondary descriptions, captions, metadata |
 | `--gold` | `#F2C230` | `#F2C230` | Primary CTAs, Easy Mode, active tab, focal accents |
 | `--red` | `#C8201A` | `#C8201A` | Nightmare Mode, blocked stamps, critical friction |
-| `--hard-bg` / `--hard-fg` | `#111111` / `#F3F0E8` | `#2B2924` / `#F0EDE5` | Hard Mode badges & tiles (gold border in dark mode) |
+| `--hard-bg` / `--hard-fg` | `#D95D14` / `#FFFFFF` | `#D95D14` / `#FFFFFF` | Hard Mode badges, globe outline/arc, passport card & tiles (burnt orange so it never blends with `#111111` default borders) |
 
 ## Typography & Bilingual RTL/LTR
 - **Display (EN):** `Space Grotesk` (700, `-0.02em` tracking).
-- **Display (AR):** `Lalezar` (400, `0` tracking) for hero/section titles; `IBM Plex Sans Arabic` (700) for mid-size subheads (`.hero-q`) so Arabic stays crisp and scannable.
+- **Display (AR):** `Cairo` (700–800, `0` tracking) for hero/section titles & primary buttons; `IBM Plex Sans Arabic` (400–700) for body copy and mid-size subheads.
 - **Body:** `IBM Plex Sans Arabic`, system sans fallback (`16px / 1.6`).
 - **Numbers / Scores / Code:** `IBM Plex Mono` (`font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate`).
 
