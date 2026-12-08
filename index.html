@@ -191,7 +191,7 @@ const VERIFIED_QUOTES=[
    whoEn:"Bill Gates",whoAr:"بيل غيتس",
    srcEn:"Source Code: My Beginnings, Epilogue (Knopf, 2025)",srcAr:"مذكّرات Source Code: My Beginnings، الخاتمة (2025)",
    tagEn:"Winning Birth Ticket",tagAr:"تذكرة الولادة الرابحة",
-   img:"assets/portrait-gates.jpg",credit:"Photo: Ricardo Stuckert / Agência Brasil (CC BY 3.0 BR)",
+   img:"assets/portrait-gates.jpg",credit:"",
    url:"https://www.gatesnotes.com/source-code"},
   {en:"\"Mean country income (circumstance) explains 60 percent, and income class (both circumstance and effort) 30 percent of global income position. … which makes the overall share of circumstance unlikely to be less than 75-80 percent.\"",
    ar:"«متوسط دخل البلد (الظرف غير المختار) يفسّر 60% من موقع الفرد في الدخل العالمي، والطبقة الاجتماعية (ظرف وجهد معاً) تفسّر 30%… ما يجعل نصيب الظروف غير المختارة لا يقل عن 75 إلى 80%.»",
@@ -205,7 +205,7 @@ const VERIFIED_QUOTES=[
    whoEn:"Naval Ravikant",whoAr:"نافال رافيكانت",
    srcEn:"How to Get Rich (without getting lucky) · nav.al",srcAr:"سلسلة كيف تصبح ثرياً · nav.al",
    tagEn:"Blind Luck & Fate",tagAr:"الحظ الأعمى والقدر",
-   img:"assets/portrait-naval.jpg",credit:"Photo: Elias Bizannes (CC BY-SA 2.0)",
+   img:"assets/portrait-naval.jpg",credit:"",
    url:"https://nav.al/get-lucky"}
 ];
 
@@ -436,8 +436,8 @@ function renderAll(){
   $("qH2").textContent=isAr?"حتى أنجح الاقتصاديين والمستثمرين في العالم يعترفون بها":"Even the world's top economists & investors say it plainly";
   $("qIntro").textContent=isAr?"الاجتهاد ضروري، لكن مكان الولادة يحدّد قواعد اللعبة قبل أن تبدأ. هذه شهادات موثّقة بمصادرها الرسمية عن عدم تكافؤ خطوط البداية ودور الحظ.":"Hard work matters, yet birthplace sets the rules before you take step one. Primary-source quotes on the lottery of birth and the role of luck.";
   $("quotesGrid").innerHTML=VERIFIED_QUOTES.map(q=>'<figure class="q-quote">'
-    +'<div class="q-media"><img src="'+q.img+'" alt="'+(isAr?q.whoAr:q.whoEn)+'" title="'+q.credit+'" loading="lazy" width="148" height="220"><span class="q-tag">'+(isAr?q.tagAr:q.tagEn)+'</span></div>'
-    +'<div class="q-body"><span class="q-mark" aria-hidden="true">“</span><blockquote>'+(isAr?q.ar:q.en)+'</blockquote><cite><b>'+(isAr?q.whoAr:q.whoEn)+'</b><a href="'+q.url+'" target="_blank" rel="noopener noreferrer">'+(isAr?q.srcAr:q.srcEn)+' ↗</a></cite><small class="q-credit">'+q.credit+'</small></div>'
+    +'<div class="q-media"><img src="'+q.img+'" alt="'+(isAr?q.whoAr:q.whoEn)+'"'+(q.credit?' title="'+q.credit+'"':'')+' loading="lazy" width="148" height="220"><span class="q-tag">'+(isAr?q.tagAr:q.tagEn)+'</span></div>'
+    +'<div class="q-body"><span class="q-mark" aria-hidden="true">“</span><blockquote>'+(isAr?q.ar:q.en)+'</blockquote><cite><b>'+(isAr?q.whoAr:q.whoEn)+'</b><a href="'+q.url+'" target="_blank" rel="noopener noreferrer">'+(isAr?q.srcAr:q.srcEn)+' ↗</a></cite>'+(q.credit?'<small class="q-credit">'+q.credit+'</small>':'')+'</div>'
     +'</figure>').join("");
 
   $("idxH2").textContent=isAr?"مؤشر خط البداية الكامل":"Full Starting Line Index";
