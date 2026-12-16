@@ -27,7 +27,7 @@ const MAX_VOTES_PER_IP = 5; // one network (home/office WiFi) can cast at most t
 const VALID_TAGS = new Set(["payouts", "tools", "relocation", "shipping"]);
 const VALID_KINDS = new Set(["ship", "help"]);
 const VALID_MILESTONES = new Set(["building", "first_user", "first_dollar", "mrr_100", "relocated", "stuck"]);
-const VALID_HURDLES = new Set(["no_stripe", "no_card", "fx_loss", "kyc_freeze", "weak_passport", "alt_payout"]);
+const VALID_HURDLES = new Set(["no_stripe", "no_card", "fx_loss", "kyc_freeze", "weak_passport", "alt_payout", "no_ai_api", "sanctions", "infra", "client_bias"]);
 const VALID_RAILS = new Set(["Local Card (Buy $20 Tools)", "Paddle", "PayPal", "Stripe / Paystack", "Wise / Payoneer", "Stripe Atlas (US LLC)"]);
 const VALID_STATUS = new Set(["working", "limited", "blocked"]);
 
@@ -720,7 +720,7 @@ function handle(req, res) {
       const project = cleanStr(p.project, 60);
       const url = cleanUrl(p.url);
       const note = cleanStr(p.note, 240);
-      const hurdles = Array.isArray(p.hurdles) ? [...new Set(p.hurdles.filter((x) => VALID_HURDLES.has(x)))].slice(0, 6) : [];
+      const hurdles = Array.isArray(p.hurdles) ? [...new Set(p.hurdles.filter((x) => VALID_HURDLES.has(x)))].slice(0, 10) : [];
       if (!name || !COUNTRIES[iso] || !note) return sendJson(res, 400, { error: "name, valid country, and experience are required" });
       if (!underDailyCap("builders")) return sendJson(res, 429, { error: "daily limit reached, try tomorrow" });
       postCooldown.set(ip, count + 1);
