@@ -200,7 +200,7 @@ function renderWorldMap(container, opts){
   function resize(){
     const r=container.getBoundingClientRect();
     if(!r.width||!r.height)return;
-    const dpr=Math.min(window.devicePixelRatio||1,2);
+    const dpr=Math.min(window.devicePixelRatio||1,1.5);
     st.w=r.width;st.h=r.height;
     cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
     g.setTransform(dpr,0,0,dpr,0,0);
@@ -268,6 +268,11 @@ function renderWorldMap(container, opts){
   }
 
   function draw(now){
+    st.raf=0;
+    if(!st.visible)return;
+    // Idle (just auto-rotating): ~24fps is plenty and keeps the GPU cool. Interaction/animation: full speed.
+    const busy=st.anim||st.drag||Math.abs(st.velLon)>0.01||Math.abs(st.velLat)>0.01;
+    if(!busy&&now-st.lastT<40){st.raf=requestAnimationFrame(draw);return}
     const dt=Math.min(50,now-st.lastT);
     st.lastT=now;
     st.dashOff=(st.dashOff+dt*0.025)%24;
@@ -448,8 +453,14 @@ function renderWorldMap(container, opts){
       }
     }
 
-    st.raf=requestAnimationFrame(draw);
+    if(!st.raf)st.raf=requestAnimationFrame(draw);
   }
+  const wake=()=>{if(st.visible&&!st.raf){st.lastT=performance.now();st.raf=requestAnimationFrame(draw)}};
+  st.inView=true;st.visible=!document.hidden;
+  // Stop drawing completely when the globe is scrolled out of view or the tab is hidden.
+  const sync=()=>{st.visible=st.inView&&!document.hidden;wake()};
+  if(window.IntersectionObserver)new IntersectionObserver(es=>{st.inView=es[0].isIntersecting;sync()},{rootMargin:"100px"}).observe(container);
+  document.addEventListener("visibilitychange",sync);
 
   function findPin(clientX,clientY){
     const r=cv.getBoundingClientRect(),x=clientX-r.left,y=clientY-r.top;
@@ -510,8 +521,10 @@ function renderWorldMap(container, opts){
       flyTo(targetIso,ms||1600,turns||2,onDone,onProgress);
     }
   };
+  const _spin=api.spinTo,_upd=api.update;
+  api.spinTo=(...a)=>{_spin(...a);wake()};api.update=(...a)=>{const r=_upd(...a);wake();return r};
   container._globe=api;
-  st.raf=requestAnimationFrame(draw);
+  wake();
   return api;
 }
 
@@ -570,7 +583,7 @@ function mountChrome(activePage, onLangChange){
   }
 }
 
-let tkRaf=0;
+let tkRaf=0,tkWinOff=null;
 function initTickerScroll(box,tr){
   if(tkRaf)cancelAnimationFrame(tkRaf);
   let off=0,half=0,drag=false,sx=0,so=0,moved=false,last=performance.now();
@@ -578,14 +591,21 @@ function initTickerScroll(box,tr){
   const measure=()=>{half=tr.scrollWidth/2};
   const wrapOff=()=>{if(half>0)off=((off%half)+half)%half};
   const apply=()=>{tr.style.transform="translateX("+(rtl()?off:-off)+"px)"};
-  const step=t=>{const dt=Math.min(64,t-last);last=t;if(!drag&&!still&&!box.matches(":hover"))off+=dt*0.042;wrapOff();apply();tkRaf=requestAnimationFrame(step)};
+  let onScreen=true,hov=false;
+  box.addEventListener("pointerenter",()=>{hov=true});box.addEventListener("pointerleave",()=>{hov=false});
+  const step=t=>{tkRaf=0;const dt=Math.min(64,t-last);last=t;if(!drag&&!still&&!hov)off+=dt*0.042;wrapOff();apply();if(onScreen&&!document.hidden)tkRaf=requestAnimationFrame(step)};
+  const resume=()=>{if(!tkRaf&&onScreen&&!document.hidden){last=performance.now();tkRaf=requestAnimationFrame(step)}};
+  if(window.IntersectionObserver)new IntersectionObserver(es=>{onScreen=es[0].isIntersecting;resume()}).observe(box);
+  document.addEventListener("visibilitychange",resume);
   box.addEventListener("pointerdown",e=>{drag=true;moved=false;sx=e.clientX;so=off;box.classList.add("dragging")});
-  window.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-sx;if(Math.abs(dx)>5)moved=true;off=so+(rtl()?dx:-dx);wrapOff();apply()});
+  if(tkWinOff)tkWinOff();
+  const onMove=e=>{if(!drag)return;const dx=e.clientX-sx;if(Math.abs(dx)>5)moved=true;off=so+(rtl()?dx:-dx);wrapOff();apply()};
   const end=()=>{drag=false;box.classList.remove("dragging")};
-  window.addEventListener("pointerup",end);window.addEventListener("pointercancel",end);
+  window.addEventListener("pointermove",onMove);window.addEventListener("pointerup",end);window.addEventListener("pointercancel",end);
+  tkWinOff=()=>{window.removeEventListener("pointermove",onMove);window.removeEventListener("pointerup",end);window.removeEventListener("pointercancel",end)};
   box.addEventListener("click",e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
   if(window.ResizeObserver)new ResizeObserver(measure).observe(tr);
-  measure();tkRaf=requestAnimationFrame(step);
+  measure();resume();
 }
 
 /* Shared Simulator Step Evaluation */
