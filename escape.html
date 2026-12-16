@@ -10,6 +10,10 @@
 <link rel="canonical" href="https://devlottery.workproof.one/escape">
 <link rel="alternate" hreflang="en" href="https://devlottery.workproof.one/escape?lang=en">
 <link rel="alternate" hreflang="ar" href="https://devlottery.workproof.one/escape?lang=ar">
+<link rel="alternate" hreflang="fr" href="https://devlottery.workproof.one/escape?lang=fr">
+<link rel="alternate" hreflang="es" href="https://devlottery.workproof.one/escape?lang=es">
+<link rel="alternate" hreflang="ru" href="https://devlottery.workproof.one/escape?lang=ru">
+<link rel="alternate" hreflang="fa" href="https://devlottery.workproof.one/escape?lang=fa">
 <link rel="alternate" hreflang="x-default" href="https://devlottery.workproof.one/escape">
 <link rel="manifest" href="/site.webmanifest">
 <meta property="og:site_name" content="DEV Lottery">
@@ -41,6 +45,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
+<script src="assets/lang.js"></script>
 </head>
 <body>
 <div id="appNav"></div>
@@ -143,7 +148,7 @@ let gSalutes=null,respected=false;
 try{respected=localStorage.getItem("devlottery-respect")==="1"}catch{}
 
 const RAILS=["Local Card (Buy $20 Tools)","Paddle","PayPal","Stripe / Paystack","Wise / Payoneer","Stripe Atlas (US LLC)"];
-const railLabel=(r,isAr)=>isAr?({"Local Card (Buy $20 Tools)":"بطاقة محلية (شراء أدوات 20$)","Stripe Atlas (US LLC)":"Stripe Atlas (شركة أمريكية)"}[r]||r):r;
+const railLabel=(r,isAr)=>__t(()=>({"Local Card (Buy $20 Tools)":"بطاقة محلية (شراء أدوات 20$)","Stripe Atlas (US LLC)":"Stripe Atlas (شركة أمريكية)"}[r]||r),()=>__tr(r));
 let radarReports=[];
 const {HURDLES,voterId}=window.DL;
 const BOARD=["no_card","no_stripe","fx_loss","weak_passport","kyc_freeze","no_ai_api","infra","client_bias","sanctions"];
@@ -159,29 +164,27 @@ function loadBoard(iso){
   }).catch(()=>{});
 }
 function renderBoard(){
-  const c=by[aIso],isAr=getLang()==="ar",name=isAr?c.ar:c.en;
+  const c=by[aIso],isAr=getLang()==="ar",name=__t(()=>(c.ar),()=>(__en(c)));
   const total=BOARD.reduce((t,k)=>t+(hb.counts[k]||0),0);
   const top=BOARD.filter(k=>hb.counts[k]).sort((a,b)=>hb.counts[b]-hb.counts[a])[0];
-  $("hbH2").textContent=isAr?"عادي عند البعض، وحلم في "+name+".":"Normal for some. A dream in "+name+".";
+  $("hbH2").textContent=__t(()=>("عادي عند البعض، وحلم في "+name+"."),()=>__tr("Normal for some. A dream in {0}.",[name]));
   $("hbSummary").innerHTML=hb.people
-    ?(isAr?'عدد المصوّتين من '+esc(name)+' حتى الآن: <b class="num">'+nf(hb.people)+'</b>'+(top?'. أكثر ما يُحرمون منه: <b>'+esc(HURDLES[top].givenAr)+'</b> ('+nf(hb.counts[top])+')':'')+'.'
-          :'<b class="num">'+nf(hb.people)+'</b> developers from '+esc(name)+' have voted so far'+(top?'. The most common thing they go without: <b>'+esc(HURDLES[top].givenEn)+'</b> ('+nf(hb.counts[top])+')':'')+'.')
-    :(isAr?"لم يصوّت أحد من "+esc(name)+" بعد. كن أول صوت.":"Nobody from "+esc(name)+" has voted yet. Be the first.");
+    ?(__t(()=>('عدد المصوّتين من '+esc(name)+' حتى الآن: <b class="num">'+nf(hb.people)+'</b>'+(top?'. أكثر ما يُحرمون منه: <b>'+esc(HURDLES[top].givenAr)+'</b> ('+nf(hb.counts[top])+')':'')+'.'),()=>__tr("<b class=\"num\">{0}</b> developers from {1} have voted so far{2}.",[nf(hb.people),esc(name),(top?__tr(". The most common thing they go without: <b>{0}</b> ({1})",[esc(__tr(HURDLES[top].givenEn)),nf(hb.counts[top])]):(''))])))
+    :(__t(()=>("لم يصوّت أحد من "+esc(name)+" بعد. كن أول صوت."),()=>__tr("Nobody from {0} has voted yet. Be the first.",[esc(name)])));
   const max=Math.max(1,...BOARD.map(k=>hb.counts[k]||0));
   $("hbGrid").innerHTML=BOARD.map(k=>{
     const h=HURDLES[k],n=hb.counts[k]||0,on=hb.mine.includes(k),w=hb.world[k]||0;
     return '<div class="hb-card'+(on?' is-on':'')+'">'
-      +'<span class="hb-label">'+esc(isAr?h.ar:h.en)+'</span>'
-      +'<b class="hb-given">'+esc(isAr?h.givenAr:h.givenEn)+'</b>'
+      +'<span class="hb-label">'+esc(__t(()=>(h.ar),()=>(__en(h))))+'</span>'
+      +'<b class="hb-given">'+esc(__t(()=>(h.givenAr),()=>(__tr(h.givenEn))))+'</b>'
       +'<div class="hb-bar" aria-hidden="true"><i style="width:'+Math.round(n/max*100)+'%"></i></div>'
-      +'<div class="hb-foot"><span><b class="num">'+nf(n)+'</b> '+(isAr?"في "+esc(name):"in "+esc(name))+(w>n?' <span class="note">· '+nf(w)+(isAr?" عالمياً":" worldwide")+'</span>':'')+'</span>'
-      +'<button type="button" class="hb-vote" data-hb="'+k+'" aria-pressed="'+on+'">'+(on?(isAr?"✓ أعاني منه":"✓ I face this"):(isAr?"+1 أعاني منه أيضاً":"+1 I face this too"))+'</button></div>'
+      +'<div class="hb-foot"><span><b class="num">'+nf(n)+'</b> '+(__t(()=>("في "+esc(name)),()=>__tr("in {0}",[esc(name)])))+(w>n?' <span class="note">· '+nf(w)+(__t(()=>(" عالمياً"),()=>__tr(" worldwide")))+'</span>':'')+'</span>'
+      +'<button type="button" class="hb-vote" data-hb="'+k+'" aria-pressed="'+on+'">'+(on?(__t(()=>("✓ أعاني منه"),()=>__tr("✓ I face this"))):(__t(()=>("+1 أعاني منه أيضاً"),()=>__tr("+1 I face this too"))))+'</button></div>'
       +'</div>';
   }).join("");
   const shareTxt=top
-    ?(isAr?"في "+name+"، عدد المطورين الذين يعيشون بلا «"+HURDLES[top].givenAr+"»: "+hb.counts[top]+". ما تعتبره عادياً حلم لغيرك."
-          :"In "+name+", "+hb.counts[top]+" developers live without: "+HURDLES[top].givenEn.toLowerCase()+". What you take for granted is someone else's dream.")
-    :(isAr?"ما الذي تعتبره عادياً ويحلم به مطوّرو "+name+"؟":"What do you take for granted that developers in "+name+" can only dream of?");
+    ?(__t(()=>("في "+name+"، عدد المطورين الذين يعيشون بلا «"+HURDLES[top].givenAr+"»: "+hb.counts[top]+". ما تعتبره عادياً حلم لغيرك."),()=>__tr("In {0}, {1} developers live without: {2}. What you take for granted is someone else's dream.",[name,hb.counts[top],__tr(HURDLES[top].givenEn).toLowerCase()])))
+    :(__t(()=>("ما الذي تعتبره عادياً ويحلم به مطوّرو "+name+"؟"),()=>__tr("What do you take for granted that developers in {0} can only dream of?",[name])));
   $("hbShare").href="https://x.com/intent/post?text="+encodeURIComponent(shareTxt)+"&url="+encodeURIComponent(pageUrl("/escape",{a:aIso})+"#hurdles");
 }
 async function voteBoard(k){
@@ -200,29 +203,29 @@ async function voteBoard(k){
 
 function baselineRailStatus(c,rail){
   const isAr=getLang()==="ar";
-  if(c.blocked)return {st:"blocked",lbl:isAr?"محظور (عقوبات)":"Blocked (Sanctions)"};
+  if(c.blocked)return {st:"blocked",lbl:__t(()=>("محظور (عقوبات)"),()=>__tr("Blocked (Sanctions)"))};
   if(rail==="Local Card (Buy $20 Tools)"){
-    if(c.earn===100)return {st:"working",lbl:isAr?"تعمل دولياً عادةً":"Usually works globally"};
-    return {st:"limited",lbl:isAr?"تختلف حسب البنك، بلّغ عن بلدك":"Varies by bank, log a local report"};
+    if(c.earn===100)return {st:"working",lbl:__t(()=>("تعمل دولياً عادةً"),()=>__tr("Usually works globally"))};
+    return {st:"limited",lbl:__t(()=>("تختلف حسب البنك، بلّغ عن بلدك"),()=>__tr("Varies by bank, log a local report"))};
   }
   if(rail==="Stripe / Paystack"){
-    if(c.earn===100)return {st:"working",lbl:isAr?"يعمل مباشرة":"Working Direct"};
-    if(c.earn===75)return {st:"limited",lbl:isAr?"مقيّد / شريك محلي":"Limited / Partner"};
-    return {st:"blocked",lbl:isAr?"غير مدعوم":"Not Supported"};
+    if(c.earn===100)return {st:"working",lbl:__t(()=>("يعمل مباشرة"),()=>__tr("Working Direct"))};
+    if(c.earn===75)return {st:"limited",lbl:__t(()=>("مقيّد / شريك محلي"),()=>__tr("Limited / Partner"))};
+    return {st:"blocked",lbl:__t(()=>("غير مدعوم"),()=>__tr("Not Supported"))};
   }
   if(rail==="PayPal"){
-    if(c.earn===100||c.earn===60)return {st:"working",lbl:isAr?"يستقبل الدفع":"Receives Payouts"};
-    if(c.earn===75)return {st:"limited",lbl:isAr?"تختلف القيود":"Varies / Limited"};
-    return {st:"blocked",lbl:isAr?"لا يستقبل / محدود":"Send-only / Blocked"};
+    if(c.earn===100||c.earn===60)return {st:"working",lbl:__t(()=>("يستقبل الدفع"),()=>__tr("Receives Payouts"))};
+    if(c.earn===75)return {st:"limited",lbl:__t(()=>("تختلف القيود"),()=>__tr("Varies / Limited"))};
+    return {st:"blocked",lbl:__t(()=>("لا يستقبل / محدود"),()=>__tr("Send-only / Blocked"))};
   }
   if(rail==="Paddle"){
-    if(c.earn>=30)return {st:"working",lbl:isAr?"مدعوم (MoR)":"Supported (MoR)"};
-    return {st:"blocked",lbl:isAr?"غير مدعوم":"Not Supported"};
+    if(c.earn>=30)return {st:"working",lbl:__t(()=>("مدعوم (MoR)"),()=>__tr("Supported (MoR)"))};
+    return {st:"blocked",lbl:__t(()=>("غير مدعوم"),()=>__tr("Not Supported"))};
   }
   if(rail==="Stripe Atlas (US LLC)"){
-    return c.earn>0?{st:"limited",lbl:isAr?"500$ + 100$/سنة":"$500 + $100/yr"}:{st:"blocked",lbl:isAr?"عقوبات":"Sanctioned"};
+    return c.earn>0?{st:"limited",lbl:__t(()=>("500$ + 100$/سنة"),()=>__tr("$500 + $100/yr"))}:{st:"blocked",lbl:__t(()=>("عقوبات"),()=>__tr("Sanctioned"))};
   }
-  return {st:"limited",lbl:isAr?"بانتظار بلاغات المجتمع":"Community Verified"};
+  return {st:"limited",lbl:__t(()=>("بانتظار بلاغات المجتمع"),()=>__tr("Community Verified"))};
 }
 
 function loadRadar(iso){
@@ -245,62 +248,53 @@ function renderRadar(){
     const latest=radarReports.find(r=>r.rail===rail);
     const base=baselineRailStatus(c,rail);
     const st=latest?latest.status:base.st;
-    const stTxt=st==="working"?(isAr?"🟢 يعمل":"🟢 Working"):st==="limited"?(isAr?"🟡 قيود":"🟡 Limited"):(isAr?"🔴 متوقف":"🔴 Blocked");
+    const stTxt=st==="working"?(__t(()=>("🟢 يعمل"),()=>__tr("🟢 Working"))):st==="limited"?(__t(()=>("🟡 قيود"),()=>__tr("🟡 Limited"))):(__t(()=>("🔴 متوقف"),()=>__tr("🔴 Blocked")));
     const sub=latest?esc(latest.note)+' <span class="note">('+esc(latest.createdAt)+')</span>':base.lbl;
     return '<div class="radar-card"><b>'+esc(railLabel(rail,isAr))+'</b><span class="status-pill st-'+st+'">'+stTxt+'</span><div style="font-size:13px">'+sub+'</div></div>';
   }).join("");
   if(radarReports.length){
-    $("radarFeed").innerHTML='<b style="font-size:14px;margin-top:6px">'+(isAr?"أحدث بلاغات المطورين في "+c.ar:"Latest developer reports in "+c.en)+'</b>'
+    $("radarFeed").innerHTML='<b style="font-size:14px;margin-top:6px">'+(__t(()=>("أحدث بلاغات المطورين في "+c.ar),()=>__tr("Latest developer reports in {0}",[__en(c)])))+'</b>'
       +radarReports.slice(0,6).map(r=>'<div class="radar-row"><span><b>'+esc(railLabel(r.rail,isAr))+'</b> · '+esc(r.note)+'</span><span class="status-pill st-'+r.status+'" style="font-size:11px">'+(r.status==="working"?"🟢":r.status==="limited"?"🟡":"🔴")+' '+esc(r.createdAt)+'</span></div>').join("");
   }else{
-    $("radarFeed").innerHTML='<p class="note" style="margin:6px 0 0">'+(isAr?"لا توجد بلاغات حية مسجلة لـ "+c.ar+" بعد. أضف أول تأكيد أدناه لمساعدة مطوري بلدك.":"No live community reports for "+c.en+" yet. Submit the first confirmation below.")+'</p>';
+    $("radarFeed").innerHTML='<p class="note" style="margin:6px 0 0">'+(__t(()=>("لا توجد بلاغات حية مسجلة لـ "+c.ar+" بعد. أضف أول تأكيد أدناه لمساعدة مطوري بلدك."),()=>__tr("No live community reports for {0} yet. Submit the first confirmation below.",[__en(c)])))+'</p>';
   }
 }
 
 function renderReality(){
   const a=by[aIso],b=by[bIso],isAr=getLang()==="ar";
   const runwayA=((5000/20)*a.hours/160),runwayB=((5000/20)*b.hours/160);
-  const fmtMos=m=>isAr?(m<1?Math.max(1,Math.round(m*30))+" يوم":m.toFixed(1)+" شهر"):(m<1?Math.max(1,Math.round(m*30))+" days":m.toFixed(1)+" mos");
-  $("realKicker").textContent=isAr?"سؤال يطرحه من يعيش في الوضع السهل":"THE QUESTION EASY MODE ALWAYS ASKS";
-  $("realH2").textContent=isAr?"«لماذا لا تبقى وتطوّر بلدك، أو ببساطة ترحل؟»":"\"Why not stay and fix your country, or just leave?\"";
-  $("realIntro").textContent=isAr?"من يعيش في بلد متطور يظن أحياناً أن المهاجر يترك بلده ترفاً، أو أن الرحيل مجرد تذكرة طيران. الواقع يحبس المطوّر في فخّ مزدوج:":"People in Easy Mode often wonder why builders emigrate instead of staying to build locally, or say \"stop complaining and just move.\" Here is the double trap:";
+  const fmtMos=m=>__t(()=>(m<1?Math.max(1,Math.round(m*30))+" يوم":m.toFixed(1)+" شهر"),()=>(m<1?__tr("{0} days",[Math.max(1,Math.round(m*30))]):__tr("{0} mos",[m.toFixed(1)])));
+  $("realKicker").textContent=__t(()=>("سؤال يطرحه من يعيش في الوضع السهل"),()=>__tr("THE QUESTION EASY MODE ALWAYS ASKS"));
+  $("realH2").textContent=__t(()=>("«لماذا لا تبقى وتطوّر بلدك، أو ببساطة ترحل؟»"),()=>__tr("\"Why not stay and fix your country, or just leave?\""));
+  $("realIntro").textContent=__t(()=>("من يعيش في بلد متطور يظن أحياناً أن المهاجر يترك بلده ترفاً، أو أن الرحيل مجرد تذكرة طيران. الواقع يحبس المطوّر في فخّ مزدوج:"),()=>__tr("People in Easy Mode often wonder why builders emigrate instead of staying to build locally, or say \"stop complaining and just move.\" Here is the double trap:"));
   $("realityGrid").innerHTML=
     '<article class="reality-card">'
-      +'<h3>'+(isAr?"01 · لماذا يهاجر المطورون بدل «إصلاح البلد»؟":"01 · Why builders leave instead of \"just fixing home\"")+'</h3>'
+      +'<h3>'+(__t(()=>("01 · لماذا يهاجر المطورون بدل «إصلاح البلد»؟"),()=>__tr("01 · Why builders leave instead of \"just fixing home\"")))+'</h3>'
       +'<ul class="reality-list">'
-      +(isAr
-        ?'<li><b>لا يمكنك كمطوّر فرد برمجة حلّ لعقبات سيادية:</b> المبرمج في '+a.flag+' '+a.ar+' ('+cnote(a)+') لا يستطيع وحده إدخال Stripe، ولا إلغاء قيود الصرف والبطاقات الدولية، ولا التفاوض على 130 اتفاقية تأشيرة.</li>'
+      +(__t(()=>('<li><b>لا يمكنك كمطوّر فرد برمجة حلّ لعقبات سيادية:</b> المبرمج في '+a.flag+' '+a.ar+' ('+cnote(a)+') لا يستطيع وحده إدخال Stripe، ولا إلغاء قيود الصرف والبطاقات الدولية، ولا التفاوض على 130 اتفاقية تأشيرة.</li>'
          +'<li><b>المطالبة بإصلاح الدولة قبل أول 20$:</b> مطالبة مطوّر شاب بـ«تطوير بلده أولاً» قبل أن يتمكن حتى من قبض ثمن تطبيق عالمي هي تحميل شخص واحد مسؤولية عقود من السياسات المصرفية والمالية.</li>'
-         +'<li><b>الرحيل ليس كرهاً للوطن:</b> كثير من المطورين يهاجرون لأن البقاء يعني استنزاف عمرهم في الالتفاف على الحظر المصرفي بدل بناء المنتجات. وعندما ينجحون في الخارج، تعود التحويلات والخبرة والوظائف عن بُعد إلى بلدهم.</li>'
-        :'<li><b>One developer cannot code away sovereign walls:</b> A solo builder in '+a.flag+' '+a.en+' ('+a.noteEn+') cannot personally make Stripe launch, lift capital controls, or negotiate 130+ visa-free treaties.</li>'
-         +'<li><b>Fixing macro-policy before earning $20:</b> Telling a developer to "develop your country first" before they can even legally receive a $20 SaaS payment asks one person to solve decades of banking policy before shipping v1.</li>'
-         +'<li><b>Leaving isn\'t abandoning home:</b> Many builders emigrate because staying means spending years fighting currency & payout walls instead of serving users. Diaspora founders send capital, mentorship, and remote jobs back home.</li>')
+         +'<li><b>الرحيل ليس كرهاً للوطن:</b> كثير من المطورين يهاجرون لأن البقاء يعني استنزاف عمرهم في الالتفاف على الحظر المصرفي بدل بناء المنتجات. وعندما ينجحون في الخارج، تعود التحويلات والخبرة والوظائف عن بُعد إلى بلدهم.</li>'),()=>__tr("<li><b>One developer cannot code away sovereign walls:</b> A solo builder in {0} {1} ({2}) cannot personally make Stripe launch, lift capital controls, or negotiate 130+ visa-free treaties.</li><li><b>Fixing macro-policy before earning $20:</b> Telling a developer to \"develop your country first\" before they can even legally receive a $20 SaaS payment asks one person to solve decades of banking policy before shipping v1.</li><li><b>Leaving isn't abandoning home:</b> Many builders emigrate because staying means spending years fighting currency & payout walls instead of serving users. Diaspora founders send capital, mentorship, and remote jobs back home.</li>",[a.flag,__en(a),a.noteEn])))
       +'</ul>'
     +'</article>'
     +'<article class="reality-card is-dark">'
-      +'<h3>'+(isAr?"02 · «ببساطة ارحل!» والرحيل بحدّ ذاته امتياز":"02 · \"Just leave!\" Leaving itself is a privilege")+'</h3>'
+      +'<h3>'+(__t(()=>("02 · «ببساطة ارحل!» والرحيل بحدّ ذاته امتياز"),()=>__tr("02 · \"Just leave!\" Leaving itself is a privilege")))+'</h3>'
       +'<div class="reality-stats">'
-        +'<div class="reality-stat"><small>'+(isAr?"ادخار 5,000$ للهجرة (بدخل خط الأساس)":"Saving a $5,000 move runway (baseline GNI)")+'</small><b class="num">'+fmtMos(runwayA)+'</b><div style="font-size:12px;opacity:.85">'+a.flag+' '+cname(a)+' vs '+b.flag+' '+cname(b)+': <span class="num">'+fmtMos(runwayB)+'</span></div></div>'
-        +'<div class="reality-stat"><small>'+(isAr?"جدار التأشيرات (وجهات بلا فيزا)":"The Visa Wall (visa-free destinations)")+'</small><b class="num">'+a.visa+'</b><div style="font-size:12px;opacity:.85">'+a.flag+' '+cname(a)+' vs '+b.flag+' '+cname(b)+': <span class="num">'+b.visa+'</span></div></div>'
+        +'<div class="reality-stat"><small>'+(__t(()=>("ادخار 5,000$ للهجرة (بدخل خط الأساس)"),()=>__tr("Saving a $5,000 move runway (baseline GNI)")))+'</small><b class="num">'+fmtMos(runwayA)+'</b><div style="font-size:12px;opacity:.85">'+a.flag+' '+cname(a)+' vs '+b.flag+' '+cname(b)+': <span class="num">'+fmtMos(runwayB)+'</span></div></div>'
+        +'<div class="reality-stat"><small>'+(__t(()=>("جدار التأشيرات (وجهات بلا فيزا)"),()=>__tr("The Visa Wall (visa-free destinations)")))+'</small><b class="num">'+a.visa+'</b><div style="font-size:12px;opacity:.85">'+a.flag+' '+cname(a)+' vs '+b.flag+' '+cname(b)+': <span class="num">'+b.visa+'</span></div></div>'
       +'</div>'
       +'<ul class="reality-list">'
-      +(isAr
-        ?'<li><b>جدار الفيزا:</b> ليس كل جواز يحجز تذكرة ويرحل غداً. الهجرة القانونية تعني طوابير سفارات، وكشوف حساب بالعملة الصعبة، ورسوم غير مستردة (185$ لتأشيرة أمريكا، وبعض الجنسيات تواجه ضماناً مالياً إضافياً)، ونسب رفض عالية.</li>'
+      +(__t(()=>('<li><b>جدار الفيزا:</b> ليس كل جواز يحجز تذكرة ويرحل غداً. الهجرة القانونية تعني طوابير سفارات، وكشوف حساب بالعملة الصعبة، ورسوم غير مستردة (185$ لتأشيرة أمريكا، وبعض الجنسيات تواجه ضماناً مالياً إضافياً)، ونسب رفض عالية.</li>'
          +'<li><b>فخّ تفاوت العملات:</b> جمع مبلغ بداية متواضع (5,000$ للتذكرة والضمان وأول شهرين) يساوي <span class="num">'+fmtMos(runwayA)+'</span> من العمل بدخل الأساس المحلي في '+a.ar+' مقابل <span class="num">'+fmtMos(runwayB)+'</span> في '+b.ar+'.</li>'
-         +'<li><b>الحلقة المغلقة:</b> لكي ترحل تحتاج دخلاً بالعملة الصعبة؛ ولكي تكسب بالعملة الصعبة تحتاج بوابات الدفع التي لا يملكها جوازك أصلاً.</li>'
-        :'<li><b>The Visa Wall:</b> Not every passport can book a flight tomorrow. Moving legally means embassy queues, hard-currency bank proof, non-refundable fees ($185 US visa, plus a refundable bond for some nationalities), and high refusal risk.</li>'
-         +'<li><b>The Currency Gap:</b> Saving a modest $5,000 relocation runway (flight + deposit + 2 months rent) equals <span class="num">'+fmtMos(runwayA)+'</span> of local baseline income in '+a.en+' vs <span class="num">'+fmtMos(runwayB)+'</span> in '+b.en+'.</li>'
-         +'<li><b>The Catch-22:</b> To afford leaving you need hard-currency income; to earn hard-currency income you need the global payment rails your passport is locked out of.</li>')
+         +'<li><b>الحلقة المغلقة:</b> لكي ترحل تحتاج دخلاً بالعملة الصعبة؛ ولكي تكسب بالعملة الصعبة تحتاج بوابات الدفع التي لا يملكها جوازك أصلاً.</li>'),()=>__tr("<li><b>The Visa Wall:</b> Not every passport can book a flight tomorrow. Moving legally means embassy queues, hard-currency bank proof, non-refundable fees ($185 US visa, plus a refundable bond for some nationalities), and high refusal risk.</li><li><b>The Currency Gap:</b> Saving a modest $5,000 relocation runway (flight + deposit + 2 months rent) equals <span class=\"num\">{0}</span> of local baseline income in {1} vs <span class=\"num\">{2}</span> in {3}.</li><li><b>The Catch-22:</b> To afford leaving you need hard-currency income; to earn hard-currency income you need the global payment rails your passport is locked out of.</li>",[fmtMos(runwayA),__en(a),fmtMos(runwayB),__en(b)])))
       +'</ul>'
     +'</article>';
 
   const hi=a.hours>=b.hours?a:b,lo=hi===a?b:a,mult=hi.hours/lo.hours,mStr=mult>=1.95?Math.round(mult)+"x":mult.toFixed(1)+"x";
-  $("simVerdictTitle").textContent=a===b?(isAr?"اختر دولتين مختلفتين للمقارنة.":"Pick two different passports to compare.")
-    :(isAr?"نفس الكود. نفس الاجتهاد. خط البداية في "+hi.flag+" "+hi.ar+" أصعب بـ "+mStr+" من "+lo.flag+" "+lo.ar+".":"Same code. Same hustle. "+hi.flag+" "+hi.en+"'s \"zero\" is "+mStr+" harder than "+lo.flag+" "+lo.en+".");
-  $("simVerdictSub").textContent=isAr?"الدرجة: "+a.ar+" ("+a.score+"/100 · "+a.tierAr+") مقابل "+b.ar+" ("+b.score+"/100 · "+b.tierAr+").":"Starting Line Score: "+a.en+" ("+a.score+"/100 · "+a.tierEn+") vs "+b.en+" ("+b.score+"/100 · "+b.tierEn+").";
+  $("simVerdictTitle").textContent=a===b?(__t(()=>("اختر دولتين مختلفتين للمقارنة."),()=>__tr("Pick two different passports to compare.")))
+    :(__t(()=>("نفس الكود. نفس الاجتهاد. خط البداية في "+hi.flag+" "+hi.ar+" أصعب بـ "+mStr+" من "+lo.flag+" "+lo.ar+"."),()=>__tr("Same code. Same hustle. {0} {1}'s \"zero\" is {2} harder than {3} {4}.",[hi.flag,__en(hi),mStr,lo.flag,__en(lo)])));
+  $("simVerdictSub").textContent=__t(()=>("الدرجة: "+a.ar+" ("+a.score+"/100 · "+a.tierAr+") مقابل "+b.ar+" ("+b.score+"/100 · "+b.tierAr+")."),()=>__tr("Starting Line Score: {0} ({1}/100 · {2}) vs {3} ({4}/100 · {5}).",[__en(a),a.score,__tr(a.tierEn),__en(b),b.score,__tr(b.tierEn)]));
   const shareUrl=location.origin+location.pathname+"?lang="+getLang()+"&a="+a.iso+"&b="+b.iso;
-  const vsTxt=isAr?"قارنتُ خط البداية على #DEVLottery:\n"+a.flag+" "+a.ar+" ("+a.score+"/100) مقابل "+b.flag+" "+b.ar+" ("+b.score+"/100)\n• حزمة 4 أدوات ($80): "+fh(a.hours*4)+" مقابل "+fh(b.hours*4)+"\n• الدفع: "+cnote(a)+"\n"+shareUrl
-    :"Compared developer starting lines on #DEVLottery:\n"+a.flag+" "+a.en+" ("+a.score+"/100) vs "+b.flag+" "+b.en+" ("+b.score+"/100)\n• $80/mo 4-tool stack: "+fh(a.hours*4)+" vs "+fh(b.hours*4)+"\n• Payments: "+a.noteEn+"\n"+shareUrl;
+  const vsTxt=__t(()=>("قارنتُ خط البداية على #DEVLottery:\n"+a.flag+" "+a.ar+" ("+a.score+"/100) مقابل "+b.flag+" "+b.ar+" ("+b.score+"/100)\n• حزمة 4 أدوات ($80): "+fh(a.hours*4)+" مقابل "+fh(b.hours*4)+"\n• الدفع: "+cnote(a)+"\n"+shareUrl),()=>__tr("Compared developer starting lines on #DEVLottery:\n{0} {1} ({2}/100) vs {3} {4} ({5}/100)\n• $80/mo 4-tool stack: {6} vs {7}\n• Payments: {8}\n{9}",[a.flag,__en(a),a.score,b.flag,__en(b),b.score,fh(a.hours*4),fh(b.hours*4),a.noteEn,shareUrl]));
   $("vsShareBtn").href="https://x.com/intent/post?text="+encodeURIComponent(vsTxt);
   $("vsCopyBtn").hidden=!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
   updateRespectUI();
@@ -308,8 +302,8 @@ function renderReality(){
 
 function updateRespectUI(){
   const a=by[aIso],isAr=getLang()==="ar",cnt=gSalutes!==null?" ("+nf(gSalutes)+")":"";
-  $("respectText").textContent=isAr?"تبني منتجاتك من "+a.flag+" "+a.ar+" ("+a.tierAr+" · "+a.score+"/100)؟ كل الاحترام لكل من يشق طريقه رغم القيود.":"Building from "+a.flag+" "+a.en+" ("+a.tierEn+" Mode · "+a.score+"/100)? Respect to every builder overcoming friction.";
-  $("respectBtn").textContent=(respected?(isAr?"تحية لك! استمر في البناء":"Saluted! Keep shipping"):(isAr?"أنا أبني من المستوى الصعب":"I'm shipping from Hard Mode"))+cnt;
+  $("respectText").textContent=__t(()=>("تبني منتجاتك من "+a.flag+" "+a.ar+" ("+a.tierAr+" · "+a.score+"/100)؟ كل الاحترام لكل من يشق طريقه رغم القيود."),()=>__tr("Building from {0} {1} ({2} Mode · {3}/100)? Respect to every builder overcoming friction.",[a.flag,__en(a),__tr(a.tierEn),a.score]));
+  $("respectBtn").textContent=(respected?(__t(()=>("تحية لك! استمر في البناء"),()=>__tr("Saluted! Keep shipping"))):(__t(()=>("أنا أبني من المستوى الصعب"),()=>__tr("I'm shipping from Hard Mode"))))+cnt;
   $("respectBtn").setAttribute("aria-pressed",respected);
 }
 if(API_BASE)fetch(API_BASE+"/count").then(r=>r.ok?r.json():null).then(j=>{if(j&&Number.isFinite(j.salutes)){gSalutes=j.salutes;updateRespectUI()}}).catch(()=>{});
@@ -328,23 +322,23 @@ async function vsBlob(){
   const P="#F3F0E8",I="#111111",G="#F2C230",R="#C8201A",K="#FBF9F3",M="#5E5A52",isAr=getLang()==="ar";
   g.fillStyle=P;g.fillRect(0,0,W,H);g.strokeStyle=I;g.lineWidth=4;g.strokeRect(24,24,W-48,H-48);
   g.fillStyle=I;g.fillRect(24,24,W-48,74);
-  g.fillStyle=G;g.font=isAr?'800 26px "Cairo", "IBM Plex Sans Arabic", sans-serif':'700 26px "Space Grotesk", sans-serif';g.textAlign=isAr?"right":"left";g.direction=isAr?"rtl":"ltr";
-  g.fillText(isAr?"DEV LOTTERY · مقارنة خط البداية":"DEV LOTTERY · STARTING LINE RECEIPT",isAr?W-52:52,70);
-  g.fillStyle=P;g.font=isAr?'600 20px "IBM Plex Sans Arabic", sans-serif':'600 19px "IBM Plex Mono", monospace';g.textAlign=isAr?"left":"right";
-  g.fillText(isAr?"نفس الكود. نقطة البداية مختلفة.":"SAME CODE. DIFFERENT STARTING LINE.",isAr?52:W-52,69);
+  g.fillStyle=G;g.font=(__isRtl()?'800 26px "Cairo", "IBM Plex Sans Arabic", sans-serif':"700 26px \"Space Grotesk\", sans-serif");g.textAlign=(__isRtl()?"right":"left");g.direction=(__isRtl()?"rtl":"ltr");
+  g.fillText(__t(()=>("DEV LOTTERY · مقارنة خط البداية"),()=>__tr("DEV LOTTERY · STARTING LINE RECEIPT")),(__isRtl()?(W-52):(52)),70);
+  g.fillStyle=P;g.font=(__isRtl()?'600 20px "IBM Plex Sans Arabic", sans-serif':"600 19px \"IBM Plex Mono\", monospace");g.textAlign=(__isRtl()?"left":"right");
+  g.fillText(__t(()=>("نفس الكود. نقطة البداية مختلفة."),()=>__tr("SAME CODE. DIFFERENT STARTING LINE.")),(__isRtl()?(52):(W-52)),69);
   const drawSide=(c,ox)=>{
     const cw=536,cy=120,ch=444,look={easy:[G,I],normal:[K,I],hard:["#D95D14","#FFFFFF"],nightmare:[R,"#FFFFFF"]}[c.tierKey];
     g.fillStyle=K;g.fillRect(ox,cy,cw,ch);g.strokeStyle=I;g.lineWidth=3;g.strokeRect(ox,cy,cw,ch);
     g.fillStyle=look[0];g.fillRect(ox,cy,cw,108);g.strokeRect(ox,cy,cw,108);
-    g.fillStyle=look[1];g.direction=isAr?"rtl":"ltr";g.textAlign=isAr?"right":"left";
-    const txX=isAr?ox+cw-24:ox+24,tt=c.flag+" "+cname(c);
-    g.font=isAr?(tt.length>15?'800 32px "Cairo", sans-serif':'800 38px "Cairo", sans-serif'):(tt.length>15?'700 30px "Space Grotesk", sans-serif':'700 36px "Space Grotesk", sans-serif');
+    g.fillStyle=look[1];g.direction=(__isRtl()?"rtl":"ltr");g.textAlign=(__isRtl()?"right":"left");
+    const txX=(__isRtl()?(ox+cw-24):(ox+24)),tt=c.flag+" "+cname(c);
+    g.font=__isRtl()?(tt.length>15?'800 32px "Cairo", sans-serif':'800 38px "Cairo", sans-serif'):(tt.length>15?"700 30px \"Space Grotesk\", sans-serif":"700 36px \"Space Grotesk\", sans-serif");
     g.fillText(tt,txX,cy+56,cw-48);
     g.font='700 22px "IBM Plex Mono","IBM Plex Sans Arabic",monospace';g.fillText(ctier(c)+" · "+c.score+"/100",txX,cy+92);
-    [[isAr?"حزمة 4 أدوات (80$ = 4×20$)":"4-Tool Stack ($80 = 4×$20)",fh(c.hours*4)+(isAr?" عمل شهرياً":" work/mo"),c.hours*4>30?R:I],
-     [isAr?"الدفع (Stripe)":"Stripe / Payouts",stepEval(1,c).badge,c.earn<=30?R:I],
-     [isAr?"تذكرة بالي":"Bali Flight + Visa",stepEval(2,c).badge+" · "+fdays((c.flightUsd/20)*c.hours/8),c.baliVisa==="visa"?R:I],
-     [isAr?"مؤتمر سان فرانسيسكو":"SF / YC Visa",stepEval(3,c).badge,c.usVisa==="visa"?R:I]
+    [[__t(()=>("حزمة 4 أدوات (80$ = 4×20$)"),()=>__tr("4-Tool Stack ($80 = 4×$20)")),fh(c.hours*4)+(__t(()=>(" عمل شهرياً"),()=>__tr(" work/mo"))),c.hours*4>30?R:I],
+     [__t(()=>("الدفع (Stripe)"),()=>__tr("Stripe / Payouts")),stepEval(1,c).badge,c.earn<=30?R:I],
+     [__t(()=>("تذكرة بالي"),()=>__tr("Bali Flight + Visa")),stepEval(2,c).badge+" · "+fdays((c.flightUsd/20)*c.hours/8),c.baliVisa==="visa"?R:I],
+     [__t(()=>("مؤتمر سان فرانسيسكو"),()=>__tr("SF / YC Visa")),stepEval(3,c).badge,c.usVisa==="visa"?R:I]
     ].forEach((ln,idx)=>{
       const ly=cy+156+idx*72;if(idx>0){g.save();g.setLineDash([5,5]);g.strokeStyle=M;g.lineWidth=1.5;g.beginPath();g.moveTo(ox+20,ly-34);g.lineTo(ox+cw-20,ly-34);g.stroke();g.restore()}
       g.fillStyle=M;g.font='600 18px "IBM Plex Sans Arabic", sans-serif';g.fillText(ln[0],txX,ly-8);
@@ -356,46 +350,44 @@ async function vsBlob(){
   g.fillStyle=I;g.font='700 26px "Space Grotesk", sans-serif';g.textAlign="center";g.direction="ltr";g.fillText("VS",W/2,349);
   const hi=a.hours>=b.hours?a:b,lo=hi===a?b:a,mult=hi.hours/lo.hours,mStr=mult>=1.95?Math.round(mult)+"x":mult.toFixed(1)+"x";
   g.fillStyle=G;g.fillRect(48,582,W-96,54);g.strokeStyle=I;g.lineWidth=3;g.strokeRect(48,582,W-96,54);
-  g.fillStyle=I;g.font='700 24px "IBM Plex Sans Arabic","Space Grotesk",sans-serif';g.textAlign="center";g.direction=isAr?"rtl":"ltr";
+  g.fillStyle=I;g.font='700 24px "IBM Plex Sans Arabic","Space Grotesk",sans-serif';g.textAlign="center";g.direction=(__isRtl()?"rtl":"ltr");
   const host=(location.host&&location.protocol.startsWith("http"))?location.host:"devlottery.workproof.one";
-  g.fillText(a===b?(isAr?"اختر دولتين مختلفتين":"Pick two countries"):(isAr?"خط البداية في "+hi.ar+" أصعب بـ "+mStr+" من "+lo.ar+" · "+host:hi.en+"'s \"starting from zero\" is "+mStr+" harder than "+lo.en+" · "+host),W/2,618);
+  g.fillText(a===b?(__t(()=>("اختر دولتين مختلفتين"),()=>__tr("Pick two countries"))):(__t(()=>("خط البداية في "+hi.ar+" أصعب بـ "+mStr+" من "+lo.ar+" · "+host),()=>__tr("{0}'s \"starting from zero\" is {1} harder than {2} · {3}",[__en(hi),mStr,__en(lo),host]))),W/2,618);
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
 $("vsDlBtn").addEventListener("click",async()=>dlBlob(await vsBlob(),"devlottery-"+aIso.toLowerCase()+"-vs-"+bIso.toLowerCase()+".png"));
-$("vsCopyBtn").addEventListener("click",async()=>{try{const b=await vsBlob();await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);$("vsCopyBtn").textContent=getLang()==="ar"?"نُسخت ✓":"Copied ✓";setTimeout(()=>$("vsCopyBtn").textContent=getLang()==="ar"?"انسخ البطاقة":"Copy VS Card",1800)}catch{$("vsCopyBtn").hidden=true}});
+$("vsCopyBtn").addEventListener("click",async()=>{try{const b=await vsBlob();await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);$("vsCopyBtn").textContent=__t(()=>("نُسخت ✓"),()=>__tr("Copied ✓"));setTimeout(()=>$("vsCopyBtn").textContent=__t(()=>("انسخ البطاقة"),()=>__tr("Copy VS Card")),1800)}catch{$("vsCopyBtn").hidden=true}});
 
 function renderAll(){
   const isAr=getLang()==="ar";
-  document.title=isAr?"DEV Lottery · رادار بوابات الدفع الحيّ وواقع الهجرة":"DEV Lottery · Live Local Payout Radar & Passport Reality";
-  $("radKicker").textContent=isAr?"رادار الدفع والبطاقات الحيّ (ما يتجاهله الوضع السهل)":"LIVE PAYOUT & CARD RADAR (WHAT EASY MODE IGNORES)";
-  $("radH2").textContent=isAr?"ما الذي يعمل فعلاً في بلدك هذا الشهر؟":"What actually works in your country right now?";
-  $("radIntro").textContent=isAr?"معظم الأدلة تفترض أن بطاقتك تشتري الأدوات وأن Stripe يرسل المال. هنا يوثّق المطوّرون المحليون ما يعمل فعلاً وما توقف أو جُمّد مؤخراً.":"Most playbooks assume your local bank card buys dev tools and Stripe pays out. Here local builders log what actually works, and what broke or froze this month.";
-  $("radPickLbl").textContent=isAr?"حالة البوابات والبطاقات في:":"Payment & card status in:";
-  $("toShipsLink").textContent=isAr?"مطوّرو هذا البلد ←":"Builders from this country →";
-  $("rfTitle").textContent=isAr?"أضف تأكيداً حياً لحالة بطاقة أو بوابة دفع":"Report a live card or payout status update";
-  $("rfRailLbl").textContent=isAr?"البوابة / البطاقة":"Payment Rail / Card";$("rfStatLbl").textContent=isAr?"الحالة الحالية":"Current Status";
-  $("rfNoteLbl").textContent=isAr?"ملاحظة مختصرة (مثلاً: البطاقة المحلية مرفوضة على OpenAI، أو Paddle سحب عبر Wise)":"Short note (e.g. Local bank card declined on APIs, or Paddle paid out to Wise in 2d)";
-  $("rfNote").placeholder=isAr?"مثال: Paddle قبل مشروعي وسحبت عبر Wise بدون مشاكل...":"e.g. Paddle approved my SaaS and settled cleanly...";
-  $("rfSubmit").textContent=isAr?"نشر التحديث الحيّ":"Publish Live Update";
+  document.title=__t(()=>("DEV Lottery · رادار بوابات الدفع الحيّ وواقع الهجرة"),()=>__tr("DEV Lottery · Live Local Payout Radar & Passport Reality"));
+  $("radKicker").textContent=__t(()=>("رادار الدفع والبطاقات الحيّ (ما يتجاهله الوضع السهل)"),()=>__tr("LIVE PAYOUT & CARD RADAR (WHAT EASY MODE IGNORES)"));
+  $("radH2").textContent=__t(()=>("ما الذي يعمل فعلاً في بلدك هذا الشهر؟"),()=>__tr("What actually works in your country right now?"));
+  $("radIntro").textContent=__t(()=>("معظم الأدلة تفترض أن بطاقتك تشتري الأدوات وأن Stripe يرسل المال. هنا يوثّق المطوّرون المحليون ما يعمل فعلاً وما توقف أو جُمّد مؤخراً."),()=>__tr("Most playbooks assume your local bank card buys dev tools and Stripe pays out. Here local builders log what actually works, and what broke or froze this month."));
+  $("radPickLbl").textContent=__t(()=>("حالة البوابات والبطاقات في:"),()=>__tr("Payment & card status in:"));
+  $("toShipsLink").textContent=__t(()=>("مطوّرو هذا البلد ←"),()=>__tr("Builders from this country →"));
+  $("rfTitle").textContent=__t(()=>("أضف تأكيداً حياً لحالة بطاقة أو بوابة دفع"),()=>__tr("Report a live card or payout status update"));
+  $("rfRailLbl").textContent=__t(()=>("البوابة / البطاقة"),()=>__tr("Payment Rail / Card"));$("rfStatLbl").textContent=__t(()=>("الحالة الحالية"),()=>__tr("Current Status"));
+  $("rfNoteLbl").textContent=__t(()=>("ملاحظة مختصرة (مثلاً: البطاقة المحلية مرفوضة على OpenAI، أو Paddle سحب عبر Wise)"),()=>__tr("Short note (e.g. Local bank card declined on APIs, or Paddle paid out to Wise in 2d)"));
+  $("rfNote").placeholder=__t(()=>("مثال: Paddle قبل مشروعي وسحبت عبر Wise بدون مشاكل..."),()=>__tr("e.g. Paddle approved my SaaS and settled cleanly..."));
+  $("rfSubmit").textContent=__t(()=>("نشر التحديث الحيّ"),()=>__tr("Publish Live Update"));
 
-  $("lblA").textContent=isAr?"جواز سفرك الحقيقي":"Your Real Passport";$("lblB").textContent=isAr?"مقارنة مع":"Compare with";
-  $("vsDlBtn").textContent=isAr?"نزّل بطاقة المقارنة PNG":"Download VS Card PNG";
-  $("vsCopyBtn").textContent=isAr?"انسخ البطاقة":"Copy VS Card";
-  $("vsShareBtn").textContent=isAr?"شارك الإيصال على X":"Post Receipt on X";
+  $("lblA").textContent=__t(()=>("جواز سفرك الحقيقي"),()=>__tr("Your Real Passport"));$("lblB").textContent=__t(()=>("مقارنة مع"),()=>__tr("Compare with"));
+  $("vsDlBtn").textContent=__t(()=>("نزّل بطاقة المقارنة PNG"),()=>__tr("Download VS Card PNG"));
+  $("vsCopyBtn").textContent=__t(()=>("انسخ البطاقة"),()=>__tr("Copy VS Card"));
+  $("vsShareBtn").textContent=__t(()=>("شارك الإيصال على X"),()=>__tr("Post Receipt on X"));
 
   const opts=sortedOptions();
   $("radSel").innerHTML=opts;$("simA").innerHTML=opts;$("simB").innerHTML=opts;
   $("radSel").value=aIso;$("simA").value=aIso;$("simB").value=bIso;
   $("rfRail").innerHTML=RAILS.map(r=>'<option value="'+r+'">'+railLabel(r,isAr)+'</option>').join("");
-  $("rfStat").innerHTML=[["working",isAr?"🟢 يعمل بنجاح":"🟢 Working"],["limited",isAr?"🟡 يعمل بقيود":"🟡 Limited / Friction"],["blocked",isAr?"🔴 متوقف / مرفوض":"🔴 Blocked / Rejected"]].map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join("");
+  $("rfStat").innerHTML=[["working",__t(()=>("🟢 يعمل بنجاح"),()=>__tr("🟢 Working"))],["limited",__t(()=>("🟡 يعمل بقيود"),()=>__tr("🟡 Limited / Friction"))],["blocked",__t(()=>("🔴 متوقف / مرفوض"),()=>__tr("🔴 Blocked / Rejected"))]].map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join("");
 
-  $("hbKicker").textContent=isAr?"ما يعتبره الوضع السهل أمراً عادياً":"WHAT EASY MODE TAKES FOR GRANTED";
-  $("hbIntro").textContent=isAr?"صوّت على كل ما تعيشه منها. كل صوت يحوّل معاناة صامتة إلى رقم لا يستطيع من في الوضع السهل تجاهله."
-    :"Vote for every hurdle you live with. Each vote turns a private struggle into a number Easy Mode cannot ignore.";
-  $("hbPickLbl").textContent=isAr?"بلدك:":"Your country:";
-  $("hbShare").textContent=isAr?"شارك اللوحة على X":"Share this board on X";
-  $("hbFine").textContent=isAr?"الأرقام أصوات زوار هذا الموقع، وليست إحصاءً رسمياً. صوت واحد لكل متصفح، وخمسة كحد أقصى لكل شبكة."
-    :"Counts are votes from visitors of this site, not an official survey. One vote per browser, at most five per network.";
+  $("hbKicker").textContent=__t(()=>("ما يعتبره الوضع السهل أمراً عادياً"),()=>__tr("WHAT EASY MODE TAKES FOR GRANTED"));
+  $("hbIntro").textContent=__t(()=>("صوّت على كل ما تعيشه منها. كل صوت يحوّل معاناة صامتة إلى رقم لا يستطيع من في الوضع السهل تجاهله."),()=>__tr("Vote for every hurdle you live with. Each vote turns a private struggle into a number Easy Mode cannot ignore."));
+  $("hbPickLbl").textContent=__t(()=>("بلدك:"),()=>__tr("Your country:"));
+  $("hbShare").textContent=__t(()=>("شارك اللوحة على X"),()=>__tr("Share this board on X"));
+  $("hbFine").textContent=__t(()=>("الأرقام أصوات زوار هذا الموقع، وليست إحصاءً رسمياً. صوت واحد لكل متصفح، وخمسة كحد أقصى لكل شبكة."),()=>__tr("Counts are votes from visitors of this site, not an official survey. One vote per browser, at most five per network."));
   $("hbSel").innerHTML=opts;$("hbSel").value=aIso;
   renderReality();loadBoard(aIso);loadRadar(aIso);
 }
@@ -412,7 +404,7 @@ $("radarForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const payload={iso:aIso,rail:$("rfRail").value,status:$("rfStat").value,note:$("rfNote").value.trim()};
   if(!payload.note)return;
-  $("rfMsg").textContent=getLang()==="ar"?"جارٍ النشر…":"Publishing…";
+  $("rfMsg").textContent=__t(()=>("جارٍ النشر…"),()=>__tr("Publishing…"));
   let saved=null;
   if(API_BASE){
     try{const r=await fetch(API_BASE+"/radar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(r.ok){const j=await r.json();saved=j.report}}catch{}
@@ -421,7 +413,7 @@ $("radarForm").addEventListener("submit",async e=>{
   radarReports.unshift(saved);
   try{localStorage.setItem("devlottery-radar-"+aIso,JSON.stringify(radarReports.slice(0,30)))}catch{}
   $("rfNote").value="";renderRadar();
-  $("rfMsg").textContent=getLang()==="ar"?"تم تسجيل التحديث ✓":"Status logged ✓";
+  $("rfMsg").textContent=__t(()=>("تم تسجيل التحديث ✓"),()=>__tr("Status logged ✓"));
   setTimeout(()=>{$("rfMsg").textContent=""},3000);
 });
 
