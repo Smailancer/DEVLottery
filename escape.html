@@ -46,41 +46,9 @@
 <div id="appNav"></div>
 <div id="appTicker"></div>
 
-<section id="radar" class="band"><div class="wrap">
-<span class="kicker" id="radKicker">LIVE PAYOUT & CARD RADAR</span>
-<h1 id="radH2">What actually works in your country right now?</h1>
-<p class="note" style="font-size:16px;max-width:70ch;margin:10px 0 0" id="radIntro">Most playbooks assume your local bank card buys dev tools and Stripe pays out. Here local developers log what works today, and what broke or froze.</p>
-
-<div class="box">
-<div class="box-top">
-<div class="pickers">
-<label for="radSel" id="radPickLbl" style="font-weight:700"></label><select id="radSel"></select>
-<span id="radBadge"></span>
-</div>
-<a class="btn mini-btn" id="toShipsLink"></a>
-</div>
-
-<div class="radar-grid" id="radarGrid"></div>
-<div class="radar-feed" id="radarFeed"></div>
-
-<form id="radarForm" style="margin-top:18px;padding-top:16px;border-top:2px dashed var(--line)">
-<h3 id="rfTitle" style="margin:0 0 6px;font-size:18px"></h3>
-<div class="b-fields">
-<label><span id="rfRailLbl"></span><select id="rfRail"></select></label>
-<label><span id="rfStatLbl"></span><select id="rfStat"></select></label>
-<label class="full"><span id="rfNoteLbl"></span><input id="rfNote" required maxlength="180"></label>
-</div>
-<div class="actions">
-<button type="submit" class="primary" style="min-height:46px;font-size:17px" id="rfSubmit"></button>
-<span class="b-msg" id="rfMsg" aria-live="polite"></span>
-</div>
-</form>
-</div>
-</div></section>
-
-<section id="reality" class="band" style="border-top:2px solid var(--line)"><div class="wrap">
+<section id="reality" class="band"><div class="wrap">
 <span class="kicker" id="realKicker"></span>
-<h2 id="realH2"></h2>
+<h1 id="realH2"></h1>
 <p class="note" style="font-size:16px;max-width:74ch;margin:10px 0 0" id="realIntro"></p>
 
 <div class="box">
@@ -112,6 +80,53 @@
 </div>
 </div></section>
 
+<section id="hurdles" class="band" style="border-top:2px solid var(--line)"><div class="wrap">
+<span class="kicker" id="hbKicker"></span>
+<h2 id="hbH2"></h2>
+<p class="note" style="font-size:16px;max-width:72ch;margin:10px 0 0" id="hbIntro"></p>
+<div class="box">
+<div class="box-top">
+<div class="pickers"><label for="hbSel" id="hbPickLbl" style="font-weight:700"></label><select id="hbSel"></select></div>
+<a class="btn mini-btn" id="hbShare" target="_blank" rel="noopener noreferrer"></a>
+</div>
+<p class="hb-summary" id="hbSummary" aria-live="polite"></p>
+<div class="hb-grid" id="hbGrid"></div>
+<p class="note" style="margin:14px 0 0;font-size:12.5px" id="hbFine"></p>
+</div>
+</div></section>
+
+<section id="radar" class="band" style="border-top:2px solid var(--line)"><div class="wrap">
+<span class="kicker" id="radKicker">LIVE PAYOUT & CARD RADAR</span>
+<h2 id="radH2">What actually works in your country right now?</h2>
+<p class="note" style="font-size:16px;max-width:70ch;margin:10px 0 0" id="radIntro">Most playbooks assume your local bank card buys dev tools and Stripe pays out. Here local developers log what works today, and what broke or froze.</p>
+
+<div class="box">
+<div class="box-top">
+<div class="pickers">
+<label for="radSel" id="radPickLbl" style="font-weight:700"></label><select id="radSel"></select>
+<span id="radBadge"></span>
+</div>
+<a class="btn mini-btn" id="toShipsLink"></a>
+</div>
+
+<div class="radar-grid" id="radarGrid"></div>
+<div class="radar-feed" id="radarFeed"></div>
+
+<form id="radarForm" style="margin-top:18px;padding-top:16px;border-top:2px dashed var(--line)">
+<h3 id="rfTitle" style="margin:0 0 6px;font-size:18px"></h3>
+<div class="b-fields">
+<label><span id="rfRailLbl"></span><select id="rfRail"></select></label>
+<label><span id="rfStatLbl"></span><select id="rfStat"></select></label>
+<label class="full"><span id="rfNoteLbl"></span><input id="rfNote" required maxlength="180"></label>
+</div>
+<div class="actions">
+<button type="submit" class="primary" style="min-height:46px;font-size:17px" id="rfSubmit"></button>
+<span class="b-msg" id="rfMsg" aria-live="polite"></span>
+</div>
+</form>
+</div>
+</div></section>
+
 <div id="appFooter"></div>
 
 <script src="assets/core.js"></script>
@@ -130,6 +145,58 @@ try{respected=localStorage.getItem("devlottery-respect")==="1"}catch{}
 const RAILS=["Local Card (Buy $20 Tools)","Paddle","PayPal","Stripe / Paystack","Wise / Payoneer","Stripe Atlas (US LLC)"];
 const railLabel=(r,isAr)=>isAr?({"Local Card (Buy $20 Tools)":"بطاقة محلية (شراء أدوات 20$)","Stripe Atlas (US LLC)":"Stripe Atlas (شركة أمريكية)"}[r]||r):r;
 let radarReports=[];
+const {HURDLES,voterId}=window.DL;
+const BOARD=["no_card","no_stripe","fx_loss","weak_passport","kyc_freeze","no_ai_api","infra","client_bias","sanctions"];
+let hb={iso:"",counts:{},world:{},people:0,mine:[]},hbBusy=false;
+const hbMineKey=iso=>"devlottery-hb-"+iso;
+
+function loadBoard(iso){
+  let mine=[];try{mine=JSON.parse(localStorage.getItem(hbMineKey(iso))||"[]")}catch{}
+  hb={iso,counts:{},world:{},people:0,mine:Array.isArray(mine)?mine:[]};renderBoard();
+  if(!API_BASE)return;
+  fetch(API_BASE+"/hurdles?iso="+encodeURIComponent(iso),{headers:{"X-Voter-Id":voterId()}}).then(r=>r.ok?r.json():null).then(j=>{
+    if(j&&j.iso===aIso){hb={iso,counts:j.counts||{},world:j.world||{},people:j.people||0,mine:j.mine||[]};renderBoard()}
+  }).catch(()=>{});
+}
+function renderBoard(){
+  const c=by[aIso],isAr=getLang()==="ar",name=isAr?c.ar:c.en;
+  const total=BOARD.reduce((t,k)=>t+(hb.counts[k]||0),0);
+  const top=BOARD.filter(k=>hb.counts[k]).sort((a,b)=>hb.counts[b]-hb.counts[a])[0];
+  $("hbH2").textContent=isAr?"عادي عند البعض، وحلم في "+name+".":"Normal for some. A dream in "+name+".";
+  $("hbSummary").innerHTML=hb.people
+    ?(isAr?'عدد المصوّتين من '+esc(name)+' حتى الآن: <b class="num">'+nf(hb.people)+'</b>'+(top?'. أكثر ما يُحرمون منه: <b>'+esc(HURDLES[top].givenAr)+'</b> ('+nf(hb.counts[top])+')':'')+'.'
+          :'<b class="num">'+nf(hb.people)+'</b> developers from '+esc(name)+' have voted so far'+(top?'. The most common thing they go without: <b>'+esc(HURDLES[top].givenEn)+'</b> ('+nf(hb.counts[top])+')':'')+'.')
+    :(isAr?"لم يصوّت أحد من "+esc(name)+" بعد. كن أول صوت.":"Nobody from "+esc(name)+" has voted yet. Be the first.");
+  const max=Math.max(1,...BOARD.map(k=>hb.counts[k]||0));
+  $("hbGrid").innerHTML=BOARD.map(k=>{
+    const h=HURDLES[k],n=hb.counts[k]||0,on=hb.mine.includes(k),w=hb.world[k]||0;
+    return '<div class="hb-card'+(on?' is-on':'')+'">'
+      +'<span class="hb-label">'+esc(isAr?h.ar:h.en)+'</span>'
+      +'<b class="hb-given">'+esc(isAr?h.givenAr:h.givenEn)+'</b>'
+      +'<div class="hb-bar" aria-hidden="true"><i style="width:'+Math.round(n/max*100)+'%"></i></div>'
+      +'<div class="hb-foot"><span><b class="num">'+nf(n)+'</b> '+(isAr?"في "+esc(name):"in "+esc(name))+(w>n?' <span class="note">· '+nf(w)+(isAr?" عالمياً":" worldwide")+'</span>':'')+'</span>'
+      +'<button type="button" class="hb-vote" data-hb="'+k+'" aria-pressed="'+on+'">'+(on?(isAr?"✓ أعاني منه":"✓ I face this"):(isAr?"+1 أعاني منه أيضاً":"+1 I face this too"))+'</button></div>'
+      +'</div>';
+  }).join("");
+  const shareTxt=top
+    ?(isAr?"في "+name+"، عدد المطورين الذين يعيشون بلا «"+HURDLES[top].givenAr+"»: "+hb.counts[top]+". ما تعتبره عادياً حلم لغيرك."
+          :"In "+name+", "+hb.counts[top]+" developers live without: "+HURDLES[top].givenEn.toLowerCase()+". What you take for granted is someone else's dream.")
+    :(isAr?"ما الذي تعتبره عادياً ويحلم به مطوّرو "+name+"؟":"What do you take for granted that developers in "+name+" can only dream of?");
+  $("hbShare").href="https://x.com/intent/post?text="+encodeURIComponent(shareTxt)+"&url="+encodeURIComponent(pageUrl("/escape",{a:aIso})+"#hurdles");
+}
+async function voteBoard(k){
+  if(hbBusy)return;hbBusy=true;
+  const on=hb.mine.includes(k),delta=on?-1:1;
+  hb.mine=on?hb.mine.filter(x=>x!==k):[...hb.mine,k];
+  hb.counts[k]=Math.max(0,(hb.counts[k]||0)+delta);renderBoard();
+  try{localStorage.setItem(hbMineKey(aIso),JSON.stringify(hb.mine))}catch{}
+  if(API_BASE){
+    try{const r=await fetch(API_BASE+"/hurdles/vote",{method:"POST",headers:{"Content-Type":"application/json","X-Voter-Id":voterId()},body:JSON.stringify({iso:aIso,hurdle:k,delta})});
+      if(r.ok){const j=await r.json();hb={iso:aIso,counts:j.counts||{},world:j.world||{},people:j.people||0,mine:j.mine||[]};renderBoard()}}catch{}
+  }
+  hbBusy=false;
+}
+
 
 function baselineRailStatus(c,rail){
   const isAr=getLang()==="ar";
@@ -322,10 +389,20 @@ function renderAll(){
   $("rfRail").innerHTML=RAILS.map(r=>'<option value="'+r+'">'+railLabel(r,isAr)+'</option>').join("");
   $("rfStat").innerHTML=[["working",isAr?"🟢 يعمل بنجاح":"🟢 Working"],["limited",isAr?"🟡 يعمل بقيود":"🟡 Limited / Friction"],["blocked",isAr?"🔴 متوقف / مرفوض":"🔴 Blocked / Rejected"]].map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join("");
 
-  renderReality();loadRadar(aIso);
+  $("hbKicker").textContent=isAr?"ما يعتبره الوضع السهل أمراً عادياً":"WHAT EASY MODE TAKES FOR GRANTED";
+  $("hbIntro").textContent=isAr?"صوّت على كل ما تعيشه منها. كل صوت يحوّل معاناة صامتة إلى رقم لا يستطيع من في الوضع السهل تجاهله."
+    :"Vote for every hurdle you live with. Each vote turns a private struggle into a number Easy Mode cannot ignore.";
+  $("hbPickLbl").textContent=isAr?"بلدك:":"Your country:";
+  $("hbShare").textContent=isAr?"شارك اللوحة على X":"Share this board on X";
+  $("hbFine").textContent=isAr?"الأرقام أصوات زوار هذا الموقع، وليست إحصاءً رسمياً. صوت واحد لكل متصفح، وخمسة كحد أقصى لكل شبكة."
+    :"Counts are votes from visitors of this site, not an official survey. One vote per browser, at most five per network.";
+  $("hbSel").innerHTML=opts;$("hbSel").value=aIso;
+  renderReality();loadBoard(aIso);loadRadar(aIso);
 }
 
-const syncA=iso=>{aIso=iso;setHome(iso);if(bIso===aIso)bIso=aIso==="USA"?"SGP":"USA";$("simA").value=aIso;$("simB").value=bIso;$("radSel").value=aIso;renderReality();loadRadar(aIso)};
+const syncA=iso=>{aIso=iso;setHome(iso);if(bIso===aIso)bIso=aIso==="USA"?"SGP":"USA";$("simA").value=aIso;$("simB").value=bIso;$("radSel").value=aIso;$("hbSel").value=aIso;renderReality();loadBoard(aIso);loadRadar(aIso)};
+$("hbSel").addEventListener("change",()=>syncA($("hbSel").value));
+$("hbGrid").addEventListener("click",e=>{const b=e.target.closest("button[data-hb]");if(b)voteBoard(b.dataset.hb)});
 $("simA").addEventListener("change",()=>syncA($("simA").value));
 $("radSel").addEventListener("change",()=>syncA($("radSel").value));
 $("simB").addEventListener("change",()=>{bIso=$("simB").value;renderReality()});

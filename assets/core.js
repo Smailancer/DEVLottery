@@ -649,5 +649,20 @@ function getHome(){return home}
 function getLang(){return lang}
 function sortedOptions(){return [...C].sort((a,b)=>cname(a).localeCompare(cname(b),lang)).map(c=>'<option value="'+c.iso+'">'+c.flag+' '+cname(c)+'</option>').join("")}
 
-return {RAW,C,by,WORLD,TIERS,ALT_HUBS,totalBirths,API_BASE,still,qs,$,nf,pct,esc,cname,ctier,cnote,fh,fdays,birthsTxt,pickBirth,pageUrl,getLang,getHome,setHome,sortedOptions,renderWorldMap,mountChrome,stepEval,dlBlob};
+/* Shared hurdle labels. "given" = what Easy Mode takes for granted. */
+const HURDLES={
+  no_stripe:{en:"No Stripe",ar:"بدون Stripe",givenEn:"Getting paid through Stripe",givenAr:"أن يصلك المال عبر Stripe"},
+  no_card:{en:"No Local Int'l Card",ar:"لا بطاقة دولية محلية",givenEn:"A bank card that pays for a $20 tool",givenAr:"بطاقة بنكية تدفع ثمن أداة بـ 20$"},
+  fx_loss:{en:"Parallel FX / Fees",ar:"خسارة صرف ورسوم",givenEn:"Receiving your money at the real exchange rate",givenAr:"أن تستلم مالك بسعر الصرف الحقيقي"},
+  kyc_freeze:{en:"KYC / Account Freeze",ar:"تجميد حساب / KYC",givenEn:"An account that is not frozen because of your country",givenAr:"حساب لا يُجمَّد بسبب بلدك"},
+  weak_passport:{en:"Visa Wall",ar:"قيود التأشيرات",givenEn:"Flying to a conference without a visa",givenAr:"السفر إلى مؤتمر بلا تأشيرة"},
+  alt_payout:{en:"Paddle / Crypto Payout",ar:"قبض عبر MoR أو كريبتو",givenEn:"",givenAr:""},
+  no_ai_api:{en:"AI APIs Unavailable",ar:"واجهات الذكاء الاصطناعي محجوبة",givenEn:"Signing up to any AI API",givenAr:"التسجيل في أي واجهة ذكاء اصطناعي"},
+  sanctions:{en:"Sanctions Block (GitHub / Cloud / Stores)",ar:"حظر بسبب العقوبات (GitHub / سحابة / متاجر)",givenEn:"Using GitHub, cloud and app stores without limits",givenAr:"استخدام GitHub والسحابة والمتاجر بلا قيود"},
+  infra:{en:"Internet / Power Cuts",ar:"انقطاع الإنترنت أو الكهرباء",givenEn:"Internet and power that stay on",givenAr:"إنترنت وكهرباء لا تنقطعان"},
+  client_bias:{en:"Country Bias from Clients",ar:"تحيّز العملاء ضد بلدي",givenEn:"Clients who judge your work, not your passport",givenAr:"عملاء يحكمون على عملك لا على جوازك"}
+};
+function voterId(){let v="";try{v=localStorage.getItem("devlottery-vid")||"";if(!v){v=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));localStorage.setItem("devlottery-vid",v)}}catch{v="v_"+Date.now().toString(36)}return v}
+
+return {HURDLES,voterId,RAW,C,by,WORLD,TIERS,ALT_HUBS,totalBirths,API_BASE,still,qs,$,nf,pct,esc,cname,ctier,cnote,fh,fdays,birthsTxt,pickBirth,pageUrl,getLang,getHome,setHome,sortedOptions,renderWorldMap,mountChrome,stepEval,dlBlob};
 })();

@@ -30,6 +30,8 @@ const VALID_MILESTONES = new Set(["building", "first_user", "first_dollar", "mrr
 const VALID_HURDLES = new Set(["no_stripe", "no_card", "fx_loss", "kyc_freeze", "weak_passport", "alt_payout", "no_ai_api", "sanctions", "infra", "client_bias"]);
 const VALID_RAILS = new Set(["Local Card (Buy $20 Tools)", "Paddle", "PayPal", "Stripe / Paystack", "Wise / Payoneer", "Stripe Atlas (US LLC)"]);
 const VALID_STATUS = new Set(["working", "limited", "blocked"]);
+// Hurdles people can say "I face this too" to (alt_payout is a workaround, not a hurdle).
+const BOARD_HURDLES = ["no_stripe", "no_card", "fx_loss", "kyc_freeze", "weak_passport", "no_ai_api", "sanctions", "infra", "client_bias"];
 
 // Single source of truth: read verified RAW dataset from assets/core.js
 const coreSrc = fs.readFileSync(path.join(ASSETS_DIR, "core.js"), "utf8");
@@ -204,6 +206,11 @@ if (DatabaseSync) {
   const dReply = sq.prepare("DELETE FROM builder_replies WHERE id = ?");
   const qRadar = sq.prepare("SELECT id,iso,rail,status,note,created_at AS createdAt FROM radar_reports WHERE iso = ? ORDER BY rowid DESC LIMIT 40");
   const dRadar = sq.prepare("DELETE FROM radar_reports WHERE id = ?");
+  // Hurdle votes reuse votes_log with target "h:ISO:hurdle", so each voter counts once and the per-network cap applies.
+  const qHurdleCounts = sq.prepare("SELECT target, COUNT(*) AS n FROM votes_log WHERE target LIKE ? GROUP BY target");
+  const qHurdlePeople = sq.prepare("SELECT COUNT(DISTINCT ip_hash) AS n FROM votes_log WHERE target LIKE ?");
+  const qHurdleMine = sq.prepare("SELECT target FROM votes_log WHERE target LIKE ? AND ip_hash = ?");
+  const qHurdleWorld = sq.prepare("SELECT target, COUNT(*) AS n FROM votes_log WHERE target LIKE 'h:%' GROUP BY target");
   const iRadar = sq.prepare("INSERT INTO radar_reports (id,iso,rail,status,note,created_at) VALUES (?,?,?,?,?,?)");
 
   store = {
@@ -258,6 +265,18 @@ if (DatabaseSync) {
     listRadar(iso) { return qRadar.all(iso); },
     addRadar(r) { iRadar.run(r.id, r.iso, r.rail, r.status, r.note, r.createdAt); return r; },
     deleteRadar(id) { return dRadar.run(id).changes > 0; },
+    hurdleBoard(iso, voter) {
+      const like = "h:" + iso + ":%";
+      const counts = {}, world = {};
+      for (const r of qHurdleCounts.all(like)) counts[r.target.split(":")[2]] = r.n;
+      for (const r of qHurdleWorld.all()) { const k = r.target.split(":")[2]; world[k] = (world[k] || 0) + r.n; }
+      const mine = qHurdleMine.all(like, voter).map((r) => r.target.split(":")[2]);
+      return { counts, world, people: qHurdlePeople.get(like).n, mine };
+    },
+    voteHurdle(iso, hurdle, v, delta) {
+      const t = "h:" + iso + ":" + hurdle;
+      if (delta > 0) addVote(t, v); else dVoteLog.run(t, v.voter);
+    },
     close() { try { sq.close(); } catch {} }
   };
 } else {
@@ -336,6 +355,23 @@ if (DatabaseSync) {
     },
     listRadar(iso) { return db.radar.filter((r) => r.iso === iso).slice(0, 40); },
     addRadar(r) { db.radar.unshift(r); if (db.radar.length > MAX_RADAR) db.radar.length = MAX_RADAR; dirty = true; flushNow(); return r; },
+    hurdleBoard(iso, voter) {
+      const counts = {}, world = {}, people = new Set(), mine = [];
+      for (const k of Object.keys(db.votesLog)) {
+        if (!k.startsWith("h:")) continue;
+        const [, kIso, h, ...rest] = k.split(":"); const who = rest.join(":");
+        world[h] = (world[h] || 0) + 1;
+        if (kIso !== iso) continue;
+        counts[h] = (counts[h] || 0) + 1; people.add(db.votesLog[k]);
+        if (who === voter) mine.push(h);
+      }
+      return { counts, world, people: people.size, mine };
+    },
+    voteHurdle(iso, hurdle, v, delta) {
+      const t = "h:" + iso + ":" + hurdle, k = t + ":" + v.voter;
+      if (delta > 0 && !db.votesLog[k] && jsonAddVote(t, k, v)) dirty = true;
+      else if (delta < 0 && db.votesLog[k]) { jsonDropVote(t, k); dirty = true; }
+    },
     deleteRadar(id) { const n = db.radar.length; db.radar = db.radar.filter((x) => x.id !== id); dirty = true; flushNow(); return db.radar.length < n; },
     close() { flushNow(); }
   };
@@ -689,6 +725,26 @@ function handle(req, res) {
     });
   }
 
+  if (req.method === "GET" && urlPath === "/api/hurdles") {
+    const iso = (parsedUrl.searchParams.get("iso") || "").toUpperCase();
+    if (!COUNTRIES[iso]) return sendJson(res, 400, { error: "valid iso required" });
+    return sendJson(res, 200, { iso, hurdles: BOARD_HURDLES, ...store.hurdleBoard(iso, hashVoter(req).voter) });
+  }
+  if (req.method === "POST" && urlPath === "/api/hurdles/vote") {
+    const used = hits.get(ip) || 0;
+    if (used + 1 > MAX_HITS_PER_MIN) return sendJson(res, 429, { error: "slow down" });
+    hits.set(ip, used + 1);
+    return readBody(req, 256, (err, body) => {
+      if (err) return sendJson(res, 413, { error: "payload too large" });
+      const p = parseObj(body); if (!p) return sendJson(res, 400, { error: "invalid json" });
+      const iso = cleanStr(p.iso, 3).toUpperCase(), hurdle = String(p.hurdle || "");
+      if (!COUNTRIES[iso] || !BOARD_HURDLES.includes(hurdle)) return sendJson(res, 400, { error: "valid iso and hurdle required" });
+      const v = hashVoter(req);
+      store.voteHurdle(iso, hurdle, v, p.delta === -1 ? -1 : 1);
+      return sendJson(res, 200, { iso, ...store.hurdleBoard(iso, v.voter) });
+    });
+  }
+
   const radm = req.method === "DELETE" && urlPath.match(/^\/api\/radar\/([a-zA-Z0-9_-]{4,32})$/);
   if (radm) {
     if (!safeAdminCheck(req)) return sendJson(res, 401, { error: "unauthorized" });
@@ -729,6 +785,8 @@ function handle(req, res) {
         name, handle, iso, tag, kind, milestone, payoutRail, cardRail, project, url, note, hurdles, votes: 0,
         createdAt: new Date().toISOString().slice(0, 10)
       });
+      const v = hashVoter(req);
+      for (const h of hurdles) if (BOARD_HURDLES.includes(h)) store.voteHurdle(iso, h, v, 1);
       return sendJson(res, 201, { builder });
     });
   }

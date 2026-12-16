@@ -116,18 +116,7 @@ const BASELINE_SPAWNS=[
    noteEn:"Direct Stripe, top passport globally ({v} visa-free), {h} of work for $20/mo, frictionless multi-currency banking.",
    noteAr:"Stripe مباشر، أقوى جواز سفر ({v} وجهة بلا تأشيرة)، {h} عمل لاشتراك 20$، وحسابات متعددة العملات بسهولة."}
 ];
-const HURDLE_LABEL={
-  no_stripe:{en:"No Stripe",ar:"بدون Stripe"},
-  no_card:{en:"No Local Int'l Card",ar:"لا بطاقة دولية محلية"},
-  fx_loss:{en:"Parallel FX / Fees",ar:"خسارة صرف ورسوم"},
-  kyc_freeze:{en:"KYC / Account Freeze",ar:"تجميد حساب / KYC"},
-  weak_passport:{en:"Visa Wall",ar:"قيود التأشيرات"},
-  alt_payout:{en:"Paddle / Crypto Payout",ar:"قبض عبر MoR أو كريبتو"},
-  no_ai_api:{en:"AI APIs Unavailable",ar:"واجهات الذكاء الاصطناعي محجوبة"},
-  sanctions:{en:"Sanctions Block (GitHub / Cloud / Stores)",ar:"حظر بسبب العقوبات (GitHub / سحابة / متاجر)"},
-  infra:{en:"Internet / Power Cuts",ar:"انقطاع الإنترنت أو الكهرباء"},
-  client_bias:{en:"Country Bias from Clients",ar:"تحيّز العملاء ضد بلدي"}
-};
+const HURDLE_LABEL=window.DL.HURDLES;
 const MILESTONE_LABEL={
   building:{en:"Building",ar:"قيد البناء",cls:""},
   first_user:{en:"First User",ar:"أول مستخدم",cls:""},
