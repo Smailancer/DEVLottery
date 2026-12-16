@@ -1,7 +1,7 @@
 // Picks the page language before anything renders, and loads its dictionary when needed.
 // Order: ?lang= in the URL, then the saved choice, then the browser language, then English.
 (function () {
-  var LANGS = { en: "English", ar: "العربية", fr: "Français", es: "Español", ru: "Русский", fa: "فارسی" };
+  var LANGS = { en: "English", zh: "中文", hi: "हिन्दी", es: "Español", ar: "العربية", pt: "Português", fr: "Français", ru: "Русский", fa: "فارسی" };
   var q = new URLSearchParams(location.search).get("lang"), saved = null, lang;
   try { saved = localStorage.getItem("devlottery-lang"); } catch (e) {}
   var nav = (navigator.language || "").toLowerCase().slice(0, 2);
