@@ -55,7 +55,7 @@
 
 <div class="toolbar" style="margin-top:24px">
 <div class="filters" role="group" id="bFilters"></div>
-<div class="pickers"><select id="bCountryFilter"></select></div>
+<div class="pickers"><select id="bCountryFilter" aria-label="Filter by country"></select></div>
 </div>
 <div class="b-grid" id="bGrid"></div>
 
@@ -244,7 +244,7 @@ function renderBuilders(){
     const title=b.ref?(isAr?b.nameAr:b.nameEn):esc(b.name);
     const hLink=b.handle?'<a class="b-handle" href="https://x.com/'+encodeURIComponent(b.handle)+'" target="_blank" rel="noopener noreferrer">@'+esc(b.handle)+'</a>':'';
     const note=b.ref?(isAr?b.noteAr:b.noteEn).replace("{h}",fh(c.hours)).replace("{v}",c.visa):esc(b.note);
-    const proj=b.project?(b.url?'<a href="'+esc(b.url)+'" target="_blank" rel="noopener noreferrer">'+esc(b.project)+' ↗</a>':'<b>'+esc(b.project)+'</b>'):'';
+    const proj=b.project?(b.url?'<a href="'+esc(b.url)+'" target="_blank" rel="nofollow ugc noopener noreferrer">'+esc(b.project)+' ↗</a>':'<b>'+esc(b.project)+'</b>'):'';
     const isVoted=b.id&&votedIds.has(b.id);
     const repCnt=Array.isArray(b.replies)?b.replies.length:(Number(b.replyCount)||0);
     const repOpen=b.id&&openReplies.has(b.id);

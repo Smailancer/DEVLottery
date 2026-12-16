@@ -12,10 +12,12 @@ const ASSETS_DIR = path.join(ROOT, "assets");
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, "data");
 const SQLITE_FILE = process.env.SQLITE_FILE || path.join(DATA_DIR, "devlottery.sqlite");
 const JSON_FILE = process.env.DATA_FILE || path.join(DATA_DIR, "db.json");
-const ORIGIN = process.env.ALLOWED_ORIGIN || "*";
+const ORIGIN = process.env.ALLOWED_ORIGIN || ""; // the site calls its own /api, so no cross-site access unless explicitly allowed
 const PUBLIC_URL = (process.env.PUBLIC_URL || "").replace(/\/+$/, "");
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
 const VOTE_SALT = process.env.VOTE_SALT || "devlottery-v3-salt";
+if (!process.env.VOTE_SALT) console.warn("WARNING: VOTE_SALT is the public default. Set a long random VOTE_SALT in Coolify, otherwise stored IP hashes can be reversed.");
+if (!process.env.PUBLIC_URL) console.warn("WARNING: PUBLIC_URL is not set. Set PUBLIC_URL=https://devlottery.workproof.one so links never trust the Host header.");
 
 const MAX_DRAWS_PER_REQ = 300;
 const MAX_HITS_PER_MIN = 600;
@@ -64,6 +66,27 @@ const COUNTRIES_LIST = RAW_LIST.map(([iso, flag, en, ar, earn, noteEn, noteAr, h
   COUNTRIES[iso] = obj;
   return obj;
 });
+
+// Pages use inline scripts, so CSP keeps 'unsafe-inline' for scripts but still blocks
+// third-party scripts, plugins, framing (clickjacking) and form posts to other sites.
+const SECURITY_HEADERS = [
+  ["X-Content-Type-Options", "nosniff"],
+  ["X-Frame-Options", "DENY"],
+  ["Referrer-Policy", "strict-origin-when-cross-origin"],
+  ["Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()"],
+  ["Content-Security-Policy", [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://stats.workproof.one",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob:",
+    "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://stats.workproof.one",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'"
+  ].join("; ")]
+];
 
 const MIME = {
   ".svg": "image/svg+xml; charset=utf-8",
@@ -180,6 +203,7 @@ if (DatabaseSync) {
   const uReplyHelpful = sq.prepare("UPDATE builder_replies SET helpful = MAX(0, helpful + ?) WHERE id = ?");
   const dReply = sq.prepare("DELETE FROM builder_replies WHERE id = ?");
   const qRadar = sq.prepare("SELECT id,iso,rail,status,note,created_at AS createdAt FROM radar_reports WHERE iso = ? ORDER BY rowid DESC LIMIT 40");
+  const dRadar = sq.prepare("DELETE FROM radar_reports WHERE id = ?");
   const iRadar = sq.prepare("INSERT INTO radar_reports (id,iso,rail,status,note,created_at) VALUES (?,?,?,?,?,?)");
 
   store = {
@@ -233,6 +257,7 @@ if (DatabaseSync) {
     deleteReply(id) { dBuilderVotes.run("rep:" + id); return dReply.run(id).changes > 0; },
     listRadar(iso) { return qRadar.all(iso); },
     addRadar(r) { iRadar.run(r.id, r.iso, r.rail, r.status, r.note, r.createdAt); return r; },
+    deleteRadar(id) { return dRadar.run(id).changes > 0; },
     close() { try { sq.close(); } catch {} }
   };
 } else {
@@ -311,8 +336,19 @@ if (DatabaseSync) {
     },
     listRadar(iso) { return db.radar.filter((r) => r.iso === iso).slice(0, 40); },
     addRadar(r) { db.radar.unshift(r); if (db.radar.length > MAX_RADAR) db.radar.length = MAX_RADAR; dirty = true; flushNow(); return r; },
+    deleteRadar(id) { const n = db.radar.length; db.radar = db.radar.filter((x) => x.id !== id); dirty = true; flushNow(); return db.radar.length < n; },
     close() { flushNow(); }
   };
+}
+
+// Site-wide daily caps on new public posts (spam from many IPs cannot fill the disk).
+const DAILY_CAP = { builders: 60, replies: 300, radar: 300 };
+let daily = { day: "", builders: 0, replies: 0, radar: 0 };
+function underDailyCap(kind) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (daily.day !== today) daily = { day: today, builders: 0, replies: 0, radar: 0 };
+  if (daily[kind] >= DAILY_CAP[kind]) return false;
+  daily[kind] += 1; return true;
 }
 
 const hits = new Map();
@@ -334,10 +370,20 @@ function cleanUrl(v) {
   catch { return ""; }
 }
 function escAttr(s) { return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m])); }
+// Parse a JSON body; anything that is not a plain object (null, 5, "x", [..]) counts as empty.
+function parseObj(body) {
+  try { const v = JSON.parse(body); return v && typeof v === "object" && !Array.isArray(v) ? v : null; } catch { return null; }
+}
+// Runs cb safely: a bug or storage error answers 500 instead of crashing the whole server.
 function readBody(req, limit, cb) {
+  const res = req._res;
   let body = "", done = false;
-  req.on("data", (d) => { body += d; if (body.length > limit && !done) { done = true; req.destroy(); cb(new Error("too large")); } });
-  req.on("end", () => { if (!done) cb(null, body); });
+  const run = (err, b) => {
+    try { cb(err, b); }
+    catch (e) { console.error("request failed:", e); if (res && !res.headersSent) sendJson(res, 500, { error: "server error" }); }
+  };
+  req.on("data", (d) => { body += d; if (body.length > limit && !done) { done = true; req.destroy(); run(new Error("too large")); } });
+  req.on("end", () => { if (!done) run(null, body); });
 }
 
 function resolveBaseUrl(req) {
@@ -478,10 +524,21 @@ function serveStatic(req, res, urlPath) {
 }
 
 const server = http.createServer((req, res) => {
-  res.setHeader("Access-Control-Allow-Origin", ORIGIN);
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Voter-Id");
-  res.setHeader("X-Content-Type-Options", "nosniff");
+  req._res = res;
+  try { handle(req, res); }
+  catch (e) { console.error("request failed:", e); if (!res.headersSent) sendJson(res, 500, { error: "server error" }); }
+});
+server.requestTimeout = 15000; // slow clients cannot hold connections open for minutes
+server.headersTimeout = 10000;
+
+function handle(req, res) {
+  if (ORIGIN) {
+    res.setHeader("Access-Control-Allow-Origin", ORIGIN);
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Voter-Id");
+  }
+  for (const [k, v] of SECURITY_HEADERS) res.setHeader(k, v);
+  if (String(req.headers["x-forwarded-proto"] || "") === "https") res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
 
   const parsedUrl = new URL(req.url || "/", "http://localhost");
@@ -535,7 +592,7 @@ const server = http.createServer((req, res) => {
   if (req.method === "POST" && (urlPath === "/api/draws" || urlPath === "/draws" || urlPath === "/api/salute" || urlPath === "/salute")) {
     return readBody(req, 256, (err, body) => {
       if (err) return sendJson(res, 413, { error: "payload too large" });
-      let parsed = {}; try { parsed = JSON.parse(body); } catch {}
+      const parsed = parseObj(body) || {};
       const used = hits.get(ip) || 0;
       if (urlPath.endsWith("/salute")) {
         if (used + 1 > MAX_HITS_PER_MIN) return sendJson(res, 429, { error: "slow down" });
@@ -556,7 +613,7 @@ const server = http.createServer((req, res) => {
     if (count >= 8) return sendJson(res, 429, { error: "too many reports, try again in a minute" });
     return readBody(req, 1024, (err, body) => {
       if (err) return sendJson(res, 413, { error: "payload too large" });
-      let p = {}; try { p = JSON.parse(body); } catch { return sendJson(res, 400, { error: "invalid json" }); }
+      const p = parseObj(body); if (!p) return sendJson(res, 400, { error: "invalid json" });
       const iso = cleanStr(p.iso, 3).toUpperCase();
       const rail = cleanStr(p.rail, 40);
       const status = cleanStr(p.status, 16);
@@ -564,6 +621,7 @@ const server = http.createServer((req, res) => {
       if (!COUNTRIES[iso] || !VALID_RAILS.has(rail) || !VALID_STATUS.has(status) || !note) {
         return sendJson(res, 400, { error: "valid iso, rail, status, and note are required" });
       }
+      if (!underDailyCap("radar")) return sendJson(res, 429, { error: "daily limit reached, try tomorrow" });
       postCooldown.set(ip, count + 1);
       const report = store.addRadar({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -580,7 +638,7 @@ const server = http.createServer((req, res) => {
     hits.set(ip, used + 1);
     return readBody(req, 128, (err, body) => {
       if (err) return sendJson(res, 413, { error: "payload too large" });
-      let parsed = {}; try { parsed = JSON.parse(body); } catch {}
+      const parsed = parseObj(body) || {};
       const votes = store.voteBuilder(vm[1], hashVoter(req), parsed.delta === -1 ? -1 : 1);
       if (votes === null) return sendJson(res, 404, { error: "builder not found" });
       return sendJson(res, 200, { id: vm[1], votes });
@@ -600,11 +658,12 @@ const server = http.createServer((req, res) => {
     if (count >= 10) return sendJson(res, 429, { error: "too many replies, try again in a minute" });
     return readBody(req, 1536, (err, body) => {
       if (err) return sendJson(res, 413, { error: "payload too large" });
-      let p = {}; try { p = JSON.parse(body); } catch { return sendJson(res, 400, { error: "invalid json" }); }
+      const p = parseObj(body); if (!p) return sendJson(res, 400, { error: "invalid json" });
       const name = cleanStr(p.name, 48);
       const handle = cleanStr(p.handle, 40).replace(/^@+/, "");
       const note = cleanStr(p.note, 240);
       if (!name || !note) return sendJson(res, 400, { error: "name and reply are required" });
+      if (!underDailyCap("replies")) return sendJson(res, 429, { error: "daily limit reached, try tomorrow" });
       postCooldown.set(ip, count + 1);
       const reply = store.addReply(rm[1], {
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -623,11 +682,18 @@ const server = http.createServer((req, res) => {
     hits.set(ip, used + 1);
     return readBody(req, 128, (err, body) => {
       if (err) return sendJson(res, 413, { error: "payload too large" });
-      let parsed = {}; try { parsed = JSON.parse(body); } catch {}
+      const parsed = parseObj(body) || {};
       const helpful = store.helpfulReply(hm[1], hashVoter(req), parsed.delta === -1 ? -1 : 1);
       if (helpful === null) return sendJson(res, 404, { error: "reply not found" });
       return sendJson(res, 200, { id: hm[1], helpful });
     });
+  }
+
+  const radm = req.method === "DELETE" && urlPath.match(/^\/api\/radar\/([a-zA-Z0-9_-]{4,32})$/);
+  if (radm) {
+    if (!safeAdminCheck(req)) return sendJson(res, 401, { error: "unauthorized" });
+    const removed = store.deleteRadar(radm[1]);
+    return sendJson(res, removed ? 200 : 404, { ok: removed });
   }
 
   const drm = req.method === "DELETE" && urlPath.match(/^\/api\/replies\/([a-zA-Z0-9_-]{4,32})$/);
@@ -642,7 +708,7 @@ const server = http.createServer((req, res) => {
     if (count >= 5) return sendJson(res, 429, { error: "too many submissions, try again in a minute" });
     return readBody(req, 4096, (err, body) => {
       if (err) return sendJson(res, 413, { error: "payload too large" });
-      let p = {}; try { p = JSON.parse(body); } catch { return sendJson(res, 400, { error: "invalid json" }); }
+      const p = parseObj(body); if (!p) return sendJson(res, 400, { error: "invalid json" });
       const name = cleanStr(p.name, 48);
       const handle = cleanStr(p.handle, 40).replace(/^@+/, "");
       const iso = cleanStr(p.iso, 3).toUpperCase();
@@ -656,6 +722,7 @@ const server = http.createServer((req, res) => {
       const note = cleanStr(p.note, 240);
       const hurdles = Array.isArray(p.hurdles) ? [...new Set(p.hurdles.filter((x) => VALID_HURDLES.has(x)))].slice(0, 6) : [];
       if (!name || !COUNTRIES[iso] || !note) return sendJson(res, 400, { error: "name, valid country, and experience are required" });
+      if (!underDailyCap("builders")) return sendJson(res, 429, { error: "daily limit reached, try tomorrow" });
       postCooldown.set(ip, count + 1);
       const builder = store.addBuilder({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -666,9 +733,9 @@ const server = http.createServer((req, res) => {
     });
   }
 
-  if (req.method === "GET") return serveStatic(req, res, urlPath);
+  if (req.method === "GET" || req.method === "HEAD") return serveStatic(req, res, urlPath);
   res.writeHead(404); res.end("Not found");
-});
+}
 
 server.listen(PORT, () => console.log("DEV Lottery v3 server running on :" + PORT + " (" + store.engine + ")"));
 
