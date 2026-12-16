@@ -1,6 +1,6 @@
-:root{color-scheme:light;--bg:#F3F0E8;--ink:#111111;--card:#FBF9F3;--mute:#5E5A52;--line:#111111;--gold:#F2C230;--hard:#D95D14;--normal-acc:#2E6F95;--red:#C8201A;--green:#15803D;--track:#E4E0D6;--hard-bg:#D95D14;--hard-fg:#FFFFFF;--map-land:#E6E1D5;--map-sea:#EFECE3;--map-grid:#D8D2C5}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#F0EDE5;--card:#1D1D1B;--mute:#B3AEA3;--line:#F0EDE5;--green:#4ADE80;--track:#2C2B28;--hard-bg:#D95D14;--hard-fg:#FFFFFF;--map-land:#262522;--map-sea:#171715;--map-grid:#2D2C28}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#F0EDE5;--card:#1D1D1B;--mute:#B3AEA3;--line:#F0EDE5;--green:#4ADE80;--track:#2C2B28;--hard-bg:#D95D14;--hard-fg:#FFFFFF;--map-land:#262522;--map-sea:#171715;--map-grid:#2D2C28}
+:root{color-scheme:light;--bg:#F3F0E8;--ink:#111111;--card:#FBF9F3;--mute:#5E5A52;--line:#111111;--gold:#F2C230;--hard:#D95D14;--normal-acc:#2E6F95;--red:#C8201A;--green:#15803D;--track:#E4E0D6;--hard-bg:#B3470B;--hard-fg:#FFFFFF;--map-land:#E6E1D5;--map-sea:#EFECE3;--map-grid:#D8D2C5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#F0EDE5;--card:#1D1D1B;--mute:#B3AEA3;--line:#F0EDE5;--green:#4ADE80;--track:#2C2B28;--hard-bg:#B3470B;--hard-fg:#FFFFFF;--map-land:#262522;--map-sea:#171715;--map-grid:#2D2C28}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#F0EDE5;--card:#1D1D1B;--mute:#B3AEA3;--line:#F0EDE5;--green:#4ADE80;--track:#2C2B28;--hard-bg:#B3470B;--hard-fg:#FFFFFF;--map-land:#262522;--map-sea:#171715;--map-grid:#2D2C28}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:76px;overflow-x:clip;max-width:100%;overscroll-behavior-x:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;max-width:100%;width:100%;overscroll-behavior-x:none}
@@ -233,11 +233,11 @@ html[dir=rtl] .t-name{font-family:"Cairo","IBM Plex Sans Arabic",sans-serif;font
 .tile:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--line)}
 .tile h3{font-family:"Space Grotesk","Cairo",sans-serif;font-weight:700;font-size:22px;line-height:1.15;margin:2px 0 0}
 html[dir=rtl] .tile h3{font-family:"Cairo","IBM Plex Sans Arabic",sans-serif;font-weight:800;font-size:22px}
-.tile small{font-size:13px;opacity:.85}.tile .big{font-size:30px;font-weight:700;line-height:1}
+.tile small{font-size:13px;opacity:.95}.tile .big{font-size:30px;font-weight:700;line-height:1}
 .tile-stats{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) minmax(0,.8fr);gap:6px;border-top:1px dashed currentColor;padding-top:10px}
 .tile-stats div{display:flex;flex-direction:column}.tile-stats b{font-size:15px}
 .tile-score{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid currentColor;padding-top:8px}
-.tile p{margin:0;font-size:13px}.tile button{margin-top:auto;border-color:currentColor;min-height:38px}
+.tile p{margin:0;font-size:13px}.tile button{margin-top:auto;border-color:currentColor;min-height:38px;color:inherit}
 .tile .stamp{border-color:currentColor;color:inherit;font-size:15px;align-self:flex-start}
 .scroll{overflow-x:auto;border:2px solid var(--line);background:var(--card);-webkit-overflow-scrolling:touch}
 table{width:100%;min-width:740px;border-collapse:collapse}
