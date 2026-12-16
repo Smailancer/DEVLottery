@@ -573,13 +573,12 @@ function mountChrome(activePage, onLangChange){
 
   const ftEl=$("appFooter");
   if(ftEl){
-    ftEl.innerHTML='<footer class="band"><div class="wrap note">'
-      +'<p style="margin:0 0 6px">'+(isAr?'DEV Lottery v3 · كل رقم له مصدر · تحية لكل من يبني من المستوى الصعب':'DEV Lottery v3 · Every number has a source · Respect to everyone shipping on Hard Mode')+'</p>'
-      +'<p style="margin:0 0 6px">'+(isAr
-        ?'المصادر: <a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">الأمم المتحدة UN WPP 2024 (المواليد)</a> · <a href="https://data.worldbank.org/indicator/NY.GNP.PCAP.CD" target="_blank" rel="noopener noreferrer">البنك الدولي World Bank GNI (الدخل)</a> · <a href="https://www.henleyglobal.com/passport-index" target="_blank" rel="noopener noreferrer">مؤشر Henley 2026 (الجوازات)</a> · <a href="https://stripe.com/global" target="_blank" rel="noopener noreferrer">Stripe</a> / Paddle / PayPal'
-        :'Sources: <a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">UN WPP 2024 (global births)</a> · <a href="https://data.worldbank.org/indicator/NY.GNP.PCAP.CD" target="_blank" rel="noopener noreferrer">World Bank GNI (income)</a> · <a href="https://www.henleyglobal.com/passport-index" target="_blank" rel="noopener noreferrer">Henley Passport Index 2026 (visas)</a> · <a href="https://stripe.com/global" target="_blank" rel="noopener noreferrer">Stripe</a> / Paddle / PayPal docs')+'</p>'
-      +'<p class="made-by">'+(isAr?'صنعه <a href="https://smailancer.com/?ref=devlottery" target="_blank" rel="noopener">سماعيل · Smailancer</a>، مطوّر يبني من المستوى الصعب.':'Built by <a href="https://smailancer.com/?ref=devlottery" target="_blank" rel="noopener">Smail · Smailancer</a>, a developer shipping from Hard Mode.')+' <a class="made-by-cta" href="https://smailancer.com/?ref=devlottery" target="_blank" rel="noopener">'+(isAr?'شاهد أعمالي ←':'See my work →')+'</a></p>'
-      +'<p style="margin:0">'+(isAr?'لا علاقة لهذا الموقع ببرنامج تأشيرة التنوع الأمريكي (DV Lottery)، ولا يقدّم أي خدمة تأشيرات.':'Not affiliated with the U.S. Diversity Visa (DV Lottery) program. This site offers no visa services.')+'</p>'
+    ftEl.innerHTML='<footer class="band site-foot"><div class="wrap">'
+      +'<p class="foot-by">'+(isAr?'DEV Lottery · صنعه <a href="https://smailancer.com/?ref=devlottery" target="_blank" rel="noopener">Smailancer</a>، مطوّر يبني من المستوى الصعب.':'DEV Lottery · Built by <a href="https://smailancer.com/?ref=devlottery" target="_blank" rel="noopener">Smailancer</a>, a developer shipping from Hard Mode.')+'</p>'
+      +'<p class="foot-src">'+(isAr
+        ?'لكل رقم مصدر: <a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">UN WPP 2024</a> · <a href="https://data.worldbank.org/indicator/NY.GNP.PCAP.CD" target="_blank" rel="noopener noreferrer">World Bank GNI</a> · <a href="https://www.henleyglobal.com/passport-index" target="_blank" rel="noopener noreferrer">Henley 2026</a> · <a href="https://stripe.com/global" target="_blank" rel="noopener noreferrer">Stripe</a> / Paddle / PayPal'
+        :'Every number has a source: <a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">UN WPP 2024</a> · <a href="https://data.worldbank.org/indicator/NY.GNP.PCAP.CD" target="_blank" rel="noopener noreferrer">World Bank GNI</a> · <a href="https://www.henleyglobal.com/passport-index" target="_blank" rel="noopener noreferrer">Henley 2026</a> · <a href="https://stripe.com/global" target="_blank" rel="noopener noreferrer">Stripe</a> / Paddle / PayPal')+'</p>'
+      +'<p class="foot-legal">'+(isAr?'لا علاقة لهذا الموقع ببرنامج تأشيرة التنوع الأمريكي (DV Lottery)، ولا يقدّم أي خدمة تأشيرات.':'Not affiliated with the U.S. Diversity Visa (DV Lottery) program. This site offers no visa services.')+'</p>'
       +'</div></footer>';
   }
 }

@@ -357,5 +357,9 @@ footer a{color:var(--ink);font-weight:600;text-decoration:underline;text-underli
 .m-details>summary::before{content:"+ ";}
 .m-details[open]>summary::before{content:"− ";}
 .m-details[open]>summary{margin-bottom:14px}
-.made-by{margin:10px 0 8px;padding:10px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);font-size:14px;color:var(--ink)}
-.made-by .made-by-cta{margin-inline-start:6px;background:var(--gold);color:#111;padding:2px 8px;text-decoration:none;font-weight:700}
+.site-foot p{margin:0;line-height:1.6}
+.site-foot .foot-by{font-size:15px;color:var(--ink);margin-bottom:6px}
+.site-foot .foot-by a{font-weight:700}
+.site-foot .foot-src{font-size:13px;color:var(--mute)}
+.site-foot .foot-src a{color:var(--mute);font-weight:500}
+.site-foot .foot-legal{font-size:12px;color:var(--mute);margin-top:10px}
