@@ -10,6 +10,10 @@
 <link rel="canonical" href="https://devlottery.workproof.one/ships">
 <link rel="alternate" hreflang="en" href="https://devlottery.workproof.one/ships?lang=en">
 <link rel="alternate" hreflang="ar" href="https://devlottery.workproof.one/ships?lang=ar">
+<link rel="alternate" hreflang="fr" href="https://devlottery.workproof.one/ships?lang=fr">
+<link rel="alternate" hreflang="es" href="https://devlottery.workproof.one/ships?lang=es">
+<link rel="alternate" hreflang="ru" href="https://devlottery.workproof.one/ships?lang=ru">
+<link rel="alternate" hreflang="fa" href="https://devlottery.workproof.one/ships?lang=fa">
 <link rel="alternate" hreflang="x-default" href="https://devlottery.workproof.one/ships">
 <link rel="manifest" href="/site.webmanifest">
 <meta property="og:site_name" content="DEV Lottery">
@@ -41,6 +45,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
+<script src="assets/lang.js"></script>
 </head>
 <body>
 <div id="appNav"></div>
@@ -154,18 +159,18 @@ function compareShips(a,b){
 function hurdleChipsHtml(hurdles,isAr){
   const list=Array.isArray(hurdles)?hurdles.filter(k=>HURDLE_LABEL[k]):[];
   if(!list.length)return "";
-  return '<div class="hurdle-chips">'+list.map(k=>'<span class="hurdle-chip">'+esc(isAr?HURDLE_LABEL[k].ar:HURDLE_LABEL[k].en)+'</span>').join("")+'</div>';
+  return '<div class="hurdle-chips">'+list.map(k=>'<span class="hurdle-chip">'+esc(__t(()=>(HURDLE_LABEL[k].ar),()=>(__en(HURDLE_LABEL[k]))))+'</span>').join("")+'</div>';
 }
 function milestonePillHtml(b,isAr){
   const key=MILESTONE_LABEL[b.milestone]?b.milestone:"building";
   const m=MILESTONE_LABEL[key];
-  return '<span class="ms-pill '+m.cls+'">'+(isAr?m.ar:m.en)+'</span>';
+  return '<span class="ms-pill '+m.cls+'">'+(__t(()=>(m.ar),()=>(__en(m))))+'</span>';
 }
 function recipeHtml(b,isAr){
   if(!b.payoutRail&&!b.cardRail)return "";
   const parts=[];
-  if(b.payoutRail)parts.push('<div><span>'+(isAr?"القبض: ":"Paid via: ")+'</span><b>'+esc(b.payoutRail)+'</b></div>');
-  if(b.cardRail)parts.push('<div><span>'+(isAr?"شراء الأدوات: ":"Tools via: ")+'</span><b>'+esc(b.cardRail)+'</b></div>');
+  if(b.payoutRail)parts.push('<div><span>'+(__t(()=>("القبض: "),()=>__tr("Paid via: ")))+'</span><b>'+esc(b.payoutRail)+'</b></div>');
+  if(b.cardRail)parts.push('<div><span>'+(__t(()=>("شراء الأدوات: "),()=>__tr("Tools via: ")))+'</span><b>'+esc(b.cardRail)+'</b></div>');
   return '<div class="recipe-box">'+parts.join("")+'</div>';
 }
 function hoursMetaHtml(c,isAr){
@@ -185,13 +190,13 @@ function renderPodium(){
     const c=by[b.iso];
     const medal=i===0?"#1":i===1?"#2":"#3";
     return '<article class="p-card'+(i===0?' rank-1':'')+'">'
-      +'<div style="display:flex;justify-content:space-between;align-items:center"><b>'+medal+' · '+(isAr?'الأكثر دعماً':'Top Supported')+'</b><span class="num" style="font-weight:700">▲ '+(Number(b.votes)||0)+'</span></div>'
+      +'<div style="display:flex;justify-content:space-between;align-items:center"><b>'+medal+' · '+(__t(()=>('الأكثر دعماً'),()=>__tr("Top Supported")))+'</b><span class="num" style="font-weight:700">▲ '+(Number(b.votes)||0)+'</span></div>'
       +'<div class="b-name">'+esc(b.project||b.name)+'</div>'
       +'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px">'+c.flag+' '+cname(c)+' <span class="num">'+c.score+'/100</span> '+milestonePillHtml(b,isAr)+'</div>'
       +recipeHtml(b,isAr)
       +hurdleChipsHtml(b.hurdles,isAr)
       +'<p class="b-note" style="font-size:13px">'+esc(b.note)+'</p>'
-      +'<div class="note" style="margin-top:auto">'+esc(b.name)+(b.url?' · <a href="'+esc(b.url)+'" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:700">'+(isAr?'افتح المشروع ↗':'Visit ↗')+'</a>':'')+'</div>'
+      +'<div class="note" style="margin-top:auto">'+esc(b.name)+(b.url?' · <a href="'+esc(b.url)+'" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:700">'+(__t(()=>('افتح المشروع ↗'),()=>__tr("Visit ↗")))+'</a>':'')+'</div>'
       +'</article>';
   }).join("");
 }
@@ -205,16 +210,16 @@ function renderRepliesBox(b,isAr){
       const rHandle=r.handle?' <a class="b-handle" href="https://x.com/'+encodeURIComponent(r.handle)+'" target="_blank" rel="noopener noreferrer">@'+esc(r.handle)+'</a>':'';
       return '<div class="reply-item"><div class="reply-top"><span><b>'+esc(r.name)+'</b>'+rHandle+' <span class="note">· '+esc(r.createdAt||"")+'</span></span>'
         +'<span style="display:inline-flex;gap:5px;align-items:center">'+(adminToken?'<button type="button" class="del-btn" data-del-rep="'+esc(r.id)+'" data-parent="'+esc(b.id)+'" title="Delete">✕</button>':'')
-        +'<button type="button" class="help-btn" data-helpful="'+esc(r.id)+'" data-parent="'+esc(b.id)+'" aria-pressed="'+(isH?"true":"false")+'">'+(isAr?"✓ نجح معي":"✓ Worked")+' <span class="num">'+(Number(r.helpful)||0)+'</span></button></span></div>'
+        +'<button type="button" class="help-btn" data-helpful="'+esc(r.id)+'" data-parent="'+esc(b.id)+'" aria-pressed="'+(isH?"true":"false")+'">'+(__t(()=>("✓ نجح معي"),()=>__tr("✓ Worked")))+' <span class="num">'+(Number(r.helpful)||0)+'</span></button></span></div>'
         +'<div>'+esc(r.note)+'</div></div>';
     }).join("")
-    :'<p class="note" style="margin:0;font-size:13px">'+(isAr?"لا توجد ردود بعد. شارك نصيحة أو حلاً عملياً أدناه.":"No replies yet. Share a workaround or tip below.")+'</p>';
+    :'<p class="note" style="margin:0;font-size:13px">'+(__t(()=>("لا توجد ردود بعد. شارك نصيحة أو حلاً عملياً أدناه."),()=>__tr("No replies yet. Share a workaround or tip below.")))+'</p>';
   return '<div class="replies-box">'+listHtml
     +'<form class="reply-form" data-reply-form="'+esc(b.id)+'">'
-    +'<input name="name" required maxlength="48" placeholder="'+(isAr?"اسمك":"Your name")+'">'
+    +'<input name="name" required maxlength="48" placeholder="'+(__t(()=>("اسمك"),()=>__tr("Your name")))+'">'
     +'<input name="handle" maxlength="40" placeholder="@handle">'
-    +'<input class="r-full" name="note" required maxlength="240" placeholder="'+(isAr?"اكتب نصيحة أو حلاً مجرّباً...":"Share a real workaround or tip...")+'">'
-    +'<button type="submit" class="mini-btn r-full">'+(isAr?"أرسل الرد":"Post Reply")+'</button>'
+    +'<input class="r-full" name="note" required maxlength="240" placeholder="'+(__t(()=>("اكتب نصيحة أو حلاً مجرّباً..."),()=>__tr("Share a real workaround or tip...")))+'">'
+    +'<button type="submit" class="mini-btn r-full">'+(__t(()=>("أرسل الرد"),()=>__tr("Post Reply")))+'</button>'
     +'</form></div>';
 }
 
@@ -229,27 +234,27 @@ function renderBuilders(){
     return c.tierKey===bFilter;
   });
   if(!list.length){
-    $("bGrid").innerHTML='<p class="note" style="grid-column:1/-1">'+(isAr?"لا توجد مشاريع مطابقة لهذا الفلتر بعد. كن أول من يضيف مشروعه أدناه!":"No projects match this filter yet. Be the first to add yours below!")+'</p>';
+    $("bGrid").innerHTML='<p class="note" style="grid-column:1/-1">'+(__t(()=>("لا توجد مشاريع مطابقة لهذا الفلتر بعد. كن أول من يضيف مشروعه أدناه!"),()=>__tr("No projects match this filter yet. Be the first to add yours below!")))+'</p>';
     return;
   }
   $("bGrid").innerHTML=list.map(b=>{
     const c=by[b.iso];
-    const title=b.ref?(isAr?b.nameAr:b.nameEn):esc(b.name);
+    const title=b.ref?(__t(()=>(b.nameAr),()=>(b.nameEn))):esc(b.name);
     const hLink=b.handle?'<a class="b-handle" href="https://x.com/'+encodeURIComponent(b.handle)+'" target="_blank" rel="noopener noreferrer">@'+esc(b.handle)+'</a>':'';
-    const note=b.ref?(isAr?b.noteAr:b.noteEn).replace("{h}",fh(c.hours)).replace("{v}",c.visa):esc(b.note);
+    const note=b.ref?(__t(()=>(b.noteAr),()=>(b.noteEn))).replace("{h}",fh(c.hours)).replace("{v}",c.visa):esc(b.note);
     const proj=b.project?(b.url?'<a href="'+esc(b.url)+'" target="_blank" rel="nofollow ugc noopener noreferrer">'+esc(b.project)+' ↗</a>':'<b>'+esc(b.project)+'</b>'):'';
     const isVoted=b.id&&votedIds.has(b.id);
     const repCnt=Array.isArray(b.replies)?b.replies.length:(Number(b.replyCount)||0);
     const repOpen=b.id&&openReplies.has(b.id);
     const repBtn=b.ref?""
-      :'<button type="button" class="vote-btn" data-toggle-rep="'+esc(b.id)+'" aria-expanded="'+(repOpen?"true":"false")+'">'+(isAr?"💬 ردود":"💬 Replies")+' <span class="num">'+repCnt+'</span></button>';
-    const voteBtn=b.ref?(isAr?'<span class="note"><span class="num">'+c.visa+'</span> وجهة · <span class="num">'+fh(c.hours)+'</span></span>':'<span class="note num">'+fh(c.hours)+' / $20 · '+c.visa+' visa-free</span>')
+      :'<button type="button" class="vote-btn" data-toggle-rep="'+esc(b.id)+'" aria-expanded="'+(repOpen?"true":"false")+'">'+(__t(()=>("💬 ردود"),()=>__tr("💬 Replies")))+' <span class="num">'+repCnt+'</span></button>';
+    const voteBtn=b.ref?(__t(()=>('<span class="note"><span class="num">'+c.visa+'</span> وجهة · <span class="num">'+fh(c.hours)+'</span></span>'),()=>__tr("<span class=\"note num\">{0} / $20 · {1} visa-free</span>",[fh(c.hours),c.visa])))
       :'<span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap">'+(adminToken?'<button type="button" class="del-btn" data-del="'+esc(b.id)+'" title="Delete">✕</button>':'')
       +repBtn
-      +'<button type="button" class="vote-btn" data-vote="'+esc(b.id)+'" aria-pressed="'+(isVoted?"true":"false")+'">'+(isAr?"▲ دعم":"▲ Upvote")+' <span class="num">'+(Number(b.votes)||0)+'</span></button></span>';
+      +'<button type="button" class="vote-btn" data-vote="'+esc(b.id)+'" aria-pressed="'+(isVoted?"true":"false")+'">'+(__t(()=>("▲ دعم"),()=>__tr("▲ Upvote")))+' <span class="num">'+(Number(b.votes)||0)+'</span></button></span>';
     return '<article class="b-card'+(b.ref?' is-ref':'')+'">'
       +'<div class="b-head"><div><div class="b-name">'+title+'</div>'+hLink+'</div>'
-      +(b.ref?'<span class="b-ref-tag">'+(isAr?"مرجع · سهل":"Easy Reference")+'</span>':'<span class="tier t-'+c.tierKey+'" style="font-size:12px">'+ctier(c)+' · '+c.score+'/100</span>')+'</div>'
+      +(b.ref?'<span class="b-ref-tag">'+(__t(()=>("مرجع · سهل"),()=>__tr("Easy Reference")))+'</span>':'<span class="tier t-'+c.tierKey+'" style="font-size:12px">'+ctier(c)+' · '+c.score+'/100</span>')+'</div>'
       +'<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:14px"><span><b>'+c.flag+' '+cname(c)+'</b> '+hoursMetaHtml(c,isAr)+'</span>'+(b.ref?'':milestonePillHtml(b,isAr))+'</div>'
       +(b.ref?'':recipeHtml(b,isAr))
       +(b.ref?'':hurdleChipsHtml(b.hurdles,isAr))
@@ -275,46 +280,46 @@ function renderBadgeWidget(){
 
 function renderAll(){
   const isAr=getLang()==="ar";
-  document.title=isAr?"DEV Lottery · ساحة البنائين في المستوى الصعب":"DEV Lottery · Hard Mode Builders Wall";
-  $("shKicker").textContent=isAr?"ساحة البنائين في المستوى الصعب · بدون شرط Stripe":"HARD MODE BUILDERS WALL · NO STRIPE REQUIRED";
-  $("shH1").textContent=isAr?"وُلد في المستوى الصعب. وأطلق منتجه رغم ذلك.":"Built on Hard Mode. Shipped anyway.";
-  $("shIntro").textContent=isAr?"مشاريع حقيقية أطلقها مطوّرون من حول العالم، مع طرق القبض والبطاقات التي نجحت معهم. افتح الردود على أي بطاقة لتبادل النصائح والحلول.":"Real projects shipped by indie developers around the world, with the exact payment and card setups that worked for them. Open replies on any card to exchange workarounds.";
-  const items=[["all",isAr?"كل المشاريع":"All Projects"],["nightmare",isAr?"كابوس":"Nightmare"],["hard",isAr?"صعب":"Hard"],["normal",isAr?"عادي":"Normal"],["easy",isAr?"سهل":"Easy"],["ref",isAr?"مراجع الوضع السهل":"Easy Reference"]];
+  document.title=__t(()=>("DEV Lottery · ساحة البنائين في المستوى الصعب"),()=>__tr("DEV Lottery · Hard Mode Builders Wall"));
+  $("shKicker").textContent=__t(()=>("ساحة البنائين في المستوى الصعب · بدون شرط Stripe"),()=>__tr("HARD MODE BUILDERS WALL · NO STRIPE REQUIRED"));
+  $("shH1").textContent=__t(()=>("وُلد في المستوى الصعب. وأطلق منتجه رغم ذلك."),()=>__tr("Built on Hard Mode. Shipped anyway."));
+  $("shIntro").textContent=__t(()=>("مشاريع حقيقية أطلقها مطوّرون من حول العالم، مع طرق القبض والبطاقات التي نجحت معهم. افتح الردود على أي بطاقة لتبادل النصائح والحلول."),()=>__tr("Real projects shipped by indie developers around the world, with the exact payment and card setups that worked for them. Open replies on any card to exchange workarounds."));
+  const items=[["all",__t(()=>("كل المشاريع"),()=>__tr("All Projects"))],["nightmare",__t(()=>("كابوس"),()=>__tr("Nightmare"))],["hard",__t(()=>("صعب"),()=>__tr("Hard"))],["normal",__t(()=>("عادي"),()=>__tr("Normal"))],["easy",__t(()=>("سهل"),()=>__tr("Easy"))],["ref",__t(()=>("مراجع الوضع السهل"),()=>__tr("Easy Reference"))]];
   $("bFilters").innerHTML=items.map(([k,l])=>'<button type="button" data-bf="'+k+'" aria-pressed="'+(k===bFilter)+'">'+l+'</button>').join("");
   const opts=sortedOptions();
   const defIso=countryFilter||getHome()||"IND";
-  $("bCountryFilter").innerHTML='<option value="">'+(isAr?"كل الدول":"All countries")+'</option>'+opts;$("bCountryFilter").value=countryFilter;
+  $("bCountryFilter").innerHTML='<option value="">'+(__t(()=>("كل الدول"),()=>__tr("All countries")))+'</option>'+opts;$("bCountryFilter").value=countryFilter;
   $("bfCountry").innerHTML=opts;$("bfCountry").value=defIso;
   $("badgeSel").innerHTML=opts;$("badgeSel").value=defIso;
   const keepMs=$("bfMilestone").value||"building";
-  $("bfMilestone").innerHTML=Object.entries(MILESTONE_LABEL).map(([k,v])=>'<option value="'+k+'">'+(isAr?v.ar:v.en)+'</option>').join("");
+  $("bfMilestone").innerHTML=Object.entries(MILESTONE_LABEL).map(([k,v])=>'<option value="'+k+'">'+(__t(()=>(v.ar),()=>(__en(v))))+'</option>').join("");
   $("bfMilestone").value=keepMs;
 
   const checkedHurdles=new Set([...document.querySelectorAll('#bfHurdles input:checked')].map(i=>i.value));
-  $("bfHurdlesLbl").textContent=isAr?"العقبات التي تجاوزتها أو تواجهها الآن (اختياري)":"Friction hurdles you solved or face (optional)";
-  $("bfHurdles").innerHTML=Object.entries(HURDLE_LABEL).map(([k,v])=>'<label class="hurdle-opt"><input type="checkbox" value="'+k+'"'+(checkedHurdles.has(k)?' checked':'')+'><span>'+(isAr?v.ar:v.en)+'</span></label>').join("");
+  $("bfHurdlesLbl").textContent=__t(()=>("العقبات التي تجاوزتها أو تواجهها الآن (اختياري)"),()=>__tr("Friction hurdles you solved or face (optional)"));
+  $("bfHurdles").innerHTML=Object.entries(HURDLE_LABEL).map(([k,v])=>'<label class="hurdle-opt"><input type="checkbox" value="'+k+'"'+(checkedHurdles.has(k)?' checked':'')+'><span>'+(__t(()=>(v.ar),()=>(__en(v))))+'</span></label>').join("");
 
-  $("bFormTitle").textContent=isAr?"أضف مشروعك وتجربتك":"Add your project & payout recipe";
-  $("bFormSub").textContent=isAr?"نموذج واحد بسيط: اذكر مشروعك، كيف تقبض مالك وتدفع أدواتك، وأي عقبة تجاوزتها أو تحتاج رأي المجتمع فيها.":"One simple form: share your project, how you get paid and pay for tools, and any obstacle you solved or want feedback on.";
-  $("bfNameLbl").textContent=isAr?"الاسم":"Your name";$("bfName").placeholder=isAr?"اسمك":"Your name";
-  $("bfHandleLbl").textContent=isAr?"حساب X أو GitHub (اختياري)":"X / GitHub handle (optional)";
-  $("bfCountryLbl").textContent=isAr?"الدولة":"Country";
-  $("bfMsLbl").textContent=isAr?"مرحلة المشروع":"Milestone";
-  $("bfProjectLbl").textContent=isAr?"اسم المشروع":"Project name";$("bfProject").placeholder=isAr?"اسم مشروعك":"My SaaS";
-  $("bfUrlLbl").textContent=isAr?"رابط المشروع (اختياري)":"Project URL (optional)";
-  $("bfPayLbl").textContent=isAr?"كيف تقبض مالك؟ (اختياري)":"How you get paid (optional)";
-  $("bfPayoutRail").placeholder=isAr?"مثال: Paddle → Wise أو Paystack أو USDC":"e.g. Paddle → Wise, Paystack, US LLC, USDC";
-  $("bfCardLbl").textContent=isAr?"كيف تدفع أدواتك؟ (اختياري)":"How you pay for tools (optional)";
-  $("bfCardRail").placeholder=isAr?"مثال: بطاقة Wise أو Paysera أو بطاقة افتراضية":"e.g. Wise card, virtual USD card, local bank card";
-  $("bfNoteLbl").textContent=isAr?"ما الذي بنيته؟ وكيف تجاوزت قيود بلدك (أو ما العقبة الحالية)؟":"What you built, what worked in your country, or what hurdle you're tackling";
-  $("bfNote").placeholder=isAr?"مثال: أطلقت أول SaaS بلا Stripe ووصلت لأول 3 مشتركين عبر Paddle...":"e.g. Shipped my first SaaS without Stripe and landed first 3 paying users via Paddle...";
-  $("bfSubmit").textContent=isAr?"انشر في ساحة البنائين":"Publish to Builders Wall";
+  $("bFormTitle").textContent=__t(()=>("أضف مشروعك وتجربتك"),()=>__tr("Add your project & payout recipe"));
+  $("bFormSub").textContent=__t(()=>("نموذج واحد بسيط: اذكر مشروعك، كيف تقبض مالك وتدفع أدواتك، وأي عقبة تجاوزتها أو تحتاج رأي المجتمع فيها."),()=>__tr("One simple form: share your project, how you get paid and pay for tools, and any obstacle you solved or want feedback on."));
+  $("bfNameLbl").textContent=__t(()=>("الاسم"),()=>__tr("Your name"));$("bfName").placeholder=__t(()=>("اسمك"),()=>__tr("Your name"));
+  $("bfHandleLbl").textContent=__t(()=>("حساب X أو GitHub (اختياري)"),()=>__tr("X / GitHub handle (optional)"));
+  $("bfCountryLbl").textContent=__t(()=>("الدولة"),()=>__tr("Country"));
+  $("bfMsLbl").textContent=__t(()=>("مرحلة المشروع"),()=>__tr("Milestone"));
+  $("bfProjectLbl").textContent=__t(()=>("اسم المشروع"),()=>__tr("Project name"));$("bfProject").placeholder=__t(()=>("اسم مشروعك"),()=>__tr("My SaaS"));
+  $("bfUrlLbl").textContent=__t(()=>("رابط المشروع (اختياري)"),()=>__tr("Project URL (optional)"));
+  $("bfPayLbl").textContent=__t(()=>("كيف تقبض مالك؟ (اختياري)"),()=>__tr("How you get paid (optional)"));
+  $("bfPayoutRail").placeholder=__t(()=>("مثال: Paddle → Wise أو Paystack أو USDC"),()=>__tr("e.g. Paddle → Wise, Paystack, US LLC, USDC"));
+  $("bfCardLbl").textContent=__t(()=>("كيف تدفع أدواتك؟ (اختياري)"),()=>__tr("How you pay for tools (optional)"));
+  $("bfCardRail").placeholder=__t(()=>("مثال: بطاقة Wise أو Paysera أو بطاقة افتراضية"),()=>__tr("e.g. Wise card, virtual USD card, local bank card"));
+  $("bfNoteLbl").textContent=__t(()=>("ما الذي بنيته؟ وكيف تجاوزت قيود بلدك (أو ما العقبة الحالية)؟"),()=>__tr("What you built, what worked in your country, or what hurdle you're tackling"));
+  $("bfNote").placeholder=__t(()=>("مثال: أطلقت أول SaaS بلا Stripe ووصلت لأول 3 مشتركين عبر Paddle..."),()=>__tr("e.g. Shipped my first SaaS without Stripe and landed first 3 paying users via Paddle..."));
+  $("bfSubmit").textContent=__t(()=>("انشر في ساحة البنائين"),()=>__tr("Publish to Builders Wall"));
 
-  $("badgeTitle").textContent=isAr?"ضمّن شارة «Shipping from Mode» في GitHub":"Embed your live «Shipping from Mode» SVG badge";
-  $("badgeSub").textContent=isAr?"أضف الشارة الحية لملف README في GitHub أو Obsidian أو موقعك الشخصي.":"Add your live SVG difficulty badge to your GitHub README, Obsidian notes, or personal site.";
-  $("badgeCountryLbl").textContent=isAr?"الدولة:":"Country:";
-  $("copyBadgeMd").textContent=isAr?"انسخ Markdown":"Copy Markdown";
-  $("copyBadgeHtml").textContent=isAr?"انسخ HTML":"Copy HTML";
+  $("badgeTitle").textContent=__t(()=>("ضمّن شارة «Shipping from Mode» في GitHub"),()=>__tr("Embed your live «Shipping from Mode» SVG badge"));
+  $("badgeSub").textContent=__t(()=>("أضف الشارة الحية لملف README في GitHub أو Obsidian أو موقعك الشخصي."),()=>__tr("Add your live SVG difficulty badge to your GitHub README, Obsidian notes, or personal site."));
+  $("badgeCountryLbl").textContent=__t(()=>("الدولة:"),()=>__tr("Country:"));
+  $("copyBadgeMd").textContent=__t(()=>("انسخ Markdown"),()=>__tr("Copy Markdown"));
+  $("copyBadgeHtml").textContent=__t(()=>("انسخ HTML"),()=>__tr("Copy HTML"));
 
   renderPodium();renderBuilders();renderBadgeWidget();
 }
@@ -324,8 +329,8 @@ if(API_BASE)fetch(API_BASE+"/builders").then(r=>r.ok?r.json():null).then(j=>{if(
 $("bFilters").addEventListener("click",e=>{const b=e.target.closest("button[data-bf]");if(!b)return;bFilter=b.dataset.bf;for(const x of $("bFilters").children)x.setAttribute("aria-pressed",x===b);renderBuilders()});
 $("bCountryFilter").addEventListener("change",()=>{countryFilter=$("bCountryFilter").value;renderBuilders()});
 $("badgeSel").addEventListener("change",renderBadgeWidget);
-$("copyBadgeMd").addEventListener("click",()=>{navigator.clipboard?.writeText($("copyBadgeMd").dataset.val||"").then(()=>{$("copyBadgeMd").textContent=getLang()==="ar"?"نُسخ ✓":"Copied ✓";setTimeout(()=>$("copyBadgeMd").textContent=getLang()==="ar"?"انسخ Markdown":"Copy Markdown",1800)}).catch(()=>{})});
-$("copyBadgeHtml").addEventListener("click",()=>{navigator.clipboard?.writeText($("copyBadgeHtml").dataset.val||"").then(()=>{$("copyBadgeHtml").textContent=getLang()==="ar"?"نُسخ ✓":"Copied ✓";setTimeout(()=>$("copyBadgeHtml").textContent=getLang()==="ar"?"انسخ HTML":"Copy HTML",1800)}).catch(()=>{})});
+$("copyBadgeMd").addEventListener("click",()=>{navigator.clipboard?.writeText($("copyBadgeMd").dataset.val||"").then(()=>{$("copyBadgeMd").textContent=__t(()=>("نُسخ ✓"),()=>__tr("Copied ✓"));setTimeout(()=>$("copyBadgeMd").textContent=__t(()=>("انسخ Markdown"),()=>__tr("Copy Markdown")),1800)}).catch(()=>{})});
+$("copyBadgeHtml").addEventListener("click",()=>{navigator.clipboard?.writeText($("copyBadgeHtml").dataset.val||"").then(()=>{$("copyBadgeHtml").textContent=__t(()=>("نُسخ ✓"),()=>__tr("Copied ✓"));setTimeout(()=>$("copyBadgeHtml").textContent=__t(()=>("انسخ HTML"),()=>__tr("Copy HTML")),1800)}).catch(()=>{})});
 document.addEventListener("click",e=>{const tk=e.target.closest("#appTicker button[data-iso]");if(tk){countryFilter=tk.dataset.iso;$("bCountryFilter").value=countryFilter;renderBuilders()}});
 
 $("bGrid").addEventListener("click",async e=>{
@@ -338,7 +343,7 @@ $("bGrid").addEventListener("click",async e=>{
   const delRep=e.target.closest("button[data-del-rep]");
   if(delRep&&adminToken){
     const rid=delRep.dataset.delRep,pid=delRep.dataset.parent;
-    if(!confirm(getLang()==="ar"?"حذف هذا الرد؟":"Delete this reply?"))return;
+    if(!confirm(__t(()=>("حذف هذا الرد؟"),()=>__tr("Delete this reply?"))))return;
     if(API_BASE){try{const r=await fetch(API_BASE+"/replies/"+encodeURIComponent(rid),{method:"DELETE",headers:{"Authorization":"Bearer "+adminToken}});if(!r.ok){alert("Unauthorized ("+r.status+")");return}}catch{return}}
     const parent=communityBuilders.find(x=>x.id===pid);
     if(parent&&Array.isArray(parent.replies))parent.replies=parent.replies.filter(r=>r.id!==rid);
@@ -361,7 +366,7 @@ $("bGrid").addEventListener("click",async e=>{
   const del=e.target.closest("button[data-del]");
   if(del&&adminToken){
     const id=del.dataset.del;
-    if(!confirm(getLang()==="ar"?"حذف هذا البروفايل نهائياً؟":"Delete this profile permanently?"))return;
+    if(!confirm(__t(()=>("حذف هذا البروفايل نهائياً؟"),()=>__tr("Delete this profile permanently?"))))return;
     if(API_BASE){try{const r=await fetch(API_BASE+"/builders/"+encodeURIComponent(id),{method:"DELETE",headers:{"Authorization":"Bearer "+adminToken}});if(!r.ok){alert("Unauthorized ("+r.status+")");return}}catch{return}}
     communityBuilders=communityBuilders.filter(x=>x.id!==id);
     try{localStorage.setItem("devlottery-builders",JSON.stringify(communityBuilders.slice(0,50)))}catch{}
@@ -415,7 +420,7 @@ $("bForm").addEventListener("submit",async e=>{
     hurdles
   };
   if(!payload.name||!payload.iso||!payload.note)return;
-  $("bMsg").textContent=getLang()==="ar"?"جارٍ النشر…":"Publishing…";
+  $("bMsg").textContent=__t(()=>("جارٍ النشر…"),()=>__tr("Publishing…"));
   let saved=null;
   if(API_BASE){try{const r=await fetch(API_BASE+"/builders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(r.ok){const j=await r.json();saved=j.builder}}catch{}}
   if(!saved)saved={...payload,id:Date.now().toString(36),votes:0,replies:[],replyCount:0,createdAt:new Date().toISOString().slice(0,10)};
@@ -423,7 +428,7 @@ $("bForm").addEventListener("submit",async e=>{
   try{localStorage.setItem("devlottery-builders",JSON.stringify(communityBuilders.slice(0,50)))}catch{}
   $("bForm").reset();$("bfCountry").value=payload.iso;
   bFilter="all";countryFilter="";$("bCountryFilter").value="";renderAll();
-  $("bMsg").textContent=getLang()==="ar"?"تم النشر بنجاح ✓":"Published ✓";
+  $("bMsg").textContent=__t(()=>("تم النشر بنجاح ✓"),()=>__tr("Published ✓"));
   setTimeout(()=>{$("bMsg").textContent=""},3500);
 });
 

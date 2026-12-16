@@ -10,6 +10,10 @@
 <link rel="canonical" href="https://devlottery.workproof.one/">
 <link rel="alternate" hreflang="en" href="https://devlottery.workproof.one/?lang=en">
 <link rel="alternate" hreflang="ar" href="https://devlottery.workproof.one/?lang=ar">
+<link rel="alternate" hreflang="fr" href="https://devlottery.workproof.one/?lang=fr">
+<link rel="alternate" hreflang="es" href="https://devlottery.workproof.one/?lang=es">
+<link rel="alternate" hreflang="ru" href="https://devlottery.workproof.one/?lang=ru">
+<link rel="alternate" hreflang="fa" href="https://devlottery.workproof.one/?lang=fa">
 <link rel="alternate" hreflang="x-default" href="https://devlottery.workproof.one/">
 <link rel="manifest" href="/site.webmanifest">
 <meta property="og:site_name" content="DEV Lottery">
@@ -33,7 +37,7 @@
 <link rel="apple-touch-icon" href="assets/icon.svg">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-  {"@type":"WebSite","name":"DEV Lottery","url":"https://devlottery.workproof.one/","inLanguage":["en","ar"],"description":"Interactive Starting Line Index measuring payment access, dev-tool purchasing power, and passport mobility across 35 countries."},
+  {"@type":"WebSite","name":"DEV Lottery","url":"https://devlottery.workproof.one/","inLanguage":["en","ar","fr","es","ru","fa"],"description":"Interactive Starting Line Index measuring payment access, dev-tool purchasing power, and passport mobility across 35 countries."},
   {"@type":"WebApplication","name":"DEV Lottery","url":"https://devlottery.workproof.one/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://devlottery.workproof.one/assets/og-image.png"},
   {"@type":"Dataset","name":"DEV Lottery Starting Line Index (35 Countries)","description":"Country-level comparison of global payment rails (Earn 40%), work hours for a $20/mo dev tool at market FX (Buy 40%), and passport visa-free access (Move 20%), weighted by UN WPP 2024 births.","url":"https://devlottery.workproof.one/#index","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://devlottery.workproof.one/api/countries"}},
   {"@type":"FAQPage","mainEntity":[
@@ -47,6 +51,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
+<script src="assets/lang.js"></script>
 </head>
 <body>
 <div id="appNav"></div>
@@ -229,11 +234,9 @@ function shareText(c,ref,escN){
   const isAr=getLang()==="ar",h=by[getHome()],PAGE=location.origin+location.pathname;
   if(escN){
     const u=PAGE+"#challenge-"+(getHome()||"ANY")+"-"+escN;
-    return isAr?"احتجتُ "+birthsTxt(escN)+" في #DEVLottery حتى أحصل على خط بداية «سهل» ("+c.flag+" "+c.ar+"، "+c.score+"/100). كم ولادة ستحتاج أنت؟ "+u
-      :"It took me "+birthsTxt(escN)+" on #DEVLottery to spawn on «Easy» ("+c.flag+" "+c.en+", "+c.score+"/100). How many tries for you? "+u;
+    return __t(()=>("احتجتُ "+birthsTxt(escN)+" في #DEVLottery حتى أحصل على خط بداية «سهل» ("+c.flag+" "+c.ar+"، "+c.score+"/100). كم ولادة ستحتاج أنت؟ "+u),()=>__tr("It took me {0} on #DEVLottery to spawn on «Easy» ({1} {2}, {3}/100). How many tries for you? {4}",[birthsTxt(escN),c.flag,__en(c),c.score,u]));
   }
-  return isAr?"خط البداية للمطور في "+c.flag+" "+c.ar+": "+c.score+"/100 («"+c.tierAr+"»). اشتراك أداة بـ20$ يكلّف "+fh(c.hours)+" مقابل "+fh(ref.hours)+" في "+ref.ar+". #DEVLottery "+PAGE+"?a="+c.iso+"&b="+ref.iso
-    :"Developer starting line in "+c.flag+" "+c.en+": "+c.score+"/100 ("+c.tierEn+" Mode). A $20/mo tool takes "+fh(c.hours)+" of work vs "+fh(ref.hours)+" in "+ref.en+". #DEVLottery "+PAGE+"?a="+c.iso+"&b="+ref.iso;
+  return __t(()=>("خط البداية للمطور في "+c.flag+" "+c.ar+": "+c.score+"/100 («"+c.tierAr+"»). اشتراك أداة بـ20$ يكلّف "+fh(c.hours)+" مقابل "+fh(ref.hours)+" في "+ref.ar+". #DEVLottery "+PAGE+"?a="+c.iso+"&b="+ref.iso),()=>__tr("Developer starting line in {0} {1}: {2}/100 ({3} Mode). A $20/mo tool takes {4} of work vs {5} in {6}. #DEVLottery {7}?a={8}&b={9}",[c.flag,__en(c),c.score,__tr(c.tierEn),fh(c.hours),fh(ref.hours),__en(ref),PAGE,c.iso,ref.iso]));
 }
 
 function selectCountry(iso,animate){
@@ -241,15 +244,15 @@ function selectCountry(iso,animate){
   cur=c;
   const isAr=getLang()==="ar",ref=refFor(c);
   $("ticketCard").className="ticket tier-"+c.tierKey;
-  $("tBornLabel").textContent=rolls?(isAr?"وُلدتَ في":"You spawned in"):(isAr?"ماذا لو وُلدتَ في…؟":"What if you were born in…?");
+  $("tBornLabel").textContent=rolls?(__t(()=>("وُلدتَ في"),()=>__tr("You spawned in"))):(__t(()=>("ماذا لو وُلدتَ في…؟"),()=>__tr("What if you were born in…?")));
   $("tName").textContent=c.flag+" "+cname(c);
-  $("tOdds").textContent=isAr?"نصيبها من مواليد العالم: "+pct(c.share)+" (في العينة: "+pct(c.sampleShare)+")":"World birth share: "+pct(c.share)+" (in sample: "+pct(c.sampleShare)+")";
+  $("tOdds").textContent=__t(()=>("نصيبها من مواليد العالم: "+pct(c.share)+" (في العينة: "+pct(c.sampleShare)+")"),()=>__tr("World birth share: {0} (in sample: {1})",[pct(c.share),pct(c.sampleShare)]));
   $("tEarn").innerHTML=c.earn+'<small class="denom">/100</small>';
   $("tEarnNote").textContent=cnote(c);
-  const buyCtx=c.hours<1?(isAr?"أقل من ساعة عمل":"under 1 work hour"):(c.hours>=8?(isAr?"≈ "+(c.hours/8).toFixed(1)+" يوم عمل":"≈ "+(c.hours/8).toFixed(1)+" work days"):(isAr?"≈ "+Math.round(c.hours/8*100)+"% من يوم عمل":"≈ "+Math.round(c.hours/8*100)+"% of a work day"));
-  $("rowBuyDesc").textContent=(isAr?"أداة بـ 20$/شهر · ":"$20/mo tool · ")+buyCtx;
+  const buyCtx=c.hours<1?(__t(()=>("أقل من ساعة عمل"),()=>__tr("under 1 work hour"))):(c.hours>=8?(__t(()=>("≈ "+(c.hours/8).toFixed(1)+" يوم عمل"),()=>__tr("≈ {0} work days",[(c.hours/8).toFixed(1)]))):(__t(()=>("≈ "+Math.round(c.hours/8*100)+"% من يوم عمل"),()=>__tr("≈ {0}% of a work day",[Math.round(c.hours/8*100)]))));
+  $("rowBuyDesc").textContent=(__t(()=>("أداة بـ 20$/شهر · "),()=>__tr("$20/mo tool · ")))+buyCtx;
   $("tHours").textContent=fh(c.hours);
-  $("rowMoveDesc").textContent=isAr?"وجهة بلا فيزا من أصل 192":"Visa-free out of 192 destinations";
+  $("rowMoveDesc").textContent=__t(()=>("وجهة بلا فيزا من أصل 192"),()=>__tr("Visa-free out of 192 destinations"));
   $("tVisa").innerHTML=c.visa+'<small class="denom">/192</small>';
   const barCls=v=>v>=75?"ok":v>=50?"mid":v>=25?"hard":"bad";
   $("bEarn").style.width=Math.max(4,c.earn)+"%";$("bEarn").className=barCls(c.earn);
@@ -258,7 +261,7 @@ function selectCountry(iso,animate){
   $("bMove").style.width=Math.max(4,movePct)+"%";$("bMove").className=barCls(movePct);
   $("tTier").textContent=ctier(c);$("tTierBox").className="t-tier-box t-"+c.tierKey;
   $("tScore").textContent=c.score;$("tStamp").hidden=!c.blocked;
-  $("sLabel").textContent=by[getHome()]===ref?(isAr?"بلدك الحقيقي":"Your passport"):(isAr?"بالمهارات نفسها في":"Same skills in");
+  $("sLabel").textContent=by[getHome()]===ref?(__t(()=>("بلدك الحقيقي"),()=>__tr("Your passport"))):(__t(()=>("بالمهارات نفسها في"),()=>__tr("Same skills in")));
   $("sName").textContent=ref.flag+" "+cname(ref);$("sScore").textContent=ref.score;
   $("toEscape").href=pageUrl("/escape",{a:c.iso,b:ref.iso,lang:getLang()});
   $("share").href="https://x.com/intent/post?text="+encodeURIComponent(shareText(c,ref,lastEscapeN));
@@ -273,17 +276,13 @@ function selectCountry(iso,animate){
 
 function renderEscape(){
   const isAr=getLang()==="ar";
-  $("escape").textContent=lastEscapeN?(isAr
-    ?"احتجتَ "+birthsTxt(lastEscapeN)+" حتى تحصل على «سهل»."+(chN?(lastEscapeN<chN?" فزتَ على صديقك ("+chN+").":lastEscapeN>chN?" صديقك كان أسرع ("+chN+").":" تعادلتما."):"")
-    :"Took "+birthsTxt(lastEscapeN)+" to spawn on «Easy»."+(chN?(lastEscapeN<chN?" You beat your friend ("+chN+")!":lastEscapeN>chN?" Your friend was luckier ("+chN+").":" Tied!"):"")):"";
+  $("escape").textContent=lastEscapeN?(__t(()=>("احتجتَ "+birthsTxt(lastEscapeN)+" حتى تحصل على «سهل»."+(chN?(lastEscapeN<chN?" فزتَ على صديقك ("+chN+").":lastEscapeN>chN?" صديقك كان أسرع ("+chN+").":" تعادلتما."):"")),()=>__tr("Took {0} to spawn on «Easy».{1}",[birthsTxt(lastEscapeN),(chN?(lastEscapeN<chN?__tr(" You beat your friend ({0})!",[chN]):(lastEscapeN>chN?__tr(" Your friend was luckier ({0}).",[chN]):__tr(" Tied!"))):(""))]))):"";
 }
 function renderRollSummary(){
   if(!rolls){$("rollSummary").textContent="";if(gCount===null)$("statsBar").hidden=true;return}
   $("statsBar").hidden=false;
   const isAr=getLang()==="ar",rate=Math.round(easy/rolls*100);
-  $("rollSummary").innerHTML=isAr
-    ?(easy===0?'سحبتَ <b class="num">'+rolls+'</b> مرة حتى الآن، ولم تحصل على «سهل» بعد.':'من أصل <b class="num">'+rolls+'</b> سحبة، حصلتَ على «سهل» <b class="num">'+easy+'</b> مرة (<span class="num">'+rate+'%</span>).')
-    :(easy===0?'<b class="num">'+rolls+'</b> spins so far, and <b class="num">0</b> landed on «Easy».':'Out of <b class="num">'+rolls+'</b> spins, <b class="num">'+easy+'</b> landed on «Easy» (<span class="num">'+rate+'%</span>).');
+  $("rollSummary").innerHTML=__t(()=>(easy===0?'سحبتَ <b class="num">'+rolls+'</b> مرة حتى الآن، ولم تحصل على «سهل» بعد.':'من أصل <b class="num">'+rolls+'</b> سحبة، حصلتَ على «سهل» <b class="num">'+easy+'</b> مرة (<span class="num">'+rate+'%</span>).'),()=>(easy===0?__tr("<b class=\"num\">{0}</b> spins so far, and <b class=\"num\">0</b> landed on «Easy».",[rolls]):__tr("Out of <b class=\"num\">{0}</b> spins, <b class=\"num\">{1}</b> landed on «Easy» (<span class=\"num\">{2}%</span>).",[rolls,easy,rate])));
 }
 
 function spinAnim(targetIso,ms,turns,done){
@@ -295,7 +294,7 @@ function spinAnim(targetIso,ms,turns,done){
   for(const id of ["tTier","tScore","tEarn","tHours","tVisa"])$(id).textContent="…";
   for(const id of ["bEarn","bBuy","bMove"]){$(id).style.width="0%";$(id).className=""}
   $("tTierBox").className="t-tier-box";
-  $("tOdds").textContent=getLang()==="ar"?"الكرة تدور…":"Spinning the globe…";
+  $("tOdds").textContent=__t(()=>("الكرة تدور…"),()=>__tr("Spinning the globe…"));
   let stopped=false,prog=0,timer=0;
   const tick=()=>{
     if(stopped)return;
@@ -346,126 +345,119 @@ async function ticketBlob(){
   const isAr=getLang()==="ar",x=36,y=36,w=W-72,h=H-72,RX=x+w-44,LX=x+44;
   g.fillStyle=P;g.fillRect(0,0,W,H);g.fillStyle=K;g.fillRect(x,y,w,h);g.lineWidth=4;g.strokeStyle=I;g.strokeRect(x,y,w,h);
   for(const nx of [x,x+w]){g.beginPath();g.arc(nx,y+h/2,24,0,Math.PI*2);g.fillStyle=P;g.fill();g.stroke()}
-  const tx=(t,px,py,font,col,align,dir)=>{g.font=font;g.fillStyle=col;g.direction=dir||(isAr?"rtl":"ltr");g.textAlign=align||(isAr?"right":"left");g.fillText(t,px,py)};
-  const mainX=isAr?RX:LX,oppX=isAr?LX:RX,mainAlign=isAr?"right":"left",oppAlign=isAr?"left":"right";
-  tx(isAr?"وُلدتَ في":"You spawned in",mainX,y+64,'600 24px "IBM Plex Sans Arabic", sans-serif',M,mainAlign);
-  tx(cur.flag+" "+cname(cur),mainX,y+154,isAr?'800 72px "Cairo", "IBM Plex Sans Arabic", sans-serif':'700 72px "Space Grotesk", sans-serif',I,mainAlign);
+  const tx=(t,px,py,font,col,align,dir)=>{g.font=font;g.fillStyle=col;g.direction=dir||((__isRtl()?"rtl":"ltr"));g.textAlign=align||((__isRtl()?"right":"left"));g.fillText(t,px,py)};
+  const mainX=(__isRtl()?(RX):(LX)),oppX=(__isRtl()?(LX):(RX)),mainAlign=(__isRtl()?"right":"left"),oppAlign=(__isRtl()?"left":"right");
+  tx(__t(()=>("وُلدتَ في"),()=>__tr("You spawned in")),mainX,y+64,'600 24px "IBM Plex Sans Arabic", sans-serif',M,mainAlign);
+  tx(cur.flag+" "+cname(cur),mainX,y+154,(__isRtl()?'800 72px "Cairo", "IBM Plex Sans Arabic", sans-serif':"700 72px \"Space Grotesk\", sans-serif"),I,mainAlign);
   const look={easy:[G,I],normal:[K,I],hard:["#D95D14","#FFFFFF"],nightmare:[R,"#FFFFFF"]}[cur.tierKey];
-  const bf=isAr?'800 32px "Cairo", "IBM Plex Sans Arabic", sans-serif':'700 30px "Space Grotesk", sans-serif';
-  g.font=bf;const tw=g.measureText(ctier(cur)).width+44,bx=isAr?RX-tw:LX;
+  const bf=(__isRtl()?'800 32px "Cairo", "IBM Plex Sans Arabic", sans-serif':"700 30px \"Space Grotesk\", sans-serif");
+  g.font=bf;const tw=g.measureText(ctier(cur)).width+44,bx=(__isRtl()?(RX-tw):(LX));
   g.fillStyle=look[0];g.fillRect(bx,y+184,tw,62);g.strokeRect(bx,y+184,tw,62);
   tx(ctier(cur),bx+tw/2,y+226,bf,look[1],"center");
-  tx(cur.score+"/100",isAr?bx-22:bx+tw+22,y+230,'700 48px "IBM Plex Mono", monospace',I,mainAlign,"ltr");
-  const rows=[[isAr?"الكسب":"EARN",cnote(cur),cur.earn+"/100"],[isAr?"الشراء":"BUY",isAr?"ساعات عمل لاشتراك 20$":"Work hours for $20/mo tool",fh(cur.hours)],[isAr?"التنقل":"MOVE",isAr?"وجهات بلا فيزا من 192":"Visa-free out of 192",cur.visa+"/192"]];
+  tx(cur.score+"/100",(__isRtl()?(bx-22):(bx+tw+22)),y+230,'700 48px "IBM Plex Mono", monospace',I,mainAlign,"ltr");
+  const rows=[[__t(()=>("الكسب"),()=>__tr("EARN")),cnote(cur),cur.earn+"/100"],[__t(()=>("الشراء"),()=>__tr("BUY")),__t(()=>("ساعات عمل لاشتراك 20$"),()=>__tr("Work hours for $20/mo tool")),fh(cur.hours)],[__t(()=>("التنقل"),()=>__tr("MOVE")),__t(()=>("وجهات بلا فيزا من 192"),()=>__tr("Visa-free out of 192")),cur.visa+"/192"]];
   rows.forEach((r,k)=>{const ry=y+318+k*68;g.save();g.setLineDash([6,6]);g.lineWidth=2;g.beginPath();g.moveTo(LX,ry-44);g.lineTo(RX,ry-44);g.stroke();g.restore();
-    tx(r[0],mainX,ry,'700 26px "IBM Plex Sans Arabic", sans-serif',I,mainAlign);tx(r[1],isAr?RX-120:LX+120,ry,'500 22px "IBM Plex Sans Arabic", sans-serif',M,mainAlign);
-    tx(r[2],oppX,ry,'700 30px "IBM Plex Mono","IBM Plex Sans Arabic",monospace',I,oppAlign,isAr?"rtl":"ltr")});
+    tx(r[0],mainX,ry,'700 26px "IBM Plex Sans Arabic", sans-serif',I,mainAlign);tx(r[1],(__isRtl()?(RX-120):(LX+120)),ry,'500 22px "IBM Plex Sans Arabic", sans-serif',M,mainAlign);
+    tx(r[2],oppX,ry,'700 30px "IBM Plex Mono","IBM Plex Sans Arabic",monospace',I,oppAlign,(__isRtl()?"rtl":"ltr"))});
   g.save();g.setLineDash([12,10]);g.lineWidth=3;g.beginPath();g.moveTo(x,y+h-96);g.lineTo(x+w,y+h-96);g.stroke();g.restore();
   const ref=refFor(cur);
-  tx((isAr?"بالمهارات نفسها في ":"Same skills in ")+ref.flag+" "+cname(ref)+": "+ref.score+"/100 · "+fh(ref.hours),mainX,y+h-38,'700 24px "IBM Plex Sans Arabic", sans-serif',I,mainAlign);
-  const lg=await loadLogo();if(lg)g.drawImage(lg,isAr?LX:RX-190,y+h-78,190,58);
+  tx((__t(()=>("بالمهارات نفسها في "),()=>__tr("Same skills in ")))+ref.flag+" "+cname(ref)+": "+ref.score+"/100 · "+fh(ref.hours),mainX,y+h-38,'700 24px "IBM Plex Sans Arabic", sans-serif',I,mainAlign);
+  const lg=await loadLogo();if(lg)g.drawImage(lg,(__isRtl()?(LX):(RX-190)),y+h-78,190,58);
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
 $("imgBtn").addEventListener("click",async()=>dlBlob(await ticketBlob(),"devlottery-"+cur.iso.toLowerCase()+".png"));
-$("copyImg").addEventListener("click",async()=>{try{const b=await ticketBlob();await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);$("copyImg").textContent=getLang()==="ar"?"نُسخت ✓":"Copied ✓";setTimeout(()=>$("copyImg").textContent=getLang()==="ar"?"انسخ الصورة":"Copy PNG",1800)}catch{$("copyImg").hidden=true}});
+$("copyImg").addEventListener("click",async()=>{try{const b=await ticketBlob();await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);$("copyImg").textContent=__t(()=>("نُسخت ✓"),()=>__tr("Copied ✓"));setTimeout(()=>$("copyImg").textContent=__t(()=>("انسخ الصورة"),()=>__tr("Copy PNG")),1800)}catch{$("copyImg").hidden=true}});
 
 /* Comparator + Table/Grid */
 function compare(){
   const a=by[$("pA").value],b=by[$("pB").value],isAr=getLang()==="ar";
   const hi=a.hours>=b.hours?a:b,lo=hi===a?b:a,r=hi.hours/lo.hours;
-  $("cHead").textContent=a===b?(isAr?"اختر دولتين مختلفتين للمقارنة.":"Pick two different countries to compare.")
-    :(isAr?"اشتراك 20$ يكلّف في "+hi.ar+" "+(r>=1.95?Math.round(r)+" أضعاف":r.toFixed(1)+" ضعف")+" ساعات العمل مقارنة بـ"+lo.ar+"."
-      :"A $20/mo tool takes "+(r>=1.95?Math.round(r)+"x":r.toFixed(1)+"x")+" more work hours in "+hi.en+" than in "+lo.en+".");
+  $("cHead").textContent=a===b?(__t(()=>("اختر دولتين مختلفتين للمقارنة."),()=>__tr("Pick two different countries to compare.")))
+    :(__t(()=>("اشتراك 20$ يكلّف في "+hi.ar+" "+(r>=1.95?Math.round(r)+" أضعاف":r.toFixed(1)+" ضعف")+" ساعات العمل مقارنة بـ"+lo.ar+"."),()=>__tr("A $20/mo tool takes {0} more work hours in {1} than in {2}.",[(r>=1.95?__tr("{0}x",[Math.round(r)]):__tr("{0}x",[r.toFixed(1)])),__en(hi),__en(lo)])));
   $("cmpEscapeLink").href=pageUrl("/escape",{a:a.iso,b:b.iso,lang:getLang()});
   const row=(l,av,bv,at,bt,low)=>{const m=Math.max(av,bv)||1;const ac=av===bv?"":(low?(av>bv?"bad":"win"):(av>bv?"win":""));const bc=av===bv?"":(low?(bv>av?"bad":"win"):(bv>av?"win":""));
     return '<div class="bar-row"><b>'+l+'</b><div><small>'+a.flag+' '+cname(a)+' · <span class="num">'+at+'</span></small><div class="bar"><i class="'+ac+'" style="width:'+Math.max(2,100*av/m)+'%"></i></div></div><div><small>'+b.flag+' '+cname(b)+' · <span class="num">'+bt+'</span></small><div class="bar"><i class="'+bc+'" style="width:'+Math.max(2,100*bv/m)+'%"></i></div></div></div>'};
-  $("cBars").innerHTML=row(isAr?"الكسب":"Earn",a.earn,b.earn,a.earn,b.earn,false)
-    +row(isAr?"ساعات 20$ (الأقل أفضل)":"$20/mo hours (lower better)",a.hours,b.hours,fh(a.hours),fh(b.hours),true)
-    +row(isAr?"التنقل":"Move",a.visa,b.visa,a.visa,b.visa,false)
-    +row(isAr?"الدرجة":"Score",a.score,b.score,a.score+"/100",b.score+"/100",false);
+  $("cBars").innerHTML=row(__t(()=>("الكسب"),()=>__tr("Earn")),a.earn,b.earn,a.earn,b.earn,false)
+    +row(__t(()=>("ساعات 20$ (الأقل أفضل)"),()=>__tr("$20/mo hours (lower better)")),a.hours,b.hours,fh(a.hours),fh(b.hours),true)
+    +row(__t(()=>("التنقل"),()=>__tr("Move")),a.visa,b.visa,a.visa,b.visa,false)
+    +row(__t(()=>("الدرجة"),()=>__tr("Score")),a.score,b.score,a.score+"/100",b.score+"/100",false);
 }
 function renderIndex(){
   const isAr=getLang()==="ar",key=sk==="tier"?"tierRank":sk;
   const rows=C.filter(c=>fTier==="all"||c.tierKey===fTier).sort((a,b)=>key==="name"?cname(a).localeCompare(cname(b),getLang())*dir:(a[key]-b[key])*dir);
   for(const b of document.querySelectorAll("thead button")){if(b.dataset.k===sk)b.setAttribute("aria-sort",dir>0?"ascending":"descending");else b.removeAttribute("aria-sort")}
-  $("tbody").innerHTML=rows.map(c=>'<tr data-iso="'+c.iso+'"><th scope="row">'+c.flag+' '+cname(c)+(c.blocked?' <span style="color:var(--red);font-weight:700">· '+(isAr?'محظور':'BLOCKED')+'</span>':'')+'</th><td><span class="num">'+c.earn+'</span> <span class="note">· '+cnote(c)+'</span></td><td class="n num">'+fh(c.hours)+'</td><td class="n num">'+c.visa+'</td><td class="n num">'+pct(c.share)+'</td><td><span class="tier t-'+c.tierKey+'">'+ctier(c)+'</span></td><td class="n num" style="font-weight:700">'+c.score+'</td></tr>').join("");
-  $("grid").innerHTML=rows.map(c=>'<article class="tile t-'+c.tierKey+'"><small>'+ctier(c)+' · '+pct(c.share)+(isAr?' مواليد':' births')+'</small><h3>'+c.flag+' '+cname(c)+'</h3>'+(c.blocked?'<span class="stamp">'+(isAr?'محظور':'BLOCKED')+'</span>':'')+'<div class="tile-stats"><div><small>'+(isAr?'الكسب':'Earn')+'</small><b class="num">'+c.earn+'</b></div><div><small>'+(isAr?'20$/شهر':'$20/mo')+'</small><b class="num">'+fh(c.hours)+'</b></div><div><small>'+(isAr?'التنقل':'Move')+'</small><b class="num">'+c.visa+'</b></div></div><div class="tile-score"><small>'+(isAr?'الدرجة':'Score')+'</small><span class="num big">'+c.score+'<small>/100</small></span></div><p>'+cnote(c)+'</p><button type="button" data-cmp="'+c.iso+'">'+(isAr?'+ عرض على الخريطة':'+ View on Map')+'</button></article>').join("");
+  $("tbody").innerHTML=rows.map(c=>'<tr data-iso="'+c.iso+'"><th scope="row">'+c.flag+' '+cname(c)+(c.blocked?' <span style="color:var(--red);font-weight:700">· '+(__t(()=>('محظور'),()=>__tr("BLOCKED")))+'</span>':'')+'</th><td><span class="num">'+c.earn+'</span> <span class="note">· '+cnote(c)+'</span></td><td class="n num">'+fh(c.hours)+'</td><td class="n num">'+c.visa+'</td><td class="n num">'+pct(c.share)+'</td><td><span class="tier t-'+c.tierKey+'">'+ctier(c)+'</span></td><td class="n num" style="font-weight:700">'+c.score+'</td></tr>').join("");
+  $("grid").innerHTML=rows.map(c=>'<article class="tile t-'+c.tierKey+'"><small>'+ctier(c)+' · '+pct(c.share)+(__t(()=>(' مواليد'),()=>__tr(" births")))+'</small><h3>'+c.flag+' '+cname(c)+'</h3>'+(c.blocked?'<span class="stamp">'+(__t(()=>('محظور'),()=>__tr("BLOCKED")))+'</span>':'')+'<div class="tile-stats"><div><small>'+(__t(()=>('الكسب'),()=>__tr("Earn")))+'</small><b class="num">'+c.earn+'</b></div><div><small>'+(__t(()=>('20$/شهر'),()=>__tr("$20/mo")))+'</small><b class="num">'+fh(c.hours)+'</b></div><div><small>'+(__t(()=>('التنقل'),()=>__tr("Move")))+'</small><b class="num">'+c.visa+'</b></div></div><div class="tile-score"><small>'+(__t(()=>('الدرجة'),()=>__tr("Score")))+'</small><span class="num big">'+c.score+'<small>/100</small></span></div><p>'+cnote(c)+'</p><button type="button" data-cmp="'+c.iso+'">'+(__t(()=>('+ عرض على الخريطة'),()=>__tr("+ View on Map")))+'</button></article>').join("");
 }
 
 function renderAll(){
   const isAr=getLang()==="ar";
   /* Share of births (in the indexed countries) outside Easy Mode (computed, not hard-coded) */
   const notEasy=Math.round(100-C.filter(c=>c.tierKey==="easy").reduce((t,c)=>t+c.births,0)/totalBirths*100);
-  document.title=isAr?"DEV Lottery · يانصيب الولادة للمطوّرين وبناة المنتجات":"DEV Lottery · Birth Lottery for Developers & Indie Hackers";
-  $("kicker").textContent=isAr?"يانصيب الولادة للمطوّرين وبناة المنتجات · "+notEasy+"% خارج الوضع السهل":"BIRTH LOTTERY FOR DEVELOPERS & INDIE HACKERS · "+notEasy+"% OUTSIDE EASY MODE";
-  $("heroH1").textContent=isAr?"ماذا لو وُلدتَ في…؟":"What if you were born in…?";
-  $("heroQ").textContent=isAr?"نفس الكود، لكن خط البداية مختلف. اكتشف كيف يحدّد مكان الولادة الوصول لـ Stripe وتكلفة أدوات البرمجة والتأشيرات لبناة المنتجات.":"Same code, different starting line. See how birthplace shapes Stripe access, AI & hosting costs, and visas for indie builders.";
-  $("heroP").textContent=isAr?"أدِر الكرة الأرضية وفق أرقام المواليد الحقيقية، أو اختر أي دولة أدناه.":"Spin the 3D globe using real UN birth odds, or pick any country below.";
-  $("homeLbl").textContent=isAr?"بلدك الحقيقي:":"Your real passport:";
+  document.title=__t(()=>("DEV Lottery · يانصيب الولادة للمطوّرين وبناة المنتجات"),()=>__tr("DEV Lottery · Birth Lottery for Developers & Indie Hackers"));
+  $("kicker").textContent=__t(()=>("يانصيب الولادة للمطوّرين وبناة المنتجات · "+notEasy+"% خارج الوضع السهل"),()=>__tr("BIRTH LOTTERY FOR DEVELOPERS & INDIE HACKERS · {0}% OUTSIDE EASY MODE",[notEasy]));
+  $("heroH1").textContent=__t(()=>("ماذا لو وُلدتَ في…؟"),()=>__tr("What if you were born in…?"));
+  $("heroQ").textContent=__t(()=>("نفس الكود، لكن خط البداية مختلف. اكتشف كيف يحدّد مكان الولادة الوصول لـ Stripe وتكلفة أدوات البرمجة والتأشيرات لبناة المنتجات."),()=>__tr("Same code, different starting line. See how birthplace shapes Stripe access, AI & hosting costs, and visas for indie builders."));
+  $("heroP").textContent=__t(()=>("أدِر الكرة الأرضية وفق أرقام المواليد الحقيقية، أو اختر أي دولة أدناه."),()=>__tr("Spin the 3D globe using real UN birth odds, or pick any country below."));
+  $("homeLbl").textContent=__t(()=>("بلدك الحقيقي:"),()=>__tr("Your real passport:"));
   const opts=sortedOptions();
-  $("homeSel").innerHTML='<option value="">'+(isAr?"اختر بلدك":"Select country")+'</option>'+opts;
+  $("homeSel").innerHTML='<option value="">'+(__t(()=>("اختر بلدك"),()=>__tr("Select country")))+'</option>'+opts;
   $("homeSel").value=getHome();
   const keepPA=$("pA").value||(by[qA]?qA:(getHome()||cur.iso)),keepPB=$("pB").value||(by[qB]?qB:refFor(by[keepPA]||cur).iso);
   $("pA").innerHTML=opts;$("pB").innerHTML=opts;$("pA").value=keepPA;$("pB").value=keepPB;
-  $("mapLegend").innerHTML=TIERS.map(t=>'<span><i class="dot" style="background:'+t.color+'"></i>'+(isAr?t.ar:t.en)+'</span>').join("");
-  $("spin").textContent=isAr?"أعد ولادتي عشوائياً ":"Respawn Randomly ";
-  $("untilEasy").textContent=isAr?"اسحب حتى «سهل»":"Spin until «Easy»";
-  $("mapHint").textContent=isAr?"اسحب الكرة الأرضية لتدويرها أو انقر على أي دولة":"Drag the 3D globe to rotate or click any pin";
-  $("ticketBrand").textContent=isAr?"جواز البداية":"SPAWN PASSPORT";
-  $("ticketNoLbl").textContent=isAr?"تذكرة #":"Ticket #";
-  $("rowEarn").textContent=isAr?"الكسب":"EARN";$("rowBuy").textContent=isAr?"الشراء":"BUY";$("rowMove").textContent=isAr?"التنقل":"MOVE";
-  $("rowBuyDesc").textContent=isAr?"ساعات عمل لدفع اشتراك 20$ شهرياً":"Work hours for a $20/mo tool";
-  $("rowMoveDesc").textContent=isAr?"وجهات بلا تأشيرة":"Visa-free destinations";
-  $("tierLbl").textContent=isAr?"المستوى":"Difficulty";$("scoreLbl").textContent=isAr?"نقطة البداية":"Starting Line";
-  $("tStampText").textContent=isAr?"محظور":"BLOCKED";
-  $("toEscape").textContent=isAr?"رادار الدفع ←":"Payout Radar →";
-  $("imgBtn").textContent=isAr?"صورة PNG":"PNG Ticket";$("copyImg").textContent=isAr?"انسخ الصورة":"Copy PNG";
-  $("share").textContent=isAr?"شارك على X":"Post on X";
-  $("statGlobalLbl").textContent=isAr?"تذاكر سُحبت حول العالم":"Tickets spun worldwide";
-  $("coverage").innerHTML=isAr?'يشمل المؤشر <span class="num">'+C.length+'</span> دولة تمثّل <span class="num">'+pct(totalBirths/WORLD*100)+'</span> من مواليد العالم · <span class="num">UN WPP 2024</span>':'Covers <span class="num">'+C.length+'</span> countries (<span class="num">'+pct(totalBirths/WORLD*100)+'</span> of world births · <span class="num">UN WPP 2024</span>).';
+  $("mapLegend").innerHTML=TIERS.map(t=>'<span><i class="dot" style="background:'+t.color+'"></i>'+(__t(()=>(t.ar),()=>(__en(t))))+'</span>').join("");
+  $("spin").textContent=__t(()=>("أعد ولادتي عشوائياً "),()=>__tr("Respawn Randomly "));
+  $("untilEasy").textContent=__t(()=>("اسحب حتى «سهل»"),()=>__tr("Spin until «Easy»"));
+  $("mapHint").textContent=__t(()=>("اسحب الكرة الأرضية لتدويرها أو انقر على أي دولة"),()=>__tr("Drag the 3D globe to rotate or click any pin"));
+  $("ticketBrand").textContent=__t(()=>("جواز البداية"),()=>__tr("SPAWN PASSPORT"));
+  $("ticketNoLbl").textContent=__t(()=>("تذكرة #"),()=>__tr("Ticket #"));
+  $("rowEarn").textContent=__t(()=>("الكسب"),()=>__tr("EARN"));$("rowBuy").textContent=__t(()=>("الشراء"),()=>__tr("BUY"));$("rowMove").textContent=__t(()=>("التنقل"),()=>__tr("MOVE"));
+  $("rowBuyDesc").textContent=__t(()=>("ساعات عمل لدفع اشتراك 20$ شهرياً"),()=>__tr("Work hours for a $20/mo tool"));
+  $("rowMoveDesc").textContent=__t(()=>("وجهات بلا تأشيرة"),()=>__tr("Visa-free destinations"));
+  $("tierLbl").textContent=__t(()=>("المستوى"),()=>__tr("Difficulty"));$("scoreLbl").textContent=__t(()=>("نقطة البداية"),()=>__tr("Starting Line"));
+  $("tStampText").textContent=__t(()=>("محظور"),()=>__tr("BLOCKED"));
+  $("toEscape").textContent=__t(()=>("رادار الدفع ←"),()=>__tr("Payout Radar →"));
+  $("imgBtn").textContent=__t(()=>("صورة PNG"),()=>__tr("PNG Ticket"));$("copyImg").textContent=__t(()=>("انسخ الصورة"),()=>__tr("Copy PNG"));
+  $("share").textContent=__t(()=>("شارك على X"),()=>__tr("Post on X"));
+  $("statGlobalLbl").textContent=__t(()=>("تذاكر سُحبت حول العالم"),()=>__tr("Tickets spun worldwide"));
+  $("coverage").innerHTML=__t(()=>('يشمل المؤشر <span class="num">'+C.length+'</span> دولة تمثّل <span class="num">'+pct(totalBirths/WORLD*100)+'</span> من مواليد العالم · <span class="num">UN WPP 2024</span>'),()=>__tr("Covers <span class=\"num\">{0}</span> countries (<span class=\"num\">{1}</span> of world births · <span class=\"num\">UN WPP 2024</span>).",[C.length,pct(totalBirths/WORLD*100)]));
 
-  if(chN){const f=by[chIso];$("chGo").textContent=isAr?"اقبل التحدي":"Accept Challenge";$("chText").textContent=isAr?(f?"صديقك من "+f.ar:"صديقك")+" احتاج "+birthsTxt(chN)+" حتى «سهل». كم ستحتاج أنت؟":(f?"Your friend from "+f.en:"A friend")+" needed "+birthsTxt(chN)+" to hit «Easy». Can you beat them?"}
+  if(chN){const f=by[chIso];$("chGo").textContent=__t(()=>("اقبل التحدي"),()=>__tr("Accept Challenge"));$("chText").textContent=__t(()=>((f?"صديقك من "+f.ar:"صديقك")+" احتاج "+birthsTxt(chN)+" حتى «سهل». كم ستحتاج أنت؟"),()=>__tr("{0} needed {1} to hit «Easy». Can you beat them?",[(f?__tr("Your friend from {0}",[__en(f)]):__tr("A friend")),birthsTxt(chN)]))}
 
   /* 2 Clear, Non-Duplicated Bridge Cards */
   $("hubGrid").innerHTML=[
-    [pageUrl("/escape",{a:cur.iso,lang:getLang()}),isAr?"رادار الدفع والواقع الميداني":"Live Payout Radar & Reality",isAr?"هل تعمل البطاقة المحلية لشراء أدوات 20$؟ وما حالة Paddle وPayPal وStripe في بلدك؟ مع بطاقة مقارنة PNG قابلة للمشاركة.":"Check live builder reports on local cards, Paddle, PayPal & Stripe in your country, plus why leaving is itself a privilege.",isAr?"افتح الرادار ←":"Open Payout Radar →"],
-    [pageUrl("/ships",{country:cur.iso,lang:getLang()}),isAr?"ساحة البنائين في المستوى الصعب":"Hard Mode Builders Wall",isAr?"مطوّرون يطلقون منتجاتهم رغم قيود الدفع والصرف، مع طرق القبض التي نجحت معهم وشارات SVG حية لـ GitHub.":"Indie builders shipping products despite payment and currency friction, with working payout recipes and live GitHub SVG badges.",isAr?"ادخل ساحة البنائين ←":"Enter Builders Wall →"]
+    [pageUrl("/escape",{a:cur.iso,lang:getLang()}),__t(()=>("رادار الدفع والواقع الميداني"),()=>__tr("Live Payout Radar & Reality")),__t(()=>("هل تعمل البطاقة المحلية لشراء أدوات 20$؟ وما حالة Paddle وPayPal وStripe في بلدك؟ مع بطاقة مقارنة PNG قابلة للمشاركة."),()=>__tr("Check live builder reports on local cards, Paddle, PayPal & Stripe in your country, plus why leaving is itself a privilege.")),__t(()=>("افتح الرادار ←"),()=>__tr("Open Payout Radar →"))],
+    [pageUrl("/ships",{country:cur.iso,lang:getLang()}),__t(()=>("ساحة البنائين في المستوى الصعب"),()=>__tr("Hard Mode Builders Wall")),__t(()=>("مطوّرون يطلقون منتجاتهم رغم قيود الدفع والصرف، مع طرق القبض التي نجحت معهم وشارات SVG حية لـ GitHub."),()=>__tr("Indie builders shipping products despite payment and currency friction, with working payout recipes and live GitHub SVG badges.")),__t(()=>("ادخل ساحة البنائين ←"),()=>__tr("Enter Builders Wall →"))]
   ].map(([href,t,p,g])=>'<a class="hub-card" href="'+href+'"><h3>'+t+'</h3><p>'+p+'</p><span class="go">'+g+'</span></a>').join("");
 
-  $("qKicker").textContent=isAr?"يانصيب الولادة: الجهد ليس العامل الوحيد":"THE OVARIAN LOTTERY · EFFORT IS NOT THE ONLY VARIABLE";
-  $("qH2").textContent=isAr?"حتى أنجح الاقتصاديين والمستثمرين في العالم يعترفون بها":"Even the world's top economists & investors say it plainly";
-  $("qIntro").textContent=isAr?"الاجتهاد ضروري، لكن مكان الولادة يحدّد قواعد اللعبة قبل أن تبدأ. هذه شهادات موثّقة بمصادرها الرسمية عن عدم تكافؤ خطوط البداية ودور الحظ.":"Hard work matters, yet birthplace sets the rules before you take step one. Primary-source quotes on the lottery of birth and the role of luck.";
+  $("qKicker").textContent=__t(()=>("يانصيب الولادة: الجهد ليس العامل الوحيد"),()=>__tr("THE OVARIAN LOTTERY · EFFORT IS NOT THE ONLY VARIABLE"));
+  $("qH2").textContent=__t(()=>("حتى أنجح الاقتصاديين والمستثمرين في العالم يعترفون بها"),()=>__tr("Even the world's top economists & investors say it plainly"));
+  $("qIntro").textContent=__t(()=>("الاجتهاد ضروري، لكن مكان الولادة يحدّد قواعد اللعبة قبل أن تبدأ. هذه شهادات موثّقة بمصادرها الرسمية عن عدم تكافؤ خطوط البداية ودور الحظ."),()=>__tr("Hard work matters, yet birthplace sets the rules before you take step one. Primary-source quotes on the lottery of birth and the role of luck."));
   $("quotesGrid").innerHTML=VERIFIED_QUOTES.map(q=>'<figure class="q-quote">'
-    +'<div class="q-media"><img src="'+q.img+'" alt="'+(isAr?q.whoAr:q.whoEn)+'"'+(q.credit?' title="'+q.credit+'"':'')+' loading="lazy" width="148" height="220"><span class="q-tag">'+(isAr?q.tagAr:q.tagEn)+'</span></div>'
-    +'<div class="q-body"><span class="q-mark" aria-hidden="true">“</span><blockquote>'+(isAr?q.ar:q.en)+'</blockquote><cite><b>'+(isAr?q.whoAr:q.whoEn)+'</b><a href="'+q.url+'" target="_blank" rel="noopener noreferrer">'+(isAr?q.srcAr:q.srcEn)+' ↗</a></cite>'+(q.credit?'<small class="q-credit">'+q.credit+'</small>':'')+'</div>'
+    +'<div class="q-media"><img src="'+q.img+'" alt="'+(__t(()=>(q.whoAr),()=>(q.whoEn)))+'"'+(q.credit?' title="'+q.credit+'"':'')+' loading="lazy" width="148" height="220"><span class="q-tag">'+(__t(()=>(q.tagAr),()=>(__tr(q.tagEn))))+'</span></div>'
+    +'<div class="q-body"><span class="q-mark" aria-hidden="true">“</span><blockquote>'+(__t(()=>(q.ar),()=>(__en(q))))+'</blockquote><cite><b>'+(__t(()=>(q.whoAr),()=>(q.whoEn)))+'</b><a href="'+q.url+'" target="_blank" rel="noopener noreferrer">'+(__t(()=>(q.srcAr),()=>(__tr(q.srcEn))))+' ↗</a></cite>'+(q.credit?'<small class="q-credit">'+q.credit+'</small>':'')+'</div>'
     +'</figure>').join("");
 
-  $("idxH2").textContent=isAr?"مؤشر خط البداية الكامل":"Full Starting Line Index";
-  $("idxSub").innerHTML=isAr?'قارن أي دولتين أو تصفّح جميع الـ <span class="num">'+C.length+'</span> دولة.':'Compare any two countries or explore all <span class="num">'+C.length+'</span> countries.';
-  $("cmpA").textContent=isAr?"قارن":"Compare";$("cmpB").textContent=isAr?"مع":"with";
-  $("cmpEscapeLink").textContent=isAr?"افحص في رادار الدفع ←":"Check in Payout Radar →";
-  $("copyLinkBtn").textContent=isAr?"انسخ الرابط":"Copy Link";
-  $("viewCardsBtn").textContent=isAr?"بطاقات":"Cards";$("viewTableBtn").textContent=isAr?"جدول":"Table";
-  $("tblCap").textContent=isAr?"بيانات نوفمبر 2026. الدرجة = 40% كسب + 40% شراء + 20% تنقل.":"Data snapshot: Nov 2026. Score = 40% Earn + 40% Buy + 20% Move.";
-  $("thCountry").textContent=isAr?"الدولة":"Country";$("thEarn").textContent=isAr?"الكسب":"Earn";$("thBuy").textContent=isAr?"الشراء (20$)":"Buy ($20)";
-  $("thMove").textContent=isAr?"التنقل":"Move";$("thShare").textContent=isAr?"نصيب المواليد":"Birth Share";$("thTier").textContent=isAr?"المستوى":"Difficulty";$("thScore").textContent=isAr?"الدرجة":"Score";
-  $("filters").innerHTML=[["all",isAr?"الكل":"All"]].concat(TIERS.map(t=>[t.k,isAr?t.ar:t.en])).map(([k,l])=>'<button type="button" data-f="'+k+'" aria-pressed="'+(k===fTier)+'">'+l+'</button>').join("");
+  $("idxH2").textContent=__t(()=>("مؤشر خط البداية الكامل"),()=>__tr("Full Starting Line Index"));
+  $("idxSub").innerHTML=__t(()=>('قارن أي دولتين أو تصفّح جميع الـ <span class="num">'+C.length+'</span> دولة.'),()=>__tr("Compare any two countries or explore all <span class=\"num\">{0}</span> countries.",[C.length]));
+  $("cmpA").textContent=__t(()=>("قارن"),()=>__tr("Compare"));$("cmpB").textContent=__t(()=>("مع"),()=>__tr("with"));
+  $("cmpEscapeLink").textContent=__t(()=>("افحص في رادار الدفع ←"),()=>__tr("Check in Payout Radar →"));
+  $("copyLinkBtn").textContent=__t(()=>("انسخ الرابط"),()=>__tr("Copy Link"));
+  $("viewCardsBtn").textContent=__t(()=>("بطاقات"),()=>__tr("Cards"));$("viewTableBtn").textContent=__t(()=>("جدول"),()=>__tr("Table"));
+  $("tblCap").textContent=__t(()=>("بيانات نوفمبر 2026. الدرجة = 40% كسب + 40% شراء + 20% تنقل."),()=>__tr("Data snapshot: Nov 2026. Score = 40% Earn + 40% Buy + 20% Move."));
+  $("thCountry").textContent=__t(()=>("الدولة"),()=>__tr("Country"));$("thEarn").textContent=__t(()=>("الكسب"),()=>__tr("Earn"));$("thBuy").textContent=__t(()=>("الشراء (20$)"),()=>__tr("Buy ($20)"));
+  $("thMove").textContent=__t(()=>("التنقل"),()=>__tr("Move"));$("thShare").textContent=__t(()=>("نصيب المواليد"),()=>__tr("Birth Share"));$("thTier").textContent=__t(()=>("المستوى"),()=>__tr("Difficulty"));$("thScore").textContent=__t(()=>("الدرجة"),()=>__tr("Score"));
+  $("filters").innerHTML=[["all",__t(()=>("الكل"),()=>__tr("All"))]].concat(TIERS.map(t=>[t.k,__t(()=>(t.ar),()=>(__en(t)))])).map(([k,l])=>'<button type="button" data-f="'+k+'" aria-pressed="'+(k===fTier)+'">'+l+'</button>').join("");
 
-  $("mSum").textContent=isAr?"كيف تُحسب كل درجة؟ (التفاصيل والمصادر)":"How each score is calculated (details & sources)";
-  $("mKicker").textContent=isAr?"المنهجية والمصادر · كيف تُحسب الدرجة (0 إلى 100)":"METHODOLOGY & SOURCES · HOW THE 0–100 SCORE WORKS";
-  $("mH2").textContent=isAr?"لماذا اخترنا هذه المعايير الثلاثة بالذات؟":"Why these exact 3 criteria?";
-  $("mIntro").textContent=isAr?"لكي تبني وتبيع منتجاً برمجياً عالمياً من أي مكان، تحتاج إلى ثلاثة أشياء أساسية قبل أي شيء آخر: أن تقبض مالك من العملاء، وأن تتحمّل تكلفة أدواتك، وأن تتحرّك للفرص والأسواق. ما عدا ذلك ثانوي إذا أُغلق أحد هذه الأبواب الثلاثة.":"To build and sell software globally from anywhere, you must clear three real walls before anything else: get paid by customers, afford the tools to build, and move to where opportunities are. Everything else is secondary if one of these walls is locked.";
-  $("mFormula").innerHTML=isAr
-    ?'<span>المعادلة:</span> <span class="m-weight">الكسب 40%</span> + <span class="m-weight">الشراء 40%</span> + <span class="m-weight">التنقل 20%</span> <span>= درجة خط البداية (0–100)</span>'
-    :'<span>Formula:</span> <span class="m-weight">EARN 40%</span> + <span class="m-weight">BUY 40%</span> + <span class="m-weight">MOVE 20%</span> <span>= Starting Line Score (0–100)</span>';
-  $("methodGrid").innerHTML=isAr
-    ?'<article class="method-card"><div class="m-head"><b>1. الكسب (Earn)</b><span class="m-weight">40%</span></div><p class="m-why">إذا لم تستطع قبض ثمن منتجك من الخارج، فلن تستطيع بناء مشروع إنترنت.</p><ul class="m-ladder"><li><span class="m-pts p100">100</span><span><b>Stripe مباشر:</b> تفتح حسابك في دقائق وتقبل كل البطاقات بأقل عمولة وتحكم كامل بالاشتراكات.</span></li><li><span class="m-pts">75</span><span><b>شريك محلي / دعوة فقط:</b> مثل Paystack أو Stripe Preview، متاح فعلاً لكن بشروط إضافية أو قوائم انتظار.</span></li><li><span class="m-pts">60</span><span><b>PayPal يستقبل:</b> بدون Stripe، مع عمولات صرف أعلى وقيود سحب ومخاطر تجميد أكبر.</span></li><li><span class="m-pts">30</span><span><b>Paddle فقط (MoR):</b> لا Stripe ولا PayPal للاستقبال؛ تعتمد على وسيط وحيد بعمولة أعلى (~5%+) ومراجعة لكل منتج.</span></li><li><span class="m-pts p0">0</span><span><b>محظور / عقوبات:</b> بوابات الدفع العالمية مغلقة كلياً.</span></li></ul><div class="m-src">المصادر: <a href="https://stripe.com/global" target="_blank" rel="noopener noreferrer">stripe.com/global ↗</a> · <a href="https://www.paddle.com/help/start/intro-to-paddle/which-countries-are-supported-by-paddle" target="_blank" rel="noopener noreferrer">Paddle ↗</a> · PayPal</div></article>'
+  $("mSum").textContent=__t(()=>("كيف تُحسب كل درجة؟ (التفاصيل والمصادر)"),()=>__tr("How each score is calculated (details & sources)"));
+  $("mKicker").textContent=__t(()=>("المنهجية والمصادر · كيف تُحسب الدرجة (0 إلى 100)"),()=>__tr("METHODOLOGY & SOURCES · HOW THE 0–100 SCORE WORKS"));
+  $("mH2").textContent=__t(()=>("لماذا اخترنا هذه المعايير الثلاثة بالذات؟"),()=>__tr("Why these exact 3 criteria?"));
+  $("mIntro").textContent=__t(()=>("لكي تبني وتبيع منتجاً برمجياً عالمياً من أي مكان، تحتاج إلى ثلاثة أشياء أساسية قبل أي شيء آخر: أن تقبض مالك من العملاء، وأن تتحمّل تكلفة أدواتك، وأن تتحرّك للفرص والأسواق. ما عدا ذلك ثانوي إذا أُغلق أحد هذه الأبواب الثلاثة."),()=>__tr("To build and sell software globally from anywhere, you must clear three real walls before anything else: get paid by customers, afford the tools to build, and move to where opportunities are. Everything else is secondary if one of these walls is locked."));
+  $("mFormula").innerHTML=__t(()=>('<span>المعادلة:</span> <span class="m-weight">الكسب 40%</span> + <span class="m-weight">الشراء 40%</span> + <span class="m-weight">التنقل 20%</span> <span>= درجة خط البداية (0–100)</span>'),()=>__tr("<span>Formula:</span> <span class=\"m-weight\">EARN 40%</span> + <span class=\"m-weight\">BUY 40%</span> + <span class=\"m-weight\">MOVE 20%</span> <span>= Starting Line Score (0–100)</span>"));
+  $("methodGrid").innerHTML=__t(()=>('<article class="method-card"><div class="m-head"><b>1. الكسب (Earn)</b><span class="m-weight">40%</span></div><p class="m-why">إذا لم تستطع قبض ثمن منتجك من الخارج، فلن تستطيع بناء مشروع إنترنت.</p><ul class="m-ladder"><li><span class="m-pts p100">100</span><span><b>Stripe مباشر:</b> تفتح حسابك في دقائق وتقبل كل البطاقات بأقل عمولة وتحكم كامل بالاشتراكات.</span></li><li><span class="m-pts">75</span><span><b>شريك محلي / دعوة فقط:</b> مثل Paystack أو Stripe Preview، متاح فعلاً لكن بشروط إضافية أو قوائم انتظار.</span></li><li><span class="m-pts">60</span><span><b>PayPal يستقبل:</b> بدون Stripe، مع عمولات صرف أعلى وقيود سحب ومخاطر تجميد أكبر.</span></li><li><span class="m-pts">30</span><span><b>Paddle فقط (MoR):</b> لا Stripe ولا PayPal للاستقبال؛ تعتمد على وسيط وحيد بعمولة أعلى (~5%+) ومراجعة لكل منتج.</span></li><li><span class="m-pts p0">0</span><span><b>محظور / عقوبات:</b> بوابات الدفع العالمية مغلقة كلياً.</span></li></ul><div class="m-src">المصادر: <a href="https://stripe.com/global" target="_blank" rel="noopener noreferrer">stripe.com/global ↗</a> · <a href="https://www.paddle.com/help/start/intro-to-paddle/which-countries-are-supported-by-paddle" target="_blank" rel="noopener noreferrer">Paddle ↗</a> · PayPal</div></article>'
      +'<article class="method-card"><div class="m-head"><b>2. الشراء (Buy)</b><span class="m-weight">40%</span></div><p class="m-why">كم ساعة عمل بدخل بلدك تشتري بها الأدوات التي يبني بها العالم؟</p><ul class="m-ladder"><li><span class="m-pts p100">20$</span><span><b>وحدة المؤشر الأساسية:</b> أداة بناء واحدة شهرياً (مثل اشتراك AI أو استضافة أو نطاق). كل أرقام الجدول والخريطة تقاس على وحدة 20$ هذه.</span></li><li><span class="m-pts">80$</span><span><b>في محاكي الخروج (= 4 × 20$):</b> حزمة بناء كاملة من 4 أدوات (Cursor + Claude + استضافة + نطاق) = ببساطة 4 أضعاف وحدة الـ 20$.</span></li><li><span class="m-pts">FX</span><span><b>السعر الحقيقي:</b> نستخدم دخل الفرد الشهري (World Bank GNI ÷ 12) وبسعر السوق الموازي حيث يوجد (مثل السكوار بالجزائر) على مقياس لوغاريتمي ثابت من 0.38 إلى 71 ساعة.</span></li></ul><div class="m-src">المصادر: <a href="https://data.worldbank.org/indicator/NY.GNP.PCAP.CD" target="_blank" rel="noopener noreferrer">World Bank GNI ↗</a> · أسعار الصرف الفعلية في السوق</div></article>'
-     +'<article class="method-card"><div class="m-head"><b>3. التنقل (Move)</b><span class="m-weight">20%</span></div><p class="m-why">حضور المؤتمرات، لقاء العملاء والمستثمرين، فتح حساب بنكي، أو الانتقال لقاعدة أسهل.</p><ul class="m-ladder"><li><span class="m-pts p100">192</span><span><b>قوة الجواز:</b> عدد الوجهات بلا تأشيرة مسبقة (مقياس من 23 إلى 192 وجهة).</span></li><li><span class="m-pts">ESTA</span><span><b>دخول المراكز التقنية:</b> تأشيرة بالي، وتصريح ESTA الأمريكي الإلكتروني (40.62$ منذ أكتوبر 2026) مقابل طوابير السفارات ورسوم 185$ (+ حتى 250$ رسم النزاهة).</span></li><li><span class="m-pts">UN</span><span><b>احتمالات الولادة:</b> وزن كل دولة في الكرة الأرضية مأخوذ من عدد المواليد الحقيقي (UN WPP 2024).</span></li></ul><div class="m-src">المصادر: <a href="https://www.henleyglobal.com/passport-index" target="_blank" rel="noopener noreferrer">Henley Passport Index 2026 ↗</a> · <a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">UN WPP 2024 ↗</a></div></article>'
-    :'<article class="method-card"><div class="m-head"><b>1. EARN</b><span class="m-weight">40%</span></div><p class="m-why">If global customers cannot pay you, you cannot run an internet business.</p><ul class="m-ladder"><li><span class="m-pts p100">100</span><span><b>Direct Stripe:</b> Open an account in minutes, accept cards worldwide at low fees (~2.9%), full subscription control.</span></li><li><span class="m-pts">75</span><span><b>Local partner / Invite-only:</b> Stripe via Paystack or invite-only Preview: real access, but extra friction or waitlists.</span></li><li><span class="m-pts">60</span><span><b>PayPal receives:</b> No Stripe; higher FX spreads, withdrawal hoops, and higher account-hold risk.</span></li><li><span class="m-pts">30</span><span><b>Paddle only (MoR):</b> Neither Stripe nor PayPal receive works; tied to one Merchant of Record (~5%+ fees, per-product approval).</span></li><li><span class="m-pts p0">0</span><span><b>Sanctioned / Blocked:</b> Major global payment rails are closed completely.</span></li></ul><div class="m-src">Sources: <a href="https://stripe.com/global" target="_blank" rel="noopener noreferrer">stripe.com/global ↗</a> · <a href="https://www.paddle.com/help/start/intro-to-paddle/which-countries-are-supported-by-paddle" target="_blank" rel="noopener noreferrer">Paddle ↗</a> · PayPal</div></article>'
-     +'<article class="method-card"><div class="m-head"><b>2. BUY</b><span class="m-weight">40%</span></div><p class="m-why">How many hours of baseline local work does it take to afford modern dev tools?</p><ul class="m-ladder"><li><span class="m-pts p100">$20</span><span><b>Standard index unit:</b> One core $20/mo dev tool (AI assistant, hosting, or cloud seat). Every table & map number uses this $20 unit.</span></li><li><span class="m-pts">$80</span><span><b>Escape simulator (= 4 × $20):</b> A full 4-tool indie stack (Cursor + Claude + Hosting + Domain) is simply 4× the $20 baseline.</span></li><li><span class="m-pts">FX</span><span><b>Real market rate:</b> Computed from World Bank GNI ÷ 12 at parallel/market FX where it exists, log-scaled from 0.38h (best) to 71h (worst).</span></li></ul><div class="m-src">Sources: <a href="https://data.worldbank.org/indicator/NY.GNP.PCAP.CD" target="_blank" rel="noopener noreferrer">World Bank GNI ↗</a> · Market FX rates</div></article>'
-     +'<article class="method-card"><div class="m-head"><b>3. MOVE</b><span class="m-weight">20%</span></div><p class="m-why">Showing up at tech hubs, conferences, banks, or relocating to an easier launchpad.</p><ul class="m-ladder"><li><span class="m-pts p100">192</span><span><b>Passport reach:</b> Visa-free destinations scaled from 23 (lowest in index) to 192 (highest).</span></li><li><span class="m-pts">ESTA</span><span><b>Tech-hub entry:</b> Bali entry rules and US ESTA ($40.62 online since Oct 2026) vs. $185 (+ up to $250 integrity fee) embassy queues & refusal risk.</span></li><li><span class="m-pts">UN</span><span><b>Birth odds:</b> Globe spin probabilities come directly from real annual births (UN WPP 2024).</span></li></ul><div class="m-src">Sources: <a href="https://www.henleyglobal.com/passport-index" target="_blank" rel="noopener noreferrer">Henley Passport Index 2026 ↗</a> · <a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">UN WPP 2024 ↗</a></div></article>';
-  $("mWeak").textContent=isAr?"نقاط ضعف معلنة بشفافية: الدخل الوطني ليس راتب مطوّر (لكنه خط الأساس الموثّق القابل للمقارنة عالمياً)، وبعض الدول بالسعر الرسمي لعدم توثيق السوق الموازي. السحب يشمل 35 دولة تمثّل 63.4% من مواليد العالم، و"+notEasy+"% من مواليد هذه الدول خارج المستوى السهل.":"Transparent limitations: National GNI per capita is a country baseline rather than a senior developer salary (chosen because it's consistently audited across all 35 countries), and some countries use official FX where market FX isn't documented. Covers 35 countries (63.4% of world births); "+notEasy+"% of births in these countries fall outside Easy Mode.";
+     +'<article class="method-card"><div class="m-head"><b>3. التنقل (Move)</b><span class="m-weight">20%</span></div><p class="m-why">حضور المؤتمرات، لقاء العملاء والمستثمرين، فتح حساب بنكي، أو الانتقال لقاعدة أسهل.</p><ul class="m-ladder"><li><span class="m-pts p100">192</span><span><b>قوة الجواز:</b> عدد الوجهات بلا تأشيرة مسبقة (مقياس من 23 إلى 192 وجهة).</span></li><li><span class="m-pts">ESTA</span><span><b>دخول المراكز التقنية:</b> تأشيرة بالي، وتصريح ESTA الأمريكي الإلكتروني (40.62$ منذ أكتوبر 2026) مقابل طوابير السفارات ورسوم 185$ (+ حتى 250$ رسم النزاهة).</span></li><li><span class="m-pts">UN</span><span><b>احتمالات الولادة:</b> وزن كل دولة في الكرة الأرضية مأخوذ من عدد المواليد الحقيقي (UN WPP 2024).</span></li></ul><div class="m-src">المصادر: <a href="https://www.henleyglobal.com/passport-index" target="_blank" rel="noopener noreferrer">Henley Passport Index 2026 ↗</a> · <a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">UN WPP 2024 ↗</a></div></article>'),()=>__tr("<article class=\"method-card\"><div class=\"m-head\"><b>1. EARN</b><span class=\"m-weight\">40%</span></div><p class=\"m-why\">If global customers cannot pay you, you cannot run an internet business.</p><ul class=\"m-ladder\"><li><span class=\"m-pts p100\">100</span><span><b>Direct Stripe:</b> Open an account in minutes, accept cards worldwide at low fees (~2.9%), full subscription control.</span></li><li><span class=\"m-pts\">75</span><span><b>Local partner / Invite-only:</b> Stripe via Paystack or invite-only Preview: real access, but extra friction or waitlists.</span></li><li><span class=\"m-pts\">60</span><span><b>PayPal receives:</b> No Stripe; higher FX spreads, withdrawal hoops, and higher account-hold risk.</span></li><li><span class=\"m-pts\">30</span><span><b>Paddle only (MoR):</b> Neither Stripe nor PayPal receive works; tied to one Merchant of Record (~5%+ fees, per-product approval).</span></li><li><span class=\"m-pts p0\">0</span><span><b>Sanctioned / Blocked:</b> Major global payment rails are closed completely.</span></li></ul><div class=\"m-src\">Sources: <a href=\"https://stripe.com/global\" target=\"_blank\" rel=\"noopener noreferrer\">stripe.com/global ↗</a> · <a href=\"https://www.paddle.com/help/start/intro-to-paddle/which-countries-are-supported-by-paddle\" target=\"_blank\" rel=\"noopener noreferrer\">Paddle ↗</a> · PayPal</div></article><article class=\"method-card\"><div class=\"m-head\"><b>2. BUY</b><span class=\"m-weight\">40%</span></div><p class=\"m-why\">How many hours of baseline local work does it take to afford modern dev tools?</p><ul class=\"m-ladder\"><li><span class=\"m-pts p100\">$20</span><span><b>Standard index unit:</b> One core $20/mo dev tool (AI assistant, hosting, or cloud seat). Every table & map number uses this $20 unit.</span></li><li><span class=\"m-pts\">$80</span><span><b>Escape simulator (= 4 × $20):</b> A full 4-tool indie stack (Cursor + Claude + Hosting + Domain) is simply 4× the $20 baseline.</span></li><li><span class=\"m-pts\">FX</span><span><b>Real market rate:</b> Computed from World Bank GNI ÷ 12 at parallel/market FX where it exists, log-scaled from 0.38h (best) to 71h (worst).</span></li></ul><div class=\"m-src\">Sources: <a href=\"https://data.worldbank.org/indicator/NY.GNP.PCAP.CD\" target=\"_blank\" rel=\"noopener noreferrer\">World Bank GNI ↗</a> · Market FX rates</div></article><article class=\"method-card\"><div class=\"m-head\"><b>3. MOVE</b><span class=\"m-weight\">20%</span></div><p class=\"m-why\">Showing up at tech hubs, conferences, banks, or relocating to an easier launchpad.</p><ul class=\"m-ladder\"><li><span class=\"m-pts p100\">192</span><span><b>Passport reach:</b> Visa-free destinations scaled from 23 (lowest in index) to 192 (highest).</span></li><li><span class=\"m-pts\">ESTA</span><span><b>Tech-hub entry:</b> Bali entry rules and US ESTA ($40.62 online since Oct 2026) vs. $185 (+ up to $250 integrity fee) embassy queues & refusal risk.</span></li><li><span class=\"m-pts\">UN</span><span><b>Birth odds:</b> Globe spin probabilities come directly from real annual births (UN WPP 2024).</span></li></ul><div class=\"m-src\">Sources: <a href=\"https://www.henleyglobal.com/passport-index\" target=\"_blank\" rel=\"noopener noreferrer\">Henley Passport Index 2026 ↗</a> · <a href=\"https://population.un.org/wpp/\" target=\"_blank\" rel=\"noopener noreferrer\">UN WPP 2024 ↗</a></div></article>"));
+  $("mWeak").textContent=__t(()=>("نقاط ضعف معلنة بشفافية: الدخل الوطني ليس راتب مطوّر (لكنه خط الأساس الموثّق القابل للمقارنة عالمياً)، وبعض الدول بالسعر الرسمي لعدم توثيق السوق الموازي. السحب يشمل 35 دولة تمثّل 63.4% من مواليد العالم، و"+notEasy+"% من مواليد هذه الدول خارج المستوى السهل."),()=>__tr("Transparent limitations: National GNI per capita is a country baseline rather than a senior developer salary (chosen because it's consistently audited across all 35 countries), and some countries use official FX where market FX isn't documented. Covers 35 countries (63.4% of world births); {0}% of births in these countries fall outside Easy Mode.",[notEasy]));
 
   selectCountry(cur.iso,false);
   compare();renderIndex();renderEscape();renderRollSummary();
@@ -475,7 +467,7 @@ $("homeSel").addEventListener("change",()=>{setHome($("homeSel").value);if(getHo
 $("pA").addEventListener("change",compare);$("pB").addEventListener("change",compare);
 $("copyLinkBtn").addEventListener("click",()=>{
   const u=location.origin+location.pathname+"?lang="+getLang()+"&a="+$("pA").value+"&b="+$("pB").value;
-  navigator.clipboard?.writeText(u).then(()=>{$("copyLinkBtn").textContent=getLang()==="ar"?"نُسخ ✓":"Copied ✓";setTimeout(()=>$("copyLinkBtn").textContent=getLang()==="ar"?"انسخ الرابط":"Copy Link",1800)}).catch(()=>{});
+  navigator.clipboard?.writeText(u).then(()=>{$("copyLinkBtn").textContent=__t(()=>("نُسخ ✓"),()=>__tr("Copied ✓"));setTimeout(()=>$("copyLinkBtn").textContent=__t(()=>("انسخ الرابط"),()=>__tr("Copy Link")),1800)}).catch(()=>{});
 });
 $("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fTier=b.dataset.f;for(const x of $("filters").children)x.setAttribute("aria-pressed",x===b);renderIndex()});
 document.querySelector("thead").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;if(sk===k)dir=-dir;else{sk=k;dir=(k==="hours"||k==="name"||k==="tier")?1:-1}renderIndex()});

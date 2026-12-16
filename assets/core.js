@@ -69,9 +69,38 @@ const API_BASE=(location.protocol==="http:"||location.protocol==="https:")?"/api
 const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const qs=new URLSearchParams(location.search);
 
-let lang=qs.get("lang");
-if(lang!=="ar"&&lang!=="en"){try{lang=localStorage.getItem("devlottery-lang")}catch{}}
-if(lang!=="ar"&&lang!=="en")lang=(navigator.language||"").toLowerCase().startsWith("ar")?"ar":"en";
+/* Languages. ar is written inline in the code; fr/es/ru/fa come from dictionaries
+   (assets/i18n-<lang>.js, loaded by assets/lang.js); en is the source text. */
+const LANGS=window.DL_LANGS;
+const RTL=new Set(["ar","fa"]);
+let lang=window.DL_LANG||"en";
+if(lang!=="en"&&lang!=="ar"&&!(window.DL_I18N&&window.DL_I18N[lang]))lang="en";
+const ISO2_CACHE={};
+const iso2=c=>ISO2_CACHE[c.iso]||(ISO2_CACHE[c.iso]=[...(c.flag||"")].map(ch=>String.fromCharCode(ch.codePointAt(0)-0x1F1E6+65)).join(""));
+const regionNames={};
+const NAME_ISO={};
+function countryName(c){
+  if(lang==="en"||lang==="ar")return lang==="ar"?c.ar:c.en;
+  const own=window.DL_I18N_NAMES&&window.DL_I18N_NAMES[lang]&&window.DL_I18N_NAMES[lang][c.iso];
+  let n=own;
+  if(!n){try{const dn=regionNames[lang]||(regionNames[lang]=new Intl.DisplayNames([lang],{type:"region"}));n=dn.of(iso2(c))||c.en}catch{n=c.en}}
+  NAME_ISO[n]=c.iso;return n;
+}
+// "{0:in}" / "{0:from}" give the grammatical form of a country name ("aux États-Unis", "в Алжире").
+const FORM_DEFAULT={en:["in ","from "],fr:["en ","de "],es:["en ","de "],ru:["в стране ","из страны "],fa:["در ","از "]};
+function countryForm(name,form){
+  const k=form==="in"?0:1,iso=NAME_ISO[name];
+  const t=window.DL_I18N_FORMS&&window.DL_I18N_FORMS[lang]&&iso&&window.DL_I18N_FORMS[lang][iso];
+  return t?t[k]:(FORM_DEFAULT[lang]||FORM_DEFAULT.en)[k]+name;
+}
+window.__t=(ar,en)=>lang==="ar"?ar():en();
+window.__tr=(tpl,args)=>{
+  const d=lang!=="en"&&lang!=="ar"&&window.DL_I18N&&window.DL_I18N[lang];
+  const s=(d&&d[tpl])||tpl;
+  return args?s.replace(/\{(\d+)(?::(in|from))?\}/g,(m,i,f)=>f?countryForm(String(args[i]),f):args[i]):s;
+};
+window.__isRtl=()=>RTL.has(lang);
+window.__en=x=>x&&x.iso?countryName(x):__tr(x&&x.en);
 
 let home="";
 try{const h=localStorage.getItem("devlottery-home");if(h&&by[h])home=h}catch{}
@@ -80,12 +109,12 @@ const $=id=>document.getElementById(id);
 const nf=n=>n.toLocaleString("en-US");
 const pct=x=>x.toFixed(x<1?2:1)+"%";
 const esc=s=>String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
-const cname=c=>lang==="ar"?c.ar:c.en;
-const ctier=c=>lang==="ar"?c.tierAr:c.tierEn;
-const cnote=c=>lang==="ar"?c.noteAr:c.noteEn;
-const fh=h=>lang==="ar"?(h<1?Math.round(h*60)+" دقيقة":h.toFixed(1)+" ساعة"):(h<1?Math.round(h*60)+"m":h.toFixed(1)+"h");
-const fdays=d=>lang==="ar"?(d>=22?(d/22).toFixed(1)+" شهر عمل":Math.max(1,Math.round(d))+" يوم عمل"):(d>=22?(d/22).toFixed(1)+" work mos":Math.max(1,Math.round(d))+" work days");
-const birthsTxt=n=>lang==="ar"?(n===1?"ولادة واحدة":n===2?"ولادتين":n<=10?n+" ولادات":n+" ولادة"):(n===1?"1 respawn":n+" respawns");
+const cname=c=>__t(()=>(c.ar),()=>(__en(c)));
+const ctier=c=>__t(()=>(c.tierAr),()=>(__tr(c.tierEn)));
+const cnote=c=>__t(()=>(c.noteAr),()=>(__tr(c.noteEn)));
+const fh=h=>__t(()=>(h<1?Math.round(h*60)+" دقيقة":h.toFixed(1)+" ساعة"),()=>(h<1?__tr("{0}m",[Math.round(h*60)]):__tr("{0}h",[h.toFixed(1)])));
+const fdays=d=>__t(()=>(d>=22?(d/22).toFixed(1)+" شهر عمل":Math.max(1,Math.round(d))+" يوم عمل"),()=>(d>=22?__tr("{0} work mos",[(d/22).toFixed(1)]):__tr("{0} work days",[Math.max(1,Math.round(d))])));
+const birthsTxt=n=>__t(()=>(n===1?"ولادة واحدة":n===2?"ولادتين":n<=10?n+" ولادات":n+" ولادة"),()=>(n===1?__tr("1 respawn"):__tr("{0} respawns",[n])));
 const pickBirth=()=>{let r=Math.random()*totalBirths;for(const c of C){r-=c.births;if(r<=0)return c}return C[C.length-1]};
 const pageUrl=(path,params)=>{
   const isFile=location.protocol==="file:";
@@ -447,7 +476,7 @@ function renderWorldMap(container, opts){
         const byY=Math.max(8,p.sy-rad-th-8);
         g.fillStyle=col.lblBg;g.fillRect(bx,byY,tw,th);
         g.strokeStyle=p.c.tierAccent;g.lineWidth=2.4;g.strokeRect(bx,byY,tw,th);
-        g.fillStyle=col.lblFg;g.textAlign="center";g.textBaseline="middle";g.direction=lang==="ar"?"rtl":"ltr";
+        g.fillStyle=col.lblFg;g.textAlign="center";g.textBaseline="middle";g.direction=(__isRtl()?"rtl":"ltr");
         g.fillText(tag,bx+tw/2,byY+th/2+0.5);
         g.restore();
       }
@@ -531,26 +560,29 @@ function renderWorldMap(container, opts){
 /* Shared Navigation, Ticker & Footer Chrome */
 function mountChrome(activePage, onLangChange){
   const isAr=lang==="ar";
-  root.lang=lang;root.dir=isAr?"rtl":"ltr";
+  root.lang=lang;root.dir=(__isRtl()?"rtl":"ltr");
   const navEl=$("appNav");
   if(navEl){
     const tabs=[
-      ["home",pageUrl("/"),isAr?"الخريطة واليانصيب":"Map & Lottery"],
-      ["escape",pageUrl("/escape"),isAr?"رادار الدفع والواقع":"Payout Radar"],
-      ["ships",pageUrl("/ships"),isAr?"ساحة البنائين":"Builders Wall"]
+      ["home",pageUrl("/"),__t(()=>("الخريطة واليانصيب"),()=>__tr("Map & Lottery"))],
+      ["escape",pageUrl("/escape"),__t(()=>("رادار الدفع والواقع"),()=>__tr("Payout Radar"))],
+      ["ships",pageUrl("/ships"),__t(()=>("ساحة البنائين"),()=>__tr("Builders Wall"))]
     ];
-    navEl.innerHTML='<nav aria-label="'+(isAr?"الأقسام":"Navigation")+'"><div class="wrap">'
+    navEl.innerHTML='<nav aria-label="'+(__t(()=>("الأقسام"),()=>__tr("Navigation")))+'"><div class="wrap">'
       +'<div class="nav-head">'
       +'<a class="logo" href="'+pageUrl("/")+'"><img class="on-light" src="assets/logo.svg" alt="DEV Lottery" width="150" height="44"><img class="on-dark" src="assets/logo-on-dark.svg" alt="DEV Lottery" width="150" height="44"></a>'
       +'<div class="nav-tools">'
-      +'<button type="button" class="mini-btn" id="langBtn">'+(isAr?"EN":"عربي")+'</button>'
+      +'<select class="mini-btn lang-sel" id="langSel" aria-label="Language">'+Object.entries(LANGS).map(([k,v])=>'<option value="'+k+'"'+(k===lang?' selected':'')+'>'+v+'</option>').join("")+'</select>'
       +'<button type="button" class="mini-btn" id="themeBtn">'+(currentTheme()==="dark"?"☀":"☾")+'</button>'
       +'</div></div>'
       +'<div class="links">'+tabs.map(([k,href,lbl])=>'<a href="'+href+'"'+(k===activePage?' aria-current="page"':'')+'>'+lbl+'</a>').join("")+'</div>'
       +'</div></nav>';
-    $("langBtn").addEventListener("click",()=>{
-      lang=lang==="ar"?"en":"ar";
-      try{localStorage.setItem("devlottery-lang",lang)}catch{}
+    $("langSel").addEventListener("change",e=>{
+      const next=e.target.value;
+      try{localStorage.setItem("devlottery-lang",next)}catch{}
+      // fr/es/ru/fa need their dictionary file: reload with ?lang=. en/ar switch instantly.
+      if((next!=="en"&&next!=="ar")||(lang!=="en"&&lang!=="ar")){const u=new URL(location.href);u.searchParams.set("lang",next);location.href=u.toString();return}
+      lang=next;window.DL_LANG=next;
       mountChrome(activePage,onLangChange);
       if(onLangChange)onLangChange();
     });
@@ -564,21 +596,17 @@ function mountChrome(activePage, onLangChange){
   const tkHost=$("appTicker");
   if(tkHost){
     const items=[...C].sort((a,b)=>b.births-a.births).map(c=>'<button type="button" class="tk-item" data-iso="'+c.iso+'"><b>'+c.flag+' '+cname(c)+'</b><span class="sep">·</span><span class="num">'+nf(c.births)+'</span><span class="sep">·</span><span class="num pc">'+pct(c.share)+'</span></button>').join("");
-    const popHtml=isAr
-      ?'<div class="tk-pop" role="tooltip"><b>المصدر: الأمم المتحدة (UN WPP 2024)</b><p>إجمالي المواليد الأحياء عالمياً لعام 2024 هو <span class="num">132,405,927</span>. يغطي DEV Lottery حالياً <span class="num">35</span> دولة تمثّل <span class="num">63.4%</span> من مواليد العالم.</p><a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">population.un.org/wpp ↗</a></div>'
-      :'<div class="tk-pop" role="tooltip"><b>Source: UN World Population Prospects 2024</b><p>Total global live births in 2024: <span class="num">132,405,927</span>. DEV Lottery indexes <span class="num">35</span> countries covering <span class="num">63.4%</span> of world births.</p><a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">population.un.org/wpp ↗</a></div>';
-    tkHost.innerHTML='<div class="ticker" aria-label="'+(isAr?"مواليد العالم 2024":"World live births 2024")+'"><div class="tk-pin" tabindex="0">'+(isAr?"مواليد العالم 2024:":"WORLD BIRTHS 2024:")+' <span class="num">'+nf(WORLD)+'</span><span class="tk-info" aria-hidden="true">ⓘ</span>'+popHtml+'</div><div class="tk-view"><div class="tk-track" id="tkTrack">'+items.repeat(2)+'</div></div></div>';
+    const popHtml=__t(()=>('<div class="tk-pop" role="tooltip"><b>المصدر: الأمم المتحدة (UN WPP 2024)</b><p>إجمالي المواليد الأحياء عالمياً لعام 2024 هو <span class="num">132,405,927</span>. يغطي DEV Lottery حالياً <span class="num">35</span> دولة تمثّل <span class="num">63.4%</span> من مواليد العالم.</p><a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">population.un.org/wpp ↗</a></div>'),()=>__tr("<div class=\"tk-pop\" role=\"tooltip\"><b>Source: UN World Population Prospects 2024</b><p>Total global live births in 2024: <span class=\"num\">132,405,927</span>. DEV Lottery indexes <span class=\"num\">35</span> countries covering <span class=\"num\">63.4%</span> of world births.</p><a href=\"https://population.un.org/wpp/\" target=\"_blank\" rel=\"noopener noreferrer\">population.un.org/wpp ↗</a></div>"));
+    tkHost.innerHTML='<div class="ticker" aria-label="'+(__t(()=>("مواليد العالم 2024"),()=>__tr("World live births 2024")))+'"><div class="tk-pin" tabindex="0">'+(__t(()=>("مواليد العالم 2024:"),()=>__tr("WORLD BIRTHS 2024:")))+' <span class="num">'+nf(WORLD)+'</span><span class="tk-info" aria-hidden="true">ⓘ</span>'+popHtml+'</div><div class="tk-view"><div class="tk-track" id="tkTrack">'+items.repeat(2)+'</div></div></div>';
     initTickerScroll(tkHost.querySelector(".ticker"),$("tkTrack"));
   }
 
   const ftEl=$("appFooter");
   if(ftEl){
     ftEl.innerHTML='<footer class="band site-foot"><div class="wrap">'
-      +'<p class="foot-by">'+(isAr?'DEV Lottery · صنعه <a href="https://smailancer.com/?ref=devlottery" target="_blank" rel="noopener">Smailancer</a>، مطوّر يبني من المستوى الصعب.':'DEV Lottery · Built by <a href="https://smailancer.com/?ref=devlottery" target="_blank" rel="noopener">Smailancer</a>, a developer shipping from Hard Mode.')+'</p>'
-      +'<p class="foot-src">'+(isAr
-        ?'لكل رقم مصدر: <a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">UN WPP 2024</a> · <a href="https://data.worldbank.org/indicator/NY.GNP.PCAP.CD" target="_blank" rel="noopener noreferrer">World Bank GNI</a> · <a href="https://www.henleyglobal.com/passport-index" target="_blank" rel="noopener noreferrer">Henley 2026</a> · <a href="https://stripe.com/global" target="_blank" rel="noopener noreferrer">Stripe</a> / Paddle / PayPal'
-        :'Every number has a source: <a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">UN WPP 2024</a> · <a href="https://data.worldbank.org/indicator/NY.GNP.PCAP.CD" target="_blank" rel="noopener noreferrer">World Bank GNI</a> · <a href="https://www.henleyglobal.com/passport-index" target="_blank" rel="noopener noreferrer">Henley 2026</a> · <a href="https://stripe.com/global" target="_blank" rel="noopener noreferrer">Stripe</a> / Paddle / PayPal')+'</p>'
-      +'<p class="foot-legal">'+(isAr?'لا علاقة لهذا الموقع ببرنامج تأشيرة التنوع الأمريكي (DV Lottery)، ولا يقدّم أي خدمة تأشيرات.':'Not affiliated with the U.S. Diversity Visa (DV Lottery) program. This site offers no visa services.')+'</p>'
+      +'<p class="foot-by">'+(__t(()=>('DEV Lottery · صنعه <a href="https://smailancer.com/?ref=devlottery" target="_blank" rel="noopener">Smailancer</a>، مطوّر يبني من المستوى الصعب.'),()=>__tr("DEV Lottery · Built by <a href=\"https://smailancer.com/?ref=devlottery\" target=\"_blank\" rel=\"noopener\">Smailancer</a>, a developer shipping from Hard Mode.")))+'</p>'
+      +'<p class="foot-src">'+(__t(()=>('لكل رقم مصدر: <a href="https://population.un.org/wpp/" target="_blank" rel="noopener noreferrer">UN WPP 2024</a> · <a href="https://data.worldbank.org/indicator/NY.GNP.PCAP.CD" target="_blank" rel="noopener noreferrer">World Bank GNI</a> · <a href="https://www.henleyglobal.com/passport-index" target="_blank" rel="noopener noreferrer">Henley 2026</a> · <a href="https://stripe.com/global" target="_blank" rel="noopener noreferrer">Stripe</a> / Paddle / PayPal'),()=>__tr("Every number has a source: <a href=\"https://population.un.org/wpp/\" target=\"_blank\" rel=\"noopener noreferrer\">UN WPP 2024</a> · <a href=\"https://data.worldbank.org/indicator/NY.GNP.PCAP.CD\" target=\"_blank\" rel=\"noopener noreferrer\">World Bank GNI</a> · <a href=\"https://www.henleyglobal.com/passport-index\" target=\"_blank\" rel=\"noopener noreferrer\">Henley 2026</a> · <a href=\"https://stripe.com/global\" target=\"_blank\" rel=\"noopener noreferrer\">Stripe</a> / Paddle / PayPal")))+'</p>'
+      +'<p class="foot-legal">'+(__t(()=>('لا علاقة لهذا الموقع ببرنامج تأشيرة التنوع الأمريكي (DV Lottery)، ولا يقدّم أي خدمة تأشيرات.'),()=>__tr("Not affiliated with the U.S. Diversity Visa (DV Lottery) program. This site offers no visa services.")))+'</p>'
       +'</div></footer>';
   }
 }
@@ -614,32 +642,32 @@ function stepEval(stepIdx,c){
   if(stepIdx===0){
     const h80=c.hours*4,moPct=Math.round(h80/160*100);
     const cls=h80<=6?"q-ok":(h80<=30?"q-warn":"q-fail");
-    const badge=isAr?(h80<=6?"تافهة":h80<=30?"مكلفة":"مرهقة جداً"):(h80<=6?"TRIVIAL":h80<=30?"PRICEY":"BRUTAL");
-    const txt=isAr?fh(h80)+" عمل شهرياً ("+moPct+"% من شهر عمل كامل) قبل ربح 1$.":fh(h80)+"/mo ("+moPct+"% of a full-time month) before earning $1.";
+    const badge=__t(()=>(h80<=6?"تافهة":h80<=30?"مكلفة":"مرهقة جداً"),()=>(h80<=6?__tr("TRIVIAL"):(h80<=30?__tr("PRICEY"):__tr("BRUTAL"))));
+    const txt=__t(()=>(fh(h80)+" عمل شهرياً ("+moPct+"% من شهر عمل كامل) قبل ربح 1$."),()=>__tr("{0}/mo ({1}% of a full-time month) before earning $1.",[fh(h80),moPct]));
     return {cls,badge,txt};
   }
   if(stepIdx===1){
-    if(c.earn===100)return {cls:"q-ok",badge:isAr?"مباشر":"DIRECT",txt:isAr?"حساب Stripe مباشر في بلدك (stripe.com/global).":"Direct Stripe account in your country (stripe.com/global)."};
-    if(c.earn===75)return {cls:"q-warn",badge:isAr?"وصول مقيّد":"RESTRICTED",txt:isAr?cnote(c)+": قيود تحويل عملة أو دعوات خاصة للشركات.":"Invite-only or local gateway ("+cnote(c)+") with FX friction."};
-    if(c.earn===60)return {cls:"q-warn",badge:isAr?"التفاف مطلوب":"WORKAROUND",txt:isAr?"لا يوجد Stripe. تعتمد على "+cnote(c)+" أو Stripe Atlas (500$).":"No Stripe. Rely on "+cnote(c)+" or Stripe Atlas ($500)."};
-    if(c.earn===30)return {cls:"q-fail",badge:isAr?"Stripe محظور":"STRIPE BLOCKED",txt:isAr?"تحتاج Paddle فقط أو شركة أمريكية عبر Stripe Atlas (500$ ثم 100$/سنة).":"Paddle only, or a US company via Stripe Atlas ($500, then $100/yr)."};
-    return {cls:"q-fail",badge:isAr?"محظور كلياً":"FULLY BLOCKED",txt:isAr?"العقوبات تغلق بوابات الدفع العالمية بالكامل.":"Sanctions block Stripe, PayPal & global payment rails."};
+    if(c.earn===100)return {cls:"q-ok",badge:__t(()=>("مباشر"),()=>__tr("DIRECT")),txt:__t(()=>("حساب Stripe مباشر في بلدك (stripe.com/global)."),()=>__tr("Direct Stripe account in your country (stripe.com/global)."))};
+    if(c.earn===75)return {cls:"q-warn",badge:__t(()=>("وصول مقيّد"),()=>__tr("RESTRICTED")),txt:__t(()=>(cnote(c)+": قيود تحويل عملة أو دعوات خاصة للشركات."),()=>__tr("Invite-only or local gateway ({0}) with FX friction.",[cnote(c)]))};
+    if(c.earn===60)return {cls:"q-warn",badge:__t(()=>("التفاف مطلوب"),()=>__tr("WORKAROUND")),txt:__t(()=>("لا يوجد Stripe. تعتمد على "+cnote(c)+" أو Stripe Atlas (500$)."),()=>__tr("No Stripe. Rely on {0} or Stripe Atlas ($500).",[cnote(c)]))};
+    if(c.earn===30)return {cls:"q-fail",badge:__t(()=>("Stripe محظور"),()=>__tr("STRIPE BLOCKED")),txt:__t(()=>("تحتاج Paddle فقط أو شركة أمريكية عبر Stripe Atlas (500$ ثم 100$/سنة)."),()=>__tr("Paddle only, or a US company via Stripe Atlas ($500, then $100/yr)."))};
+    return {cls:"q-fail",badge:__t(()=>("محظور كلياً"),()=>__tr("FULLY BLOCKED")),txt:__t(()=>("العقوبات تغلق بوابات الدفع العالمية بالكامل."),()=>__tr("Sanctions block Stripe, PayPal & global payment rails."))};
   }
   if(stepIdx===2){
     const days=(c.flightUsd/20)*c.hours/8;
-    if(c.baliVisa==="home")return {cls:"q-ok",badge:isAr?"أنت في إندونيسيا!":"ALREADY HOME",txt:isAr?"تقدير: رحلة داخلية (~90$) تعادل "+fdays(days)+" بلا تأشيرة.":"Estimate: domestic flight (~$90) = "+fdays(days)+". No visa needed."};
+    if(c.baliVisa==="home")return {cls:"q-ok",badge:__t(()=>("أنت في إندونيسيا!"),()=>__tr("ALREADY HOME")),txt:__t(()=>("تقدير: رحلة داخلية (~90$) تعادل "+fdays(days)+" بلا تأشيرة."),()=>__tr("Estimate: domestic flight (~$90) = {0}. No visa needed.",[fdays(days)]))};
     if(c.baliVisa==="free"||c.baliVisa==="voa"){
       const cls=days<=10?"q-ok":"q-warn";
-      return {cls,badge:isAr?(c.baliVisa==="free"?"دخول حر":"تأشيرة عند الوصول"):(c.baliVisa==="free"?"VISA-FREE":"VISA ON ARRIVAL"),txt:isAr?"تقدير: تذكرة (~"+c.flightUsd+"$) = "+fdays(days)+". دخول من المطار.":"Estimate: flight (~$"+c.flightUsd+") = "+fdays(days)+". Entry at the airport."};
+      return {cls,badge:__t(()=>(c.baliVisa==="free"?"دخول حر":"تأشيرة عند الوصول"),()=>(c.baliVisa==="free"?__tr("VISA-FREE"):__tr("VISA ON ARRIVAL"))),txt:__t(()=>("تقدير: تذكرة (~"+c.flightUsd+"$) = "+fdays(days)+". دخول من المطار."),()=>__tr("Estimate: flight (~${0}) = {1}. Entry at the airport.",[c.flightUsd,fdays(days)]))};
     }
-    return {cls:"q-fail",badge:isAr?"تأشيرة سفارة":"VISA REQUIRED",txt:isAr?"تقدير: ملف سفارة + كشف حساب + تذكرة (~"+c.flightUsd+"$) = "+fdays(days)+".":"Estimate: embassy paperwork + bank proof + flight (~$"+c.flightUsd+") = "+fdays(days)+"."};
+    return {cls:"q-fail",badge:__t(()=>("تأشيرة سفارة"),()=>__tr("VISA REQUIRED")),txt:__t(()=>("تقدير: ملف سفارة + كشف حساب + تذكرة (~"+c.flightUsd+"$) = "+fdays(days)+"."),()=>__tr("Estimate: embassy paperwork + bank proof + flight (~${0}) = {1}.",[c.flightUsd,fdays(days)]))};
   }
-  if(c.usVisa==="home")return {cls:"q-ok",badge:isAr?"رحلة داخلية":"DOMESTIC",txt:isAr?"لا حاجة لأي تأشيرة لحضور YC أو مؤتمرات سان فرانسيسكو.":"No visa needed for YC or San Francisco tech events."};
-  if(c.usVisa==="exempt")return {cls:"q-ok",badge:isAr?"معفى":"VISA-EXEMPT",txt:isAr?"لا تأشيرة ولا ESTA.":"No visa, no ESTA needed."};
-  if(c.usVisa==="esta")return {cls:"q-ok",badge:"ESTA",txt:isAr?"تصريح إلكتروني أونلاين بـ 40.62$ (منذ أكتوبر 2026)، بلا سفارة.":"Online ESTA, $40.62 (since Oct 2026). No embassy visit."};
+  if(c.usVisa==="home")return {cls:"q-ok",badge:__t(()=>("رحلة داخلية"),()=>__tr("DOMESTIC")),txt:__t(()=>("لا حاجة لأي تأشيرة لحضور YC أو مؤتمرات سان فرانسيسكو."),()=>__tr("No visa needed for YC or San Francisco tech events."))};
+  if(c.usVisa==="exempt")return {cls:"q-ok",badge:__t(()=>("معفى"),()=>__tr("VISA-EXEMPT")),txt:__t(()=>("لا تأشيرة ولا ESTA."),()=>__tr("No visa, no ESTA needed."))};
+  if(c.usVisa==="esta")return {cls:"q-ok",badge:"ESTA",txt:__t(()=>("تصريح إلكتروني أونلاين بـ 40.62$ (منذ أكتوبر 2026)، بلا سفارة."),()=>__tr("Online ESTA, $40.62 (since Oct 2026). No embassy visit."))};
   // Passports on the State Dept visa-bond list (travel.state.gov, Final Rule of Aug 3, 2026): $10k, $15k or $20k refundable bond
-  if(US_VISA_BOND.has(c.iso))return {cls:"q-fail",badge:isAr?"سفارة + ضمان مالي":"EMBASSY + BOND",txt:isAr?"تأشيرة B1/B2 برسوم 185$ (+ حتى 250$ رسم النزاهة)، ثم ضمان مالي مسترد من 10,000$ إلى 20,000$ (غالباً 15,000$) يحدده القنصل.":"US B1/B2 visa ($185, + up to $250 integrity fee), then a refundable bond of $10,000 to $20,000 (usually $15,000) set by the consul."};
-  return {cls:"q-fail",badge:isAr?"انتظار السفارة":"EMBASSY QUEUE",txt:isAr?"تأشيرة B1/B2 برسوم 185$ غير مستردة (+ حتى 250$ رسم النزاهة) + أشهر انتظار ومخاطر رفض.":"US B1/B2 visa ($185 non-refundable, + up to $250 integrity fee) + months wait & refusal risk."};
+  if(US_VISA_BOND.has(c.iso))return {cls:"q-fail",badge:__t(()=>("سفارة + ضمان مالي"),()=>__tr("EMBASSY + BOND")),txt:__t(()=>("تأشيرة B1/B2 برسوم 185$ (+ حتى 250$ رسم النزاهة)، ثم ضمان مالي مسترد من 10,000$ إلى 20,000$ (غالباً 15,000$) يحدده القنصل."),()=>__tr("US B1/B2 visa ($185, + up to $250 integrity fee), then a refundable bond of $10,000 to $20,000 (usually $15,000) set by the consul."))};
+  return {cls:"q-fail",badge:__t(()=>("انتظار السفارة"),()=>__tr("EMBASSY QUEUE")),txt:__t(()=>("تأشيرة B1/B2 برسوم 185$ غير مستردة (+ حتى 250$ رسم النزاهة) + أشهر انتظار ومخاطر رفض."),()=>__tr("US B1/B2 visa ($185 non-refundable, + up to $250 integrity fee) + months wait & refusal risk."))};
 }
 
 const US_VISA_BOND=new Set(["DZA","NGA","BGD","ETH","TUN","VEN"]);
