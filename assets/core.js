@@ -87,11 +87,12 @@ function countryName(c){
   NAME_ISO[n]=c.iso;return n;
 }
 // "{0:in}" / "{0:from}" give the grammatical form of a country name ("aux États-Unis", "в Алжире").
-const FORM_DEFAULT={en:["in ","from "],fr:["en ","de "],es:["en ","de "],ru:["в стране ","из страны "],fa:["در ","از "]};
+// "_" stands for the country name; Hindi and Chinese place the word after or around it.
+const FORM_DEFAULT={en:["in _","from _"],fr:["en _","de _"],es:["en _","de _"],ru:["в стране _","из страны _"],fa:["در _","از _"],pt:["em _","de _"],zh:["在_","来自_"],hi:["_ में","_ से"]};
 function countryForm(name,form){
   const k=form==="in"?0:1,iso=NAME_ISO[name];
   const t=window.DL_I18N_FORMS&&window.DL_I18N_FORMS[lang]&&iso&&window.DL_I18N_FORMS[lang][iso];
-  return t?t[k]:(FORM_DEFAULT[lang]||FORM_DEFAULT.en)[k]+name;
+  return t?t[k]:(FORM_DEFAULT[lang]||FORM_DEFAULT.en)[k].replace("_",name);
 }
 window.__t=(ar,en)=>lang==="ar"?ar():en();
 window.__tr=(tpl,args)=>{
